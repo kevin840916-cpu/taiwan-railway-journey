@@ -1,4 +1,4 @@
-# Phase 1 持續整合：每次推送與 PR 自動檢查（驗收 1-1、1-2、1-7、1-10）
+# 持續整合：每次推送與 PR 自動檢查（驗收 1-1、1-2、1-7、1-10；Phase 2A 起加上資料庫測試）
 name: CI
 
 on:
@@ -50,6 +50,45 @@ jobs:
           name: playwright-report
           path: playwright-report/
           retention-days: 7
+
+  # Phase 2A：在拋棄式 PostGIS 容器套用 migration 並執行資料庫測試（驗收 2-1～2-10，虛構測試資料）
+  db:
+    name: 資料庫 Migration 與測試
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        # 版本對齊容器內開發用的 PostgreSQL 16 + PostGIS 3.4
+        image: postgis/postgis:16-3.4
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      # 只連線到本 job 的拋棄式容器，不是任何雲端資料庫
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/postgres
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: 從空資料庫套用 migration（連續兩次，驗收 2-1）
+        run: |
+          npm run db:reset
+          npm run db:reset
+
+      - name: 資料庫測試
+        run: npm run test:db
 
   secrets:
     name: 機密掃描（gitleaks）

@@ -63,7 +63,7 @@
 
 | # | 標準 | 驗證方式 |
 |---|---|---|
-| 2-1 | Migration 可在空資料庫從頭套用成功，且可重複執行測試 | `supabase db reset` |
+| 2-1 | Migration 可在空資料庫從頭套用成功，且可重複執行測試 | `npm run db:reset`（容器內與 CI 的拋棄式資料庫，D-40）；2B 再以 `supabase db push` 套用到測試專案 |
 | 2-2 | `authenticated` 對 `rail` 只能 SELECT；`anon` 無權限；`ops` 不經 API 暴露 | SQL 測試 |
 | 2-3 | 同一份來源快照重跑匯入，第二次結果「新增 0、變更 0」 | 匯入報告 |
 | 2-4 | 每筆車站、站址、路段皆有 `confidence`，且可由 `source_records` 追溯來源 | SQL 檢查 |
@@ -75,6 +75,30 @@
 | 2-10 | 資料品質報告列出各系統站數、缺座標、缺里程數量，數字全部來自匯入結果 | 報告 |
 | 2-11 | 資料來源頁顯示各來源授權與顯名文字 | Playwright |
 | 2-12 | Git 中沒有 API 金鑰、原始 API 回應快取 | `git ls-files` + 機密掃描 |
+
+### Phase 2A 驗收結果（2026-12-14，雲端容器實測）
+
+> Phase 2 拆為 **2A**（資料庫結構、權限、匯入程式，以**虛構測試路網**驗證）與 **2B**（使用者提供 TDX 金鑰與 Supabase 專案後，匯入真實資料）。下表「2A」欄只代表規則與程式已用虛構資料驗證；**真實鐵道資料尚未匯入**，凡涉及真實資料的部分都列為 2B 待辦。虛構資料只存在測試交易中並回復，不進種子、不進任何正式資料庫。
+
+| # | 2A 結果 | 實際執行與證據 | 2B 待辦 |
+|---|---|---|---|
+| 2-1 | ✅ | `npm run db:reset` 在容器內 PostgreSQL 16.16 + PostGIS 3.4.2 從空白套用 4 個 migration 與系統種子，連續兩次成功；`tests/db/global-setup.mts` 每次測試前再重建兩次 | 套用到 Supabase 測試專案 |
+| 2-2 | ✅ | `tests/db/schema.test.ts`：以 `set role` 模擬，`authenticated` 可讀 `rail`、更新被拒；`anon` 讀 `rail`／`ops` 皆 permission denied；`authenticated` 讀 4 張 `ops` 表皆被拒；`service_role` 可寫；16 張表皆啟用 RLS | 在 Supabase 以 API 實測 |
+| 2-3 | ✅（虛構） | `tests/db/import.test.ts`：第一次新增 15（6 站、2 線、2 組站序、5 路段）；同一快照第二次「新增 0、變更 0、待審 0」，快照雜湊相同；改名後的快照重跑也不重複產生修訂 | 以真實 TDX 快照重跑 |
+| 2-4 | ✅（虛構） | 所有車站、站址、路段 `confidence` 非空，且每筆都能由 `ops.source_records` 對應 | 真實資料 SQL 檢查 |
+| 2-5 | ✅（虛構） | 同系統同名站未審核時 `--apply` 被拒（`UnresolvedCandidatesError`）、預覽不自動合併；審核檔合併後只有一筆車站身分且屬於兩條路線；審核「維持分開」則為兩筆 | 審核真實轉乘站清單 |
+| 2-6 | ✅（虛構） | 兩個虛構系統的同名站為兩筆車站身分，可歸入同一 `station_groups` | 真實跨系統群組（另行建立，2B 或 Phase 3） |
+| 2-7 | ✅（虛構） | 改名後舊名寫入 `station_aliases`（former_name），`code` 不變，產生 `rename` 待審修訂；資料庫 trigger 拒絕修改 `code` | — |
+| 2-8 | ✅（虛構） | 來源移除車站後主資料仍在；車站與站址來源紀錄標記 `missing_since`；車站與受影響路段各產生 `status_change` 待審修訂；路段數不變 | — |
+| 2-9 | ✅ | 第二個 current 站址被部分唯一索引拒絕；`exact` 無座標、`unknown` 有座標皆被 CHECK 拒絕；超出臺灣範圍的座標以位置不明處理 | — |
+| 2-10 | ✅（虛構）／⏳ | `collectQuality` 的數字由 SQL 查詢得出（虛構系統：6 站、1 缺座標、5 路段、2 缺里程）；`npm run import -- quality` 實際產生報告（目前各系統皆 0，因為尚未匯入） | **真實資料的品質報告** |
+| 2-11 | ✅ | `tests/e2e/data-sources.spec.ts`：7 個來源皆顯示名稱、授權、顯名文字（未確認者如實標示）；從設定頁可進入；axe 手機／桌面 serious／critical 皆 0 | TDX 授權確認後更新種子檔 |
+| 2-12 | ✅ | `git ls-files` 無 `data/raw/`、`data/reports/`、`.env`；gitleaks 8.30.0 掃描暫存區與 7 個 commit 歷史 0 件；TDX 金鑰只從環境變數讀取 | 2B 匯入後再掃一次 |
+
+其他實測：
+- TDX 轉接器只依官方 Swagger 規格與虛構回應測試（`tests/unit/import/tdx-normalize.test.ts`），**沒有對真實 API 執行過**（無金鑰）。`npm run import -- tdx-fetch trtc` 在沒有金鑰時正確中止並提示。
+- 以虛構原始檔執行 CLI：dry-run 產生報告並回復；有未審核同名候選時 `--apply` 拒絕，資料庫車站數維持 0。
+- 測試數量：Vitest 76 項、資料庫測試 26 項、Playwright 48 項（新增資料來源頁 5 項），全部通過。
 
 ---
 

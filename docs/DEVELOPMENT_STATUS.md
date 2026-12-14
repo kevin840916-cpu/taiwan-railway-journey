@@ -1,13 +1,37 @@
 # 開發狀態（DEVELOPMENT_STATUS）
 
 > **每次新工作階段必讀。** 每次工作結束前更新本檔。
-> 最後更新：2026-12-14｜工作分支：`claude/zen-mccarthy-x06r8j`
+> 最後更新：2026-12-14（Phase 2A）｜工作分支：`claude/zen-mccarthy-x06r8j`
 
 ---
 
 ## 目前階段
-**Phase 1 已完成並合併至 main**（PR #1，2026-12-14）。合併後依使用者指示執行 **D-34 方案 A（介面中文改用裝置內建黑體）**，於新的 draft PR 等待審閱。
-Phase 0 已完成。下一階段 Phase 2 **尚未開始**，需使用者確認並完成前置事項（B-1、B-3、D-18）後才可進行。
+**Phase 2A 已完成，等待使用者審閱**（2026-12-14）。Phase 2 依使用者決定拆為 2A（現在可做）與 2B（需 TDX 金鑰與 Supabase 專案）；**2B 尚未開始**。
+- Phase 0、Phase 1 已合併至 main（PR #1）。D-34 字型調整在 PR #2；使用者決定先合併 PR #2，Phase 2A 接在最新 main 上另開新 PR。
+- 本階段沒有匯入任何真實鐵道資料；所有匯入規則都以明確標示的虛構測試路網驗證。
+
+## Phase 2A 已完成事項（2026-12-14）
+使用者指示：「開始執行 Phase 2」，並選擇：先做 2A、金鑰之後給；容器內 PostgreSQL、Supabase 專案之後建；先合併 PR #2；採用 D-25 暫定劃分、觀光鐵道先不收錄、備份延到 Phase 4。
+- [x] 容器內拋棄式 PostgreSQL 16.16 + PostGIS 3.4.2（`npm run db:local`），bootstrap 模擬 Supabase 的 `anon`／`authenticated`／`service_role`（D-40）。
+- [x] Migration 4 個（`supabase/migrations/`）：extensions、`rail` 12 張表、`ops` 4 張表、權限與 RLS；與設計稿差異見 D-45。
+- [x] 系統種子（`supabase/seed/system/`）：資料來源 7 個（授權未確認者如實標示）、業者 9 個、系統 12 個；**沒有任何車站、座標、站序或里程**。
+- [x] 匯入程式（`scripts/import/`）：正規化快照、冪等寫入（`source_records` + `payload_hash`）、修訂紀錄、改名→別名、消失→`missing_since`、座標移動門檻、低可信度不覆寫、轉乘合併審核（D-42、D-44）、差異與品質報告、TDX 轉接器、人工考證 YAML 格式；預設 dry-run。
+- [x] `/settings/data/sources` 資料來源與授權頁（讀版控種子檔，D-41），設定頁加入連結。
+- [x] 測試：Vitest 76 項（新增匯入純函式 35 項）、資料庫測試 26 項（新）、Playwright 48 項（新增 5 項）；CI 新增「資料庫 Migration 與測試」工作（PostGIS service container）。
+- [x] 驗收：2-1、2-2、2-9、2-11、2-12 通過；2-3～2-8、2-10 以虛構路網通過，真實資料待 2B。詳見 [ACCEPTANCE_TESTS.md](./ACCEPTANCE_TESTS.md#phase-2a-驗收結果2026-12-14雲端容器實測)。
+
+## Phase 2A 發現與注意事項
+- 容器內 PostGIS 套件需要較新的 PostgreSQL 16 小版本，已升級容器內 PostgreSQL（16.15 → 16.16）；只影響拋棄式容器。新的雲端工作階段需重新 `apt-get install postgresql-16-postgis-3`（容器會被回收）。
+- `package.json` 改為 `"type": "module"`，腳本以 Node 原生 TypeScript 執行（D-43）；`tsconfig.json` 開啟 `erasableSyntaxOnly`，不可使用 enum、參數屬性等語法。
+- TDX 轉接器只依 Swagger 規格撰寫，**未對真實 API 驗證**；另外 Node 內建 `fetch` 預設不走 HTTPS proxy，2B 在雲端容器擷取時可能需要調整（例如改用 curl 下載原始檔，再以 `--raw` 匯入）。
+- 新增 `rail` 表時必須在 migration 內自行啟用 RLS 並建立 SELECT policy（DATABASE §10.1）。
+- 資料來源頁目前沒有登入保護（登入在 Phase 4）；內容只有公開的授權資訊。
+
+## Phase 2B 待辦（需使用者先處理 B-1、B-3）
+1. TDX 金鑰到位後：`npm run import -- tdx-fetch tra` → `npm run import -- tdx tra`（dry-run）→ 使用者審閱報告與 `data/review/tra.yaml` → `--apply`。依 DATA_SOURCES §5.3 順序處理各系統。
+2. 使用者建立 Supabase 測試專案後：套用 migration、在 Exposed schemas 加入 `rail`、以 API 實測 2-2。
+3. 真實資料品質報告（2-10）、TDX 授權條款與顯名確認後更新種子檔（B-2）。
+4. 線型（Shape）匯入與路段切分（或移到 Phase 3）。
 
 ## Phase 1 已完成事項（2026-12-14）
 使用者指示：「開始執行 Phase 1，D-23 同意，暗色模式不做」。
@@ -58,28 +82,29 @@ Phase 0 已完成。下一階段 Phase 2 **尚未開始**，需使用者確認�
 | # | 項目 | 影響階段 | 需要的動作 |
 |---|---|---|---|
 | B-0 | ~~GitHub 推送權限 403~~ | — | **已解決**（2026-12-14 權限恢復，推送成功） |
-| B-1 | **TDX API 金鑰** | Phase 2 | 使用者至 https://tdx.transportdata.tw/register 註冊並等待審核，取得 Client Id／Secret；以 Claude Code 雲端環境的秘密設定提供（不可貼在對話或提交到 Git） |
-| B-2 | TDX 方案頁與授權條款頁為 JS 頁面，無法讀取 | Phase 2 | 使用者以瀏覽器確認訂閱方案（是否免費、頻率）與顯名要求 |
-| B-3 | Supabase 專案 | Phase 2 | 決定 Free／Pro（D-18），由使用者本人建立專案；或在雲端容器啟動 Docker 使用本機 Supabase（Phase 1 檢查：Docker 用戶端已安裝，daemon 未啟動，可行性待 Phase 2 驗證） |
+| B-1 | **TDX API 金鑰** | Phase 2B | 使用者至 https://tdx.transportdata.tw/register 註冊並等待審核，取得 Client Id／Secret；以 Claude Code 雲端環境的秘密設定提供（不可貼在對話或提交到 Git） |
+| B-2 | TDX 方案頁與授權條款頁為 JS 頁面，無法讀取 | Phase 2B | 使用者以瀏覽器確認訂閱方案（是否免費、頻率）與顯名要求 |
+| B-3 | Supabase 專案 | Phase 2B | 決定 Free／Pro（D-18），由使用者本人建立測試專案。2A 已改用容器內 PostgreSQL（D-40），不需要 Docker |
 | B-4 | 文資開放資料下載被截斷、geo 端點 HTTP 500 | Phase 2 | 重試或改用其他端點／人工查詢 |
 | B-5 | 台糖景點列表第 2、3 頁、國家文化資產網查詢需 JS | Phase 2 | 以 Playwright 擷取或人工整理 |
-| B-6 | 觀光鐵道收錄範圍未定義 | Phase 2 | 使用者確認要收錄哪些觀光鐵道 |
+| B-6 | ~~觀光鐵道收錄範圍未定義~~ | — | **2026-12-14 使用者決定先不收錄**；日後要收錄時再提供清單 |
 
 ## 待使用者確認的決策（摘要，詳見 [DECISIONS.md](./DECISIONS.md)）
 - ~~Phase 1 前~~：D-16 已實測決定（TS 6.0）；D-23 已同意；D-24 不做。
 - ~~Phase 3 前~~：D-34 已決定採用方案 A 並完成實作。
 - **人工驗收**：1-9 安全區域需 iPhone 實機目視。
-- **Phase 2 前**：D-17 備份存放、D-18 Supabase 方案、D-25 系統劃分、B-6 觀光鐵道範圍。
+- ~~Phase 2 前~~：D-25 已採用暫定劃分；B-6 先不收錄；D-17 延到 Phase 4 前。
+- **Phase 2B 前**：D-18 Supabase 方案與測試專案；D-44 匯入門檻（看過真實差異報告後確認）。
 - **Phase 3 前**：D-13 底圖。
-- **Phase 4 前**：D-14 環狀線乘車、D-20 登入方式；假設 A-07～A-10 的業務規則。
+- **Phase 4 前**：D-14 環狀線乘車、D-17 備份存放、D-20 登入方式；假設 A-07～A-10 的業務規則。
 - **Phase 5 前**：D-07 照片儲存（與 D-18 連動）；貓咪假設 A-14～A-16。
 - **未來**：D-31 AI 貓咪辨識的啟用方式。
 
 ## 下一步
-1. 使用者審閱 D-34 字型調整的 draft PR（Phase 1 已合併）。
+1. 使用者合併 PR #2（D-34 字型），之後 Phase 2A 接到最新 main 上推送並開新 draft PR，由使用者審閱。
    - 人工驗收：1-9 安全區域需 iPhone 實機目視；字型改為裝置內建黑體後，也請在 iPhone 與電腦上看一次中文顯示。
-2. Phase 2 前置（需使用者處理）：B-1 TDX 金鑰、B-2 TDX 方案與授權確認、B-3／D-18 Supabase 方案與專案、D-17 備份、D-25 系統劃分、B-6 觀光鐵道範圍。
-3. 使用者確認後才開始 [Phase 2](./ROADMAP.md#phase-2鐵道主資料庫官方資料匯入及歷史車站架構)。
+2. Phase 2B 前置（需使用者處理）：B-1 TDX 金鑰（以雲端環境秘密提供）、B-2 TDX 方案與授權確認、B-3／D-18 Supabase 測試專案。
+3. 使用者確認後才開始 Phase 2B；不得自行進入 Phase 3。
 
 ## 變更紀錄
 | 日期 | 階段 | 摘要 |
@@ -88,3 +113,4 @@ Phase 0 已完成。下一階段 Phase 2 **尚未開始**，需使用者確認�
 | 2026-12-14 | Phase 0 追加 | 整合鐵道貓咪圖鑑：6 張新表（cats、cat_encounters、cat_encounter_participants、cat_station_associations、cat_favorites、cat_merges）＋取號計數器、BR-100～112、4 條路由、UI／設計／安全／路線圖／驗收更新、D-27～D-33 |
 | 2026-12-14 | Phase 1 | Next.js 16.5 骨架、Design Tokens、shadcn 元件、響應式導覽、頁面殼、Vitest／Playwright／axe、CI 與 gitleaks；D-16、D-23、D-24 定案，新增 D-34～D-39 |
 | 2026-12-14 | Phase 1 追加 | PR #1 合併後，依使用者決定實作 D-34 方案 A：移除 Noto Sans TC 網頁字型，介面中文用裝置內建黑體；首屏字型 490KB → 約 47KB；新增字型預算 E2E 測試（驗收 1-11） |
+| 2026-12-14 | Phase 2A | 容器內 PostGIS、`rail`／`ops` Migration 與 RLS、系統種子、冪等匯入程式（TDX 轉接器、人工考證、轉乘合併審核、報告）、資料來源頁、資料庫 CI；D-17／D-18／D-25 更新，新增 D-40～D-45 |

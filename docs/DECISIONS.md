@@ -26,15 +26,15 @@
 | D-14 | 環狀線起訖同站的乘車 | 🟡 | Phase 4 |
 | D-15 | 套件管理工具：npm | 🟢 | Phase 1 |
 | D-16 | TypeScript 鎖定 6.0.x（7.x 與 ESLint 工具鏈不相容） | 🟢 | Phase 1（已實測） |
-| D-17 | 資料庫備份方式與存放位置 | 🟡 | Phase 2 前（首次匯入前） |
-| D-18 | Supabase Free 或 Pro；開發用測試專案 | 🟡 | Phase 2 前 |
+| D-17 | 資料庫備份方式與存放位置 | 🟡（使用者決定延後） | Phase 4 前（私人資料產生前） |
+| D-18 | Supabase Free 或 Pro；開發用測試專案 | 🟡 | Phase 2B 前 |
 | D-19 | 照片 EXIF GPS 預設移除 | 🟢 | Phase 5 |
 | D-20 | 登入方式與關閉公開註冊 | 🟡（方式）／🟢（關閉註冊） | Phase 4 |
 | D-21 | PWA 工具（Serwist） | 🟢 | Phase 7 |
 | D-22 | 主資料審核以腳本與報告進行，不做管理 UI | 🟢 | Phase 2 |
 | D-23 | 新增文字專用深色衍生色 | ✅ | — |
 | D-24 | 暗色模式：不做 | ✅ | — |
-| D-25 | 系統劃分（新北捷運各線、觀光鐵道、糖鐵的系統邊界） | 🟡 | Phase 2 |
+| D-25 | 系統劃分：採暫定劃分（依 TDX 代碼）；觀光鐵道先不收錄 | ✅ | — |
 | D-26 | 貓空纜車不納入 | 🟢 | Phase 2 |
 | D-27 | 貓咪路由沿用 `/life`、`/record` 慣例 | ✅ | — |
 | D-28 | 貓咪不影響車站狀態（含深度探索）與鐵道完成率 | ✅ | — |
@@ -49,6 +49,12 @@
 | D-37 | 全域「＋ 紀錄」浮動按鈕延至 Phase 4 | 🟢 | Phase 4 |
 | D-38 | 沿用 Next.js 16 範本預設的 Cache Components | 🟢 | Phase 4 |
 | D-39 | shadcn/ui 元件尺寸放大（觸控 ≥ 44px）與圓角對齊規格 | 🟢 | Phase 1 |
+| D-40 | Phase 2 開發與測試資料庫：容器內拋棄式 PostgreSQL 16 + PostGIS，CI 用 PostGIS 容器 | ✅ | — |
+| D-41 | 資料來源頁讀取版控種子檔，不開放 `ops` 給 API；`data_sources` 新增 `license_url` | 🟢 | Phase 2 |
+| D-42 | 匯入流程：預設 dry-run、轉乘合併審核檔與人工考證檔進版控、報告不進版控 | 🟢 | Phase 2 |
+| D-43 | 腳本以 Node 原生 TypeScript 執行（`.mts`、`"type": "module"`），不加 tsx 等相依 | 🟢 | Phase 2 |
+| D-44 | 匯入自動套用與待審的界線（座標 200 公尺門檻、站序變更、可信度） | 🟢 | Phase 2B 實測後確認 |
+| D-45 | Migration 實作與 Phase 0 設計稿的差異（`line_stations` 主鍵等） | 🟢 | Phase 2 |
 
 ---
 
@@ -128,7 +134,8 @@
 - **決定**：`package.json` 鎖定 `typescript ~6.0.0`（安裝 6.0.3）。lint、typecheck、build 均通過。
 - **何時重新評估**：typescript-eslint 正式支援 7.x 後，再升級並重跑 Phase 1 驗收。
 
-### D-17 備份 🟡
+### D-17 備份 🟡（2026-12-14 使用者決定延到 Phase 4）
+- **2026-12-14 使用者決定**：Phase 2 先不處理備份。理由：Phase 2 只有鐵道主資料，可由來源與版控的審核檔重新匯入；私人資料從 Phase 4 才開始產生，備份方式需在 Phase 4 前決定。
 - **背景**：Supabase Free 無自動備份；Pro 有每日備份（保留 7 天），PITR 為額外付費。
 - **推薦**：無論方案，皆每週以排程作業執行 `pg_dump`，加密後存到使用者自己的私人雲端儲存（例如 R2 私有 bucket 或使用者 Google Drive），**不得存在 Git repo**。
 - **需使用者決定**：備份存放位置、是否接受 GitHub Actions 存放資料庫連線字串作為 Secret。
@@ -137,6 +144,7 @@
 - **問題**：Free 方案閒置 1 週會暫停、最多 2 個 active 專案、無備份。
 - **推薦**：開發期用 Free（1 個測試專案 + 1 個正式專案剛好 2 個）；正式長期使用時視照片與備份需求評估 Pro。
 - **需使用者動作**：Phase 2 前由使用者本人建立 Supabase 專案（Claude 不得代為建立付費服務），或確認雲端容器可執行本機 Supabase（Docker）。
+- **2026-12-14 使用者決定**：Phase 2A 使用容器內 PostgreSQL（D-40），不建立任何雲端服務；Supabase 專案之後由使用者建立（Phase 2B 套用 migration 前）。
 
 ### D-19 EXIF 🟢
 - **決定**：上傳時預設移除 EXIF 位置與裝置資訊，保留拍攝時間於資料庫欄位；使用者可逐張選擇保留位置（存於受 RLS 保護的欄位）。
@@ -159,9 +167,11 @@
 - **決定**：不做暗色模式。`globals.css` 不含 `.dark` 區塊；`dark:` 變體改為只在 `.dark` 類別下生效，而本專案永不加上該類別，避免 shadcn 元件內建的 `dark:` 樣式依作業系統深色偏好誤套用。已移除 `next-themes`，Toast 固定淺色。
 - **日後若要做**：語意變數集中在 `globals.css` 一處，新增一組值即可；需重新計算對比度。
 
-### D-25 系統劃分 🟡
+### D-25 系統劃分 ✅（2026-12-14 使用者採用暫定劃分）
 - **問題**：完成率以「系統」為單位。需決定：新北捷運的環狀線、淡海輕軌、安坑輕軌是一個系統還是三個；觀光鐵道（例如舊線觀光列車、臺鐵觀光支線）是否獨立於臺鐵；糖鐵各觀光路線是否合為一個系統。
 - **暫定**：依 TDX 的 RailSystem 代碼劃分（TRTC、NTMC、NTDLRT、NTALRT、TYMC、TMRT、KRTC、KLRT 各為一個系統）；臺鐵支線屬臺鐵；糖鐵合為一個系統；觀光鐵道中非臺鐵營運者各為一個系統。見 [DATA_SOURCES.md](./DATA_SOURCES.md#2-鐵道系統劃分d-25-暫定)。
+- **2026-12-14 使用者決定**：採用上述暫定劃分；**觀光鐵道（B-6）先不收錄**，待使用者確認清單後再新增系統。Phase 2A 已寫入系統種子 `supabase/seed/system/railway-systems.json`（12 個系統：11 個 TDX 系統＋糖業鐵道；只有業者與系統設定，沒有車站）。
+- **影響**：系統代碼一旦有私人紀錄引用就不宜再改；若日後要合併新北捷運三個系統，需走「擴充 → 遷移 → 收縮」（DATABASE §10）。
 
 ### D-26 貓空纜車 🟢
 - **背景**：TDX Metro API 的 RailSystem 列舉含 `TRTCMG`（臺北捷運貓空纜車）。
@@ -248,6 +258,57 @@
 - **背景**：shadcn/ui「nova」預設的按鈕、輸入框高度為 32px，低於手機 44px 點擊區域要求；圓角也與 DESIGN_SYSTEM §4 不同。
 - **決定**：直接修改 repo 內的元件原始碼——按鈕預設 44px（`sm` 36px 只用於桌面密集區）、圖示按鈕 44px、輸入框與下拉選單 44px、核取方塊與圓鈕 20px（須搭配 ≥ 44px 高的標籤列）、開關 44×24px；圓角改為輸入框 6px、按鈕與卡片 10px、對話框 16px；焦點環改為不透明鐵道霧藍。
 - **影響**：日後用 `shadcn add` 新增元件時，需比照調整並跑 E2E 尺寸測試。
+
+### D-40 Phase 2 開發與測試資料庫 ✅（2026-12-14 使用者選擇）
+- **決定**：Phase 2A 在雲端容器內以 apt 安裝 PostgreSQL 16 + PostGIS 3.4，用 `scripts/db/local-pg.sh` 啟動拋棄式叢集（只綁定 127.0.0.1）；CI 使用 `postgis/postgis:16-3.4` service container。不啟動 Docker、不用 Supabase CLI 本機堆疊、不建立任何雲端服務。
+- **Supabase 相容**：`scripts/db/bootstrap-local.sql` 建立 Supabase 內建的 `anon`、`authenticated`、`service_role`（BYPASSRLS）角色與 `extensions` schema，讓權限測試貼近 Supabase。此檔**只用於本機與 CI**，不是 migration。
+- **安全措施**：`db:reset` 只允許 localhost 連線字串，避免誤刪雲端資料庫。
+- **實測**：容器內 Ubuntu 套件 PostGIS 3.4.2 需要 PostgreSQL 16.16，原本的 16.15 載入失敗（`undefined symbol: heap_datum_check`），已升級容器內 PostgreSQL（只影響拋棄式容器）。
+- **限制**：容器內環境與 Supabase 仍有差異（例如 `auth` schema、PostgREST、Exposed schemas 設定），Phase 2B 套用到 Supabase 測試專案時需再驗證一次。
+
+### D-41 資料來源頁的資料來源 🟢（Phase 2A，偏離原計畫）
+- **原計畫**：資料層讀 `ops.data_sources` 公開欄位；未連線時顯示「尚未連線資料庫」。
+- **改為**：頁面讀取版控的系統種子檔 `supabase/seed/system/data-sources.json`（同一份檔案由 `npm run db:seed` 寫入 `ops.data_sources`），經 Zod 驗證後顯示。
+- **理由**：(1) SECURITY 規定 `ops` 不經 API 暴露；(2) Phase 2 尚無 Supabase 專案，網站若直接連 PostgreSQL 需在部署環境放資料庫密碼，與 Supabase + RLS 架構不符；(3) 授權與顯名文字是版控設定，種子檔就是唯一真實來源，頁面內容不會與資料庫不一致。
+- **另外**：`ops.data_sources` 新增 `license_url`（政府資料開放授權條款要求顯名時附授權連結）與 `sort_order`。
+- **何時重新評估**：若日後需在網站顯示匯入批次或最後更新時間，改以 `rail` schema 的 security definer view 或伺服器端 service role 讀取。
+
+### D-42 匯入流程 🟢
+- **預設 dry-run**：`npm run import -- <tdx|manual> …` 在交易中執行完整匯入後回復，只輸出差異報告；加 `--apply` 才寫入。報告與正式寫入使用同一套程式，預覽內容即寫入內容。
+- **轉乘合併（BR-22）**：同系統同名（忽略空白與結尾「站」字）的外部車站列為候選；使用者在 `data/review/<system>.yaml` 寫 `merge` 或 `keepSeparate` 後才能 `--apply`。已分別建立的車站不會在匯入時合併，只產生 `merge` 待審修訂。
+- **版控**：`data/review/`（只有官方外部代碼）與 `data/manual/`（人工考證，附來源說明）進版控；`data/raw/`（API 原始回應）與 `data/reports/`（可重新產生）不進版控。
+- **代碼產生**：車站 `code` = `{系統代碼}-{主要外部代碼轉小寫}`，衝突時加 `-2`；一經建立，資料庫 trigger 禁止修改。
+
+### D-43 腳本執行方式 🟢
+- **決定**：`scripts/` 以 Node 22 原生 TypeScript（type stripping）執行，副檔名 `.mts`；`package.json` 加 `"type": "module"`；`tsconfig.json` 加 `allowImportingTsExtensions`（搭配既有 `noEmit`）與 `erasableSyntaxOnly`（禁止 Node 無法直接執行的語法，例如參數屬性、enum）。
+- **理由**：不增加 tsx、ts-node 等相依；typecheck 仍涵蓋腳本。
+- **實測**：`npm run build`、lint、typecheck、Vitest、Playwright 在 `"type": "module"` 下皆通過。
+
+### D-44 匯入自動套用與待審的界線 🟢（Phase 2B 以真實資料確認）
+| 變更 | 處理 |
+|---|---|
+| 新增車站、路線、路段、站序 | 自動套用（修訂 `auto_applied`），因為 `--apply` 前已人工看過 dry-run 報告 |
+| 英文名、地址、站間距離 | 自動套用 |
+| 中文站名改變 | 套用新名、舊名寫入 `station_aliases`（former_name）、修訂**待審** |
+| 座標移動 ≤ 200 公尺 | 自動套用（視為座標修正） |
+| 座標移動 > 200 公尺，或來源不再提供座標 | **不套用**，產生 `relocate` 待審（可能是遷站，需新增站址） |
+| 站序改變 | 套用新站序，舊站序保存在修訂 `before`，修訂**待審** |
+| 來源中消失 | 不刪除，標記 `missing_since`，`status_change` **待審** |
+| 低可信度來源要改高可信度資料 | **不套用**，修訂待審 |
+| 座標超出臺灣範圍（含 0,0） | 以「位置不明」建立並列入報告問題 |
+- **待確認**：200 公尺門檻與站序變更自動套用，需在 Phase 2B 看過真實資料差異後確認。
+
+### D-45 Migration 與 Phase 0 設計稿的差異 🟢
+| 項目 | 設計稿 | 實作 | 理由 |
+|---|---|---|---|
+| `line_stations` 主鍵 | `(line_id, variant, seq, valid_from)` | uuid 主鍵 + `UNIQUE NULLS NOT DISTINCT (line_id, variant, seq, valid_from)` | `valid_from` 可為 NULL（起始日不明），不能放進主鍵（需 PostgreSQL 15+，Supabase 符合） |
+| 日期精度欄位 | `date + precision` | `*_precision` 只允許 `day`／`month`／`year`，且與日期同時為 NULL | 「完全不知道」以兩欄皆 NULL 表示，避免兩種寫法 |
+| `segments` | `length_m`、`length_source` | 加 CHECK：`length_m` 為 NULL ⇔ `length_source = 'none'` | BR-13 一致性 |
+| `stations.code` | 永不變更 | 加 trigger 拒絕修改 | 由資料庫保證，不只靠程式 |
+| `ops` RLS | 不暴露 | 另外啟用 RLS 且不建立 policy | 萬一誤加入 API 也讀不到 |
+| `systems.operator_id` | FK RESTRICT | 可為 NULL | 已全線廢止的歷史鐵道可能沒有現存業者 |
+| `ops.data_sources` | — | 新增 `license_url`、`sort_order` | D-41 |
+| `ops.data_revisions` | `reviewed_by` | 暫不加外鍵 | `journal.profiles` 在 Phase 4 建立，屆時補外鍵 |
 
 ---
 

@@ -1,0 +1,36 @@
+# 人工考證資料範本（糖業鐵道、歷史車站、觀光鐵道）
+# 複製本檔為 data/manual/<system>.yaml 後填寫；格式驗證見 scripts/import/manual.mts。
+# 原則：
+#   - 只填有可引用來源的資料；查不到就不要填，不得推測座標、站序或里程。
+#   - 位置不明時 position 填 null（不列入預設分母，BR-35）。
+#   - confidence：C＝人工考證且有可引用來源；D＝只有單一非權威來源（畫面標示「未證實」）。
+#   - sourceNote 必填：網址、文獻、文資案號、拍攝紀錄等。
+# 匯入預覽：npm run import -- manual data/manual/<system>.yaml
+# 正式寫入：npm run import -- manual data/manual/<system>.yaml --apply
+
+system: sugar # 必須是 rail.systems 已存在的系統代碼（見 supabase/seed/system/railway-systems.json）
+
+stations: []
+# - externalId: <小寫英數與連字號，建立後不可更改>
+#   nameZh: <現行或最後使用的中文站名>
+#   nameEn: null
+#   address: null
+#   position: { lon: <經度>, lat: <緯度> } # 或 null
+#   confidence: C
+#   sourceNote: <來源說明>
+
+lines: []
+# - externalId: <路線代碼>
+#   nameZh: <路線名稱>
+#   isLoop: false
+
+lineStations: []
+# - lineExternalId: <路線代碼>
+#   seq: 1
+#   stationExternalId: <車站代碼>
+#   kmMarker: null # 有可引用的官方里程才填（公里）
+
+distances: []
+# - fromStationExternalId: <車站代碼>
+#   toStationExternalId: <車站代碼>
+#   km: <有可引用來源的站間距離（公里）>

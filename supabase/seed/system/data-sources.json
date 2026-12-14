@@ -1,0 +1,89 @@
+{
+  "$comment": "ops.data_sources 系統種子（可進版控）。內容只取自 docs/DATA_SOURCES.md 已查證的資訊；未確認者明寫「未確認」。修改後執行 npm run db:seed 同步到資料庫。",
+  "dataSources": [
+    {
+      "code": "tdx",
+      "name": "運輸資料流通服務平臺（TDX，交通部）",
+      "url": "https://tdx.transportdata.tw/",
+      "license": "未確認：授權條款頁（/term）需瀏覽器執行 JavaScript，Phase 0 未讀到。取得正式條款前不公開散布匯入資料。",
+      "licenseUrl": "https://tdx.transportdata.tw/term",
+      "attributionText": null,
+      "defaultConfidence": "A",
+      "accessNotes": "現行路網主要來源（臺鐵、高鐵、捷運、輕軌、阿里山林鐵）。需註冊會員取得 API 金鑰（OAuth2 client credentials），金鑰只存在雲端環境秘密，不進 Git。",
+      "lastCheckedOn": "2026-12-14",
+      "sortOrder": 10
+    },
+    {
+      "code": "data-gov-tw",
+      "name": "政府資料開放平臺",
+      "url": "https://data.gov.tw/",
+      "license": "政府資料開放授權條款第 1 版",
+      "licenseUrl": "https://data.gov.tw/license",
+      "attributionText": "依政府資料開放授權條款第 1 版顯名：「提供機關／單位 年份 資料名稱與版本號」。實際使用的資料集於匯入時逐一列出。",
+      "defaultConfidence": "A",
+      "accessNotes": "交叉比對用（臺鐵車站、臺鐵鐵路里程、林鐵車站等資料集）。免費、無需金鑰。",
+      "lastCheckedOn": "2026-12-14",
+      "sortOrder": 20
+    },
+    {
+      "code": "osm",
+      "name": "OpenStreetMap",
+      "url": "https://www.openstreetmap.org/",
+      "license": "Open Database License（ODbL）1.0",
+      "licenseUrl": "https://www.openstreetmap.org/copyright",
+      "attributionText": "© OpenStreetMap contributors，依 ODbL 1.0 提供。",
+      "defaultConfidence": "B",
+      "accessNotes": "補線型與缺漏座標。以 Geofabrik 區域檔離線擷取，網站執行期間不呼叫 Overpass。OSM 衍生資料與官方資料分開標示來源。",
+      "lastCheckedOn": "2026-12-14",
+      "sortOrder": 30
+    },
+    {
+      "code": "boch-opendata",
+      "name": "文化部文化資產局 文化資產開放資料",
+      "url": "https://data.boch.gov.tw/",
+      "license": "政府資料開放授權條款第 1 版（依 v2 API 規格標示）",
+      "licenseUrl": "https://data.gov.tw/license",
+      "attributionText": "依政府資料開放授權條款第 1 版顯名；實際使用的資料集於匯入時逐一列出。",
+      "defaultConfidence": "A",
+      "accessNotes": "歷史車站考證參考（車站類文化資產，含經緯度）。下載曾在約 2 MB 處被截斷，需重試或改用其他方式。",
+      "lastCheckedOn": "2026-12-14",
+      "sortOrder": 40
+    },
+    {
+      "code": "afr-official",
+      "name": "阿里山林業鐵路及文化資產管理處官網",
+      "url": "https://afrch.forest.gov.tw/",
+      "license": "官網開放授權頁：無償、非專屬授權，須註明出處（頁面原始碼另有「須先函本署同意」的註解文字，效力未確認）",
+      "licenseUrl": null,
+      "attributionText": "資料來源：阿里山林業鐵路及文化資產管理處。",
+      "defaultConfidence": "A",
+      "accessNotes": "路線圖站名、營業里程、營運公告，與 TDX 交叉比對。",
+      "lastCheckedOn": "2026-12-14",
+      "sortOrder": 50
+    },
+    {
+      "code": "taisugar-official",
+      "name": "台灣糖業公司官網",
+      "url": "https://www.taisugar.com.tw/",
+      "license": "未確認",
+      "licenseUrl": null,
+      "attributionText": null,
+      "defaultConfidence": "C",
+      "accessNotes": "糖業鐵道沒有開放資料；只引用官網文字作為人工考證依據（可信度 C）。",
+      "lastCheckedOn": "2026-12-14",
+      "sortOrder": 60
+    },
+    {
+      "code": "manual",
+      "name": "人工考證",
+      "url": null,
+      "license": "本專案整理；每筆資料各自記錄引用來源",
+      "licenseUrl": null,
+      "attributionText": null,
+      "defaultConfidence": "C",
+      "accessNotes": "糖鐵站點、歷史站址、觀光鐵道等沒有結構化來源的資料。每筆必須附來源說明；只有單一非權威來源者標為 D（未證實），不列入預設分母。",
+      "lastCheckedOn": null,
+      "sortOrder": 90
+    }
+  ]
+}

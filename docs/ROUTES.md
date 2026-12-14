@@ -26,7 +26,7 @@
 | 路徑 | 權限 | 頁面 | 導覽 | Phase |
 |---|---|---|---|---|
 | `/` | auth | 導向 `/map` | — | 1 |
-| `/map` | member | **探索地圖**（首頁）。查詢參數：`?system=`、`?line=`、`?status=`、`?county=`、`?layer=historical,wishlist`、`?station=[code]`（開啟車站面板）、`?view=joint\|me\|partner\|any` | ① | 1 殼／3 地圖 |
+| `/map` | member | **探索地圖**（首頁）。查詢參數：`?system=`、`?line=`、`?status=`、`?county=`、`?layer=historical,wishlist,cats`、`?station=[code]`（開啟車站面板）、`?view=joint\|me\|partner\|any` | ① | 1 殼／3 地圖 |
 | `/lines` | member | **鐵道路線**：系統分類與路線列表 | ② | 1 殼／3 |
 | `/lines/[system]` | member | 系統總覽、完成率 | ② | 3 |
 | `/lines/[system]/[line]` | member | 路線完整站序、完乘率、未造訪車站 | ② | 3 |
@@ -43,6 +43,9 @@
 | `/life/places/[placeId]` | member | 地點頁（同一店家多次紀錄） | ④ | 5 |
 | `/life/passport` | member | 鐵道護照（印章、成就） | ④ | 6 |
 | `/life/wishlist` | member | 願望清單 | ④ | 6 |
+| `/life/cats` | member | **鐵道貓咪圖鑑**：收藏卡片、毛色／車站／最愛篩選、「待確認」分頁 | ④ | 5 |
+| `/life/cats/encounters` | member | 貓咪相遇時間軸 | ④ | 5 |
+| `/life/cats/[catId]` | member | 貓咪個體頁（合併與復原以頁內對話框處理，不另開路由）；被合併個體導向目標個體 | ④ | 5 |
 | `/footprints` | member | **我們的足跡**：統計總覽 | ⑤ | 1 殼／7 |
 | `/footprints/achievements` | member | 成就列表 | ⑤ | 6 |
 | `/footprints/[year]` | member | 年度回顧（`year` 為四位數字） | ⑤ | 7 |
@@ -54,6 +57,7 @@
 | `/record/visit` | member | 快速登記造訪（`?station=[code]` 預填） | 4 |
 | `/record/ride` | member | 新增區間乘車（`?system=`、`?from=`、`?to=` 預填） | 4 |
 | `/record/experience` | member | 快速新增生活紀錄（`?visit=` 預填關聯） | 5 |
+| `/record/cat` | member | 新增貓咪相遇（三種路徑；`?station=`、`?visit=`、`?trip=`、`?cat=` 預填） | 5 |
 | `/visits/[visitId]` | member | 單次造訪詳情與編輯 | 4 |
 | `/rides/[rideId]` | member | 單次乘車詳情與編輯 | 4 |
 
@@ -76,6 +80,7 @@
 | `/api/stations/nearby` | GET | member | `?lat=&lng=&radius=`，不記錄座標 | 3 |
 | `/api/stations/search` | GET | member | 現行與歷史站名搜尋 | 3 |
 | `/api/geo/lines/[system]` | GET | member | 路線與路段 GeoJSON（可快取） | 3 |
+| `/api/cats/by-station` | GET | member | 地圖貓咪圖層：`station_id → 貓咪數`，**不含精確相遇座標**（BR-111） | 3 介面／5 資料 |
 | `/api/media/upload-url` | POST | member | 簽發上傳 URL | 5 |
 | `/api/media/[mediaId]` | GET | member | 302 至短效簽名網址 | 5 |
 | `/api/export` | POST | member | 建立匯出工作 | 7 |
@@ -84,6 +89,7 @@
 > 寫入操作優先使用 Server Actions；Route Handler 只用於需要 GET 快取、檔案或外部呼叫的情境。
 
 ## 6. 路由慣例
+- 貓咪相關路由採既有 `/life`、`/record` 慣例（D-27），不使用需求原文的 `/library/cats`、`/records/new/cat`。
 - 車站網址使用永久 `code`（[DATABASE.md §4.4](./DATABASE.md#44-railstations-車站身分)），不使用名稱，改名不影響網址。
 - 私人資料網址使用 uuid；即使外流，非成員也會被 RLS 拒絕並顯示 404（不洩漏資源是否存在）。
 - 全站 `noindex`，`robots.txt` 全面 `Disallow`。

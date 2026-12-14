@@ -200,6 +200,52 @@ erDiagram
 
 `journal.station_visits`、`train_rides`、`ride_segments`、`wishlist_items` 以外鍵指向 `rail` 表（`RESTRICT`）；圖中以註記表示，未畫跨 schema 連線以保持可讀性。
 
+### 2.3 鐵道貓咪圖鑑（`journal`，見 §6.10）
+
+```mermaid
+erDiagram
+    workspaces ||--o{ cats : ""
+    cats ||--o{ cat_encounters : "相遇"
+    cat_encounters ||--o{ cat_encounter_participants : ""
+    workspace_members ||--o{ cat_encounter_participants : ""
+    cats ||--o{ cat_station_associations : "常駐車站"
+    cats ||--o{ cat_favorites : "最愛"
+    profiles ||--o{ cat_favorites : ""
+    cats ||--o{ cat_merges : "來源"
+    cats ||--o{ cat_merges : "目標"
+    cats |o--o| cats : "merged_into"
+    trips |o--o{ cat_encounters : ""
+    station_visits |o--o{ cat_encounters : ""
+    places |o--o{ cat_encounters : ""
+    cats ||--o{ media_links : "個體照片"
+    cat_encounters ||--o{ media_links : "相遇照片"
+    media_assets ||--o{ media_links : ""
+
+    cats { uuid id PK
+        uuid workspace_id FK
+        int collection_no "確認後取號"
+        text nickname
+        text identity_status
+        uuid merged_into_cat_id FK }
+    cat_encounters { uuid id PK
+        uuid cat_id FK
+        date encountered_on
+        uuid station_id FK "rail"
+        uuid visit_id FK }
+    cat_encounter_participants { uuid encounter_id PK
+        uuid user_id PK }
+    cat_station_associations { uuid cat_id PK
+        uuid station_id PK "rail"
+        text association_type }
+    cat_favorites { uuid cat_id PK
+        uuid user_id PK }
+    cat_merges { uuid id PK
+        uuid source_cat_id FK
+        uuid target_cat_id FK
+        jsonb snapshot
+        timestamptz undone_at }
+```
+
 ---
 
 ## 3. 列舉值（Domain）
@@ -222,6 +268,12 @@ erDiagram
 | `wishlist_status` | `open`、`done`、`dropped` | wishlist_items |
 | `length_source` | `official`、`geometry`、`none` | segments |
 | `review_status` | `pending`、`approved`、`rejected`、`auto_applied` | data_revisions |
+| `cat_identity_status` | `confirmed`、`unconfirmed`、`merged` | cats |
+| `cat_role` | `shop`（店家貓）、`community`（社區貓）、`street`（街貓）、`unknown`（不明） | cats |
+| `cat_sex` | `unknown`、`male`、`female` | cats |
+| `cat_coat_color` | `orange`、`black`、`white`、`gray`、`tabby`、`calico`、`tortoiseshell`、`tuxedo`、`pointed`、`cream`、`other` | cats.coat_colors（陣列元素） |
+| `cat_encounter_via` | `new_cat`、`known_cat`、`unconfirmed` | cat_encounters |
+| `cat_association_type` | `home`（常駐）、`frequent`（常出沒） | cat_station_associations |
 
 ---
 
@@ -464,7 +516,7 @@ CHECK：`board_station_id <> alight_station_id`（環狀線繞一圈另議，見
 `ride_id` FK train_rides CASCADE、`seq int`、`segment_id` FK rail.segments RESTRICT、`direction`（`a_to_b`／`b_to_a`）。PK `(ride_id, seq)`。
 
 ### 6.3 參與者表（共用模式）
-`trip_participants`、`visit_participants`、`ride_participants`、`experience_participants` 結構相同：
+`trip_participants`、`visit_participants`、`ride_participants`、`experience_participants`、`cat_encounter_participants` 結構相同：
 
 | 欄位 | 約束 |
 |---|---|
@@ -545,7 +597,8 @@ CHECK `num_nonnulls(trip_id, visit_id, ride_id, experience_id) = 1`；部分唯�
 | caption | |
 | uploaded_by, created_at, deleted_at | |
 
-**`journal.media_links`**：`id`、`media_id` FK CASCADE、`trip_id`／`visit_id`／`ride_id`／`experience_id`（擇一，CHECK `num_nonnulls = 1`）、`sort_order`、`is_cover`。
+**`journal.media_links`**：`id`、`media_id` FK CASCADE、`trip_id`／`visit_id`／`ride_id`／`experience_id`／`cat_id`／`cat_encounter_id`（擇一，CHECK `num_nonnulls(...) = 1`）、`sort_order`、`is_cover`。
+> 貓咪照片沿用同一套媒體系統，不另建照片儲存（§6.10）。
 
 ### 6.8 願望清單
 **`journal.wishlist_items`**
@@ -554,10 +607,77 @@ CHECK：`kind = 'station'` 時 `station_id` 必填；`kind = 'line'` 時 `line_i
 
 ### 6.9 成就
 **`journal.achievement_definitions`**（系統定義，seed 管理，全域唯讀）
-`code PK`、`name_zh`、`description`、`rule_type`（`station_count`、`system_completion`、`line_completion`、`segment_completion`、`county_count`、`experience_count`、`joint_trip_count`…）、`rule_params jsonb`、`perspective_scope`（`individual`、`joint`、`any`）、`tier`、`icon`。
+`code PK`、`name_zh`、`description`、`rule_type`（`station_count`、`system_completion`、`line_completion`、`segment_completion`、`county_count`、`experience_count`、`joint_trip_count`、`cat_count`、`cat_station_count`、`cat_max_encounters`、`cat_photo_count`、`cat_county_count`…）、`rule_params jsonb`、`perspective_scope`（`individual`、`joint`、`any`）、`tier`、`icon`。
 
 **`journal.achievement_unlocks`**
 `id`、`workspace_id`、`achievement_code` FK、`perspective`（`user:{uuid}`／`any`／`joint`）、`first_unlocked_at`、`invalidated_at`、`evidence jsonb`。UNIQUE `(workspace_id, achievement_code, perspective)`。（BR-81）
+
+### 6.10 鐵道貓咪圖鑑
+> 業務規則 BR-100～BR-112（[BUSINESS_RULES.md §11](./BUSINESS_RULES.md#11-鐵道貓咪圖鑑)）；模組規格 [modules/RAILWAY_CATS.md](./modules/RAILWAY_CATS.md)。所有表 RLS 同 [SECURITY.md §4.3](./SECURITY.md#43-政策範本每張-journal-主表)。
+
+**`journal.cats`**（貓咪個體）
+| 欄位 | 型別 | 約束／說明 |
+|---|---|---|
+| id, workspace_id | uuid | UNIQUE(id, workspace_id) 供複合 FK |
+| collection_no | int | 確認身分時取號（每空間計數器 `journal.workspace_counters`，以 `UPDATE … RETURNING` 取號避免併發重號）；`unconfirmed` 時為 NULL；UNIQUE `(workspace_id, collection_no)`；永不重用（BR-102） |
+| nickname | text NOT NULL | 暱稱或暫稱 |
+| identity_status | text NOT NULL DEFAULT 'confirmed' | CHECK：`confirmed` 時 collection_no 必填；`merged` 時 merged_into_cat_id 必填 |
+| merged_into_cat_id | uuid FK cats RESTRICT | 合併目標；CHECK ≠ id |
+| cover_media_id | uuid FK media_assets SET NULL | 封面 |
+| coat_colors | text[] NOT NULL DEFAULT '{}' | 元素須屬 `cat_coat_color` |
+| pattern_note | text | 花紋描述 |
+| distinguishing_marks | text | 外觀辨識特徵 |
+| sex | text NOT NULL DEFAULT 'unknown' | |
+| personality_note | text | 個性觀察 |
+| cat_role | text NOT NULL DEFAULT 'unknown' | 身分 |
+| note | text | 備註 |
+| confirmed_at | timestamptz | 確認身分時間 |
+| 稽核欄位、deleted_at | | |
+
+> **不儲存**首次／最近相遇日期、相遇次數（BR-101），由 `cat_summary` 函式計算。
+
+**`journal.workspace_counters`**（取號用）：`workspace_id` + `counter_key`（例如 `cat_collection_no`）PK、`last_value int`。只在取號時遞增，不因刪除或合併回收。
+
+**`journal.cat_encounters`**（相遇紀錄）
+| 欄位 | 型別 | 約束／說明 |
+|---|---|---|
+| id, workspace_id | uuid | UNIQUE(id, workspace_id) |
+| cat_id | uuid NOT NULL | 複合 FK `(cat_id, workspace_id)` → cats RESTRICT |
+| encountered_on | date | |
+| date_precision | text NOT NULL | BR-61 |
+| encountered_at | timestamptz | 精確時間（選填） |
+| station_id | uuid FK rail.stations RESTRICT | 選填 |
+| site_id | uuid FK rail.station_sites RESTRICT | 選填；須屬於 station_id（trigger） |
+| trip_id | uuid FK trips SET NULL | |
+| visit_id | uuid FK station_visits SET NULL | 填寫時 station_id 須與該造訪一致（trigger） |
+| place_id | uuid FK places SET NULL | |
+| geom | geography(Point, 4326) | 精確相遇座標（私人，BR-111） |
+| location_label | text | 地點文字描述 |
+| observation | text | 當日觀察 |
+| story | text | 相遇故事 |
+| created_via | text NOT NULL | `cat_encounter_via` |
+| 稽核欄位、deleted_at | | |
+
+**`journal.cat_encounter_participants`**：沿用 §6.3 參與者模式（`encounter_id`、`workspace_id`、`user_id`）。
+
+**`journal.cat_station_associations`**（手動常駐車站，BR-106）
+`cat_id` FK CASCADE、`station_id` FK rail.stations RESTRICT、`workspace_id`、`association_type`、`note`、`created_by`、`created_at`。PK `(cat_id, station_id)`。**不參與統計。**
+
+**`journal.cat_favorites`**（每人最愛，BR-105）
+`cat_id`、`workspace_id`、`user_id`（複合 FK → workspace_members）、`created_at`。PK `(cat_id, user_id)`。
+
+**`journal.cat_merges`**（合併與復原，BR-104）
+| 欄位 | 說明 |
+|---|---|
+| id, workspace_id | |
+| source_cat_id / target_cat_id | FK cats RESTRICT；CHECK 不相同 |
+| merged_by, merged_at | |
+| snapshot | jsonb NOT NULL：來源貓合併前欄位、被移動的 encounter id 清單、media_links id 清單、去重而刪除的 favorites／associations、帶入目標貓的欄位與原值 |
+| undone_by, undone_at | 復原時填寫 |
+
+部分唯一索引：`UNIQUE (source_cat_id) WHERE undone_at IS NULL`（一隻貓同時只能有一筆有效合併）。
+
+**統計推導**：`cat_summary(ws, users, mode)` 回傳每隻貓的 first_on、last_on、encounter_count、station_ids；`cat_stats(...)` 見 §8。
 
 ---
 
@@ -572,6 +692,11 @@ CHECK：`kind = 'station'` 時 `station_id` 必填；`kind = 'line'` 時 `line_i
 | 主表 → participants、ride_segments、experience_items、experience_tags、media_links、reviews | CASCADE | 依附資料 |
 | media_assets → media_links | CASCADE；Storage 物件由背景作業清除 | |
 | profiles → participants | RESTRICT | 帳號刪除採匿名化 |
+| cats → cat_encounters | RESTRICT | 有相遇的貓不可硬刪除；使用者刪除貓咪時連同其相遇一起軟刪除（同一交易） |
+| cats → cat_station_associations、cat_favorites、media_links | CASCADE | 依附資料 |
+| cat_encounters → cat_encounter_participants、media_links | CASCADE | 依附資料 |
+| trips／station_visits／places → cat_encounters | SET NULL | 刪除旅行或造訪不刪除相遇 |
+| cats → cat_merges | RESTRICT | 合併歷史保留以供復原 |
 
 軟刪除項目在 30 天內可復原；排程清除時才觸發上述實際刪除。
 
@@ -591,6 +716,8 @@ CHECK：`kind = 'station'` 時 `station_id` 必填；`kind = 'line'` 時 `line_i
 | `mileage(...)` | cumulative_m、unique_m、missing_length_count | BR-13 |
 | `historical_exploration(...)` | 合格歷史站址分子／分母 | BR-35 |
 | `county_exploration(...)` | 縣市數 | 依現行站址 county_code |
+| `cat_summary(ws, users, mode)` | 每隻貓的首次／最近相遇、相遇次數、遇見車站 | BR-101 |
+| `cat_stats(ws, users, mode, year?)` | 不重複收藏數、累計相遇、遇貓車站數、各縣市收藏數、共同相遇、最常遇見、年度回顧 | BR-109 |
 | `yearly_summary(ws, year)` | 年度回顧所需數值 | BR-61 |
 
 「兩人共同」模式 SQL 概念：
@@ -614,7 +741,8 @@ WHERE v.workspace_id = $1 AND v.deleted_at IS NULL
 | 站名、歷史站名搜尋 | `GIN(name_zh gin_trgm_ops)`、`GIN(station_aliases.name gin_trgm_ops)` |
 | 冪等匯入 | `UNIQUE(ops.source_records(source_id, entity_type, external_id))` |
 | 狀態計算 | `journal.station_visits(workspace_id, station_id)`、`journal.visit_participants(workspace_id, user_id)` |
-| 時間軸 | `(workspace_id, visited_on)`、`(workspace_id, occurred_on)`、`(workspace_id, ride_on)` |
+| 時間軸 | `(workspace_id, visited_on)`、`(workspace_id, occurred_on)`、`(workspace_id, ride_on)`、`(workspace_id, encountered_on)` |
+| 貓咪 | `cat_encounters(workspace_id, cat_id) WHERE deleted_at IS NULL`、`cat_encounters(workspace_id, station_id)`、`GIN(cats.coat_colors)`、`UNIQUE(cats(workspace_id, collection_no))` |
 
 ---
 

@@ -102,7 +102,7 @@ create policy visits_delete on journal.station_visits
   using (journal.is_workspace_member(workspace_id));
 ```
 - 兩位成員對共享空間內資料有**相同的讀寫權限**（共同維護）。
-- 例外：`reviews`（個人心得）只有作者可修改／刪除，成員皆可讀；`workspace_invitations` 只有 owner 可建立；`profiles` 只有本人可修改。
+- 例外：`reviews`（個人心得）與 `cat_favorites`（個人最愛）只有本人可新增／修改／刪除，成員皆可讀；`workspace_invitations` 只有 owner 可建立；`profiles` 只有本人可修改。
 - 參與者表另以複合外鍵保證參與者是空間成員（[DATABASE.md §6.3](./DATABASE.md#63-參與者表共用模式)）。
 
 ### 4.4 RLS 測試（Phase 4 必備）
@@ -160,6 +160,7 @@ create policy visits_delete on journal.station_visits
 ### 8.1 匯出（Phase 7，資料可攜性）
 - 一鍵匯出整個共享空間：JSON（完整結構）+ CSV（造訪、乘車、生活紀錄、花費）+ 照片原檔 ZIP。
 - 匯出內容中的鐵道主資料以 `station.code` 與名稱表示，即使未來主資料變動仍可辨識。
+- 匯出含貓咪精確相遇座標時，匯出前提示使用者，並提供「不含精確座標」選項（BR-111）。
 - 匯出檔只能由成員下載，下載連結短效。
 
 ### 8.2 刪除
@@ -199,3 +200,14 @@ create policy visits_delete on journal.station_visits
 - 設定安全標頭：CSP（限制圖片來源為自家網域與 Storage 網域、圖磚網域）、`X-Content-Type-Options`、`Referrer-Policy: strict-origin-when-cross-origin`、`Permissions-Policy`（geolocation 限 self）。
 - 搜尋引擎：`robots.txt` 全站 `Disallow`、頁面加 `noindex`。
 - 相依套件：Dependabot 或定期 `npm audit`（Phase 7 驗收）。
+
+---
+
+## 12. 鐵道貓咪圖鑑
+> 規則見 [BUSINESS_RULES.md BR-110、BR-111](./BUSINESS_RULES.md#br-111-位置隱私)；資料表見 [DATABASE.md §6.10](./DATABASE.md#610-鐵道貓咪圖鑑)。
+
+1. `cats`、`cat_encounters`、`cat_encounter_participants`、`cat_station_associations`、`cat_favorites`、`cat_merges`、`workspace_counters` 全部啟用並 FORCE RLS，套用 §4.3 範本，納入 Phase 4 起的 RLS 自動測試（自動列舉所有 journal 表）。
+2. 合併與復原只透過 Server Action 在單一交易中執行，並在伺服器端再次檢查兩隻貓屬於同一空間。
+3. **精確相遇座標**：地圖貓咪圖層只回傳「車站 → 貓咪數」，不回傳精確座標；精確座標只在詳情頁由成員查看。
+4. 貓咪照片沿用 §6 的私有儲存、簽名網址與 EXIF GPS 預設移除。
+5. **未來 AI 辨識**（目前不實作，D-31）：啟用前必須另行評估照片是否離開自己的儲存空間、服務條款與費用，並取得兩位使用者同意；辨識結果只能作為建議，不得自動合併個體。

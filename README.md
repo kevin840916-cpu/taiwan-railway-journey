@@ -2,7 +2,7 @@
 
 > **一站一故事，一起走遍台灣。**
 
-一對伴侶共同使用的私人 Web App：以全台灣鐵道車站為探索基地，結合鐵道足跡、車站收集、地方生活體驗、雙人旅行日誌與共同記憶，目標是可以持續使用十年以上的雙人生活探索資料庫。
+一對伴侶共同使用的私人 Web App：以全台灣鐵道車站為探索基地，結合鐵道足跡、車站收集、地方生活體驗、鐵道貓咪圖鑑、雙人旅行日誌與共同記憶，目標是可以持續使用十年以上的雙人生活探索資料庫。
 
 - 收錄範圍：臺鐵、台灣高鐵、阿里山林業鐵路、觀光鐵道、糖業鐵道、台北捷運、新北捷運及輕軌、桃園捷運、台中捷運、高雄捷運及輕軌、歷史車站。
 - 語言：繁體中文｜時區：Asia/Taipei｜貨幣：TWD
@@ -30,6 +30,7 @@
 | [docs/ACCEPTANCE_TESTS.md](docs/ACCEPTANCE_TESTS.md) | 各階段驗收標準 |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | 架構決策、假設與待確認事項 |
 | [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md) | 目前進度、阻礙與下一步 |
+| [docs/modules/RAILWAY_CATS.md](docs/modules/RAILWAY_CATS.md) | 鐵道貓咪圖鑑模組規格 |
 
 ## 開發方式
 本專案 100% 在 Claude Code 雲端環境開發，所有變更經工作分支與 Pull Request 審查後才合併至 `main`。機密資訊不進入 Git。

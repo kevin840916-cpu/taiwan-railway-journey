@@ -15,9 +15,10 @@
 - [x] 研究參考產品：鐵道誌、軌島、ExploreStamp、Inkstamp Map、Polarsteps、Day One、Wanderlog（結果見 [DATA_SOURCES.md §8](./DATA_SOURCES.md#8-參考產品研究)）。
 - [x] 研究官方鐵道資料來源：TDX API 規格、data.gov.tw、阿里山林鐵、台糖、文資開放資料、OSM、各業者官網（[DATA_SOURCES.md](./DATA_SOURCES.md)）。
 - [x] 查詢技術套件目前穩定版本與授權（npm registry）、雲端服務免費額度（[ARCHITECTURE.md](./ARCHITECTURE.md)）。
-- [x] 建立 17 份規格文件（README、CLAUDE.md、.gitignore、docs/ 15 份）。
+- [x] 建立 17 份規格文件（README、CLAUDE.md、.gitignore、docs/ 14 份）。
+- [x] **追加需求：鐵道貓咪圖鑑**（2026-12-14）——新增 `docs/modules/RAILWAY_CATS.md`，並修訂 CLAUDE.md、README 與 docs/ 下 13 份規格（DATA_SOURCES.md 不受影響，未修改）。使用者已確認：路由沿用 `/life`、`/record`（D-27）、貓咪不影響車站狀態（D-28）、未確認個體不取編號（D-29）。
 - [x] 文件一致性交叉檢查。
-- [x] 於工作分支建立本機 commit。
+- [x] 於工作分支建立本機 commit（初版 `103e75c`；貓咪需求整合為後續 commit）。
 - [ ] **推送工作分支與開立 draft PR：受阻**（2026-12-14 推送時 GitHub 回應 403，Claude 對此 repo 沒有 GitHub 存取權，見 B-0）。
 
 ## 未完成／刻意不做（Phase 0 範圍外）
@@ -44,7 +45,8 @@
 - **Phase 2 前**：D-17 備份存放、D-18 Supabase 方案、D-25 系統劃分、B-6 觀光鐵道範圍。
 - **Phase 3 前**：D-13 底圖。
 - **Phase 4 前**：D-14 環狀線乘車、D-20 登入方式；假設 A-07～A-10 的業務規則。
-- **Phase 5 前**：D-07 照片儲存（與 D-18 連動）。
+- **Phase 5 前**：D-07 照片儲存（與 D-18 連動）；貓咪假設 A-14～A-16。
+- **未來**：D-31 AI 貓咪辨識的啟用方式。
 
 ## 下一步（Phase 1，需使用者確認後執行）
 1. 建立 Next.js 16 + TypeScript + Tailwind v4 專案骨架（驗證 TypeScript 7 相容性，D-16）。
@@ -58,3 +60,4 @@
 | 日期 | 階段 | 摘要 |
 |---|---|---|
 | 2026-12-14 | Phase 0 | 建立全部規格文件、資料來源與參考產品研究、技術選型、ERD、業務規則與驗收標準 |
+| 2026-12-14 | Phase 0 追加 | 整合鐵道貓咪圖鑑：6 張新表（cats、cat_encounters、cat_encounter_participants、cat_station_associations、cat_favorites、cat_merges）＋取號計數器、BR-100～112、4 條路由、UI／設計／安全／路線圖／驗收更新、D-27～D-33 |

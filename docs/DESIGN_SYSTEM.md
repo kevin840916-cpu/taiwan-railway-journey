@@ -135,6 +135,7 @@
 - Lucide Icons（ISC 授權），線寬 1.75–2px，尺寸 20px（介面）／24px（導覽）。
 - 五大導覽圖示（暫定）：探索地圖 `Map`、鐵道路線 `TrainTrack`、旅行日誌 `BookOpen`、生活圖鑑 `Sparkles` 或 `Store`、我們的足跡 `Footprints`。（Phase 1 確認 Lucide 實際可用名稱）
 - 狀態圖示為自製 SVG（與印章風格一致），不依賴 emoji。
+- **貓掌圖示**：自製原創 SVG（四個趾墊＋掌墊），20／24px 兩種尺寸，用於地圖貓咪圖層、時間軸、FAB 選單、生活圖鑑分頁；Lucide 若有相近圖示可參考，但最終以自製版本統一風格。
 
 ---
 
@@ -146,6 +147,7 @@
 | 版面 | AppShell、BottomNav、SideNav、PageHeader、Sheet（Bottom Sheet / 右側面板）、Dialog、Card、EmptyState、Skeleton、ErrorState、Toast（sonner） |
 | 業務 | StationStatusBadge、StationStatusMarker、ParticipantPicker（頭像切換）、PerspectiveSwitcher（共同／我／另一半／任一）、CompletionMeter（分子／分母＋百分比）、LineColorChip |
 | 回憶模式 | TicketCard（復古車票）、PostmarkDate（郵戳日期）、StampSvg（數位紀念章）、PolaroidPhoto、TimelineItem、JournalHeading |
+| 鐵道貓咪 | CatCollectionCard（個體收藏卡）、CatNumberBadge（收藏編號）、CatPawMarker（地圖貓掌）、CoatColorDots（毛色小色點）、CatEncounterTimelineItem、CatMergeDialog、AnimalFriendlyNote |
 
 元件規範：
 - 每個元件提供 loading、disabled、error 狀態。
@@ -166,6 +168,7 @@
 | 轉乘群組 | 圓角膠囊，內含各系統小色點 |
 | 選取狀態 | 外圈 3px `--color-focus-ring` + 放大 1.25 倍 |
 | 願望清單 | 右上角小旗標 |
+| 貓咪圖層 | 車站點位右下角貓掌徽章（16px，Surface 底＋`--color-text` 線條）；不改變車站狀態形狀與顏色。圖層開啟且縮放 < 9 時只在群聚數字旁加貓掌 |
 
 - 地圖標籤使用 Noto Sans TC；需確認圖磚服務的字型（glyphs）是否支援繁體中文（D-13）。
 - 地圖必須提供等效的**列表檢視**供螢幕閱讀器與鍵盤使用者操作（地圖畫布本身無法完整無障礙）。
@@ -197,3 +200,21 @@
 
 - 印章色：以系統主色（若無則 `--color-collectible-strong`）單色呈現，模擬墨水不均勻質感（SVG filter，可關閉）。
 - 未解鎖時顯示淡灰輪廓與「？」。
+
+---
+
+## 11. 鐵道貓咪圖鑑視覺
+> 功能規格見 [modules/RAILWAY_CATS.md](./modules/RAILWAY_CATS.md)。屬回憶模式，沿用既有 Tokens，不新增品牌色。
+
+| 元素 | 規格 |
+|---|---|
+| 個體收藏卡（CatCollectionCard） | 暖白 Surface 卡片＋拍立得照片框（白邊、底部留白寫暱稱，Noto Serif TC）；左上角收藏編號；右上角最愛愛心（本人／另一半以頭像小點區分） |
+| 收藏編號（CatNumberBadge） | `No.007` 格式，Inter tabular-nums，`--color-collectible-strong` 文字、細框；待確認個體顯示「待確認」標籤（文字＋虛線框，不只靠顏色） |
+| 相遇郵戳 | 沿用 PostmarkDate，加貓掌小圖示；日期精度不足時顯示「2019 年」 |
+| 毛色小色點（CoatColorDots） | 每種毛色一個 12px 圓點並附文字（tooltip 與螢幕閱讀器文字）；虎斑、三花等以圖樣而非純色表示 |
+| 相遇時間軸 | 沿用 TimelineItem，左側貓掌節點 |
+| 待確認卡片 | 照片加淡灰濾鏡＋「？」角標，文字標示「尚未確認身分」 |
+| 動物友善提醒 | 小字說明列（`--color-muted-strong`），貓掌圖示＋「保持距離、不打擾、不擅自餵食」 |
+
+- 所有照片替代文字預設為「{暱稱}，{日期}於{車站}」。
+- 不使用任何現成貓咪角色、品牌吉祥物或受著作權保護的插圖；空白狀態插圖為原創線稿。

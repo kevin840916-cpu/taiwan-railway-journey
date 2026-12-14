@@ -100,13 +100,16 @@ taiwan-railway-journey/
 │  │  ├─ layout/              # AppShell、BottomNav、SideNav
 │  │  └─ memory/              # 回憶模式元件（TicketCard、StampSvg…）
 │  ├─ features/               # 依功能分模組（UI + hooks），不直接呼叫資料庫
-│  │  ├─ map/ lines/ stations/ trips/ life/ passport/ wishlist/ footprints/ account/
+│  │  ├─ map/ lines/ stations/ trips/ life/ cats/ passport/ wishlist/ footprints/ account/
 │  ├─ domain/                 # 純業務邏輯（無框架依賴，可單元測試）
 │  │  ├─ station-status.ts    # BR-04
 │  │  ├─ perspective.ts       # BR-51
 │  │  ├─ ride-path.ts         # BR-11 路徑展開
 │  │  ├─ completion.ts        # BR-12、BR-34
-│  │  └─ date-precision.ts    # BR-61
+│  │  ├─ date-precision.ts    # BR-61
+│  │  ├─ cat-stats.ts         # BR-101、BR-109
+│  │  ├─ cat-merge.ts         # BR-104 合併／復原 snapshot 計算
+│  │  └─ cat-match.ts         # CatMatchSuggester 介面＋規則式實作（不含 AI，D-31）
 │  ├─ data/                   # 資料存取層：唯一可呼叫 Supabase 的地方
 │  │  ├─ supabase/            # server / browser client 建立
 │  │  ├─ rail/ journal/       # 查詢與寫入函式，回傳型別化結果
@@ -212,3 +215,19 @@ flowchart TD
 | 無障礙 | @axe-core/playwright | 每個主要頁面 |
 
 CI：GitHub Actions（執行分鐘額度依 repo 可見性與 GitHub 方案而定，Phase 1 確認）於 PR 執行 lint、typecheck、單元測試；E2E 於 Phase 3 起加入。
+
+---
+
+## 9. 鐵道貓咪圖鑑模組
+> 規格見 [modules/RAILWAY_CATS.md](./modules/RAILWAY_CATS.md)。
+
+- 屬 `journal` schema 的一般私人資料模組，沿用共享空間、參與者、RLS、媒體系統與統計函式模式，**不新增任何外部服務**。
+- 合併與復原為單一交易的 Server Action；snapshot 計算放在 `domain/cat-merge.ts`，可單元測試。
+- 地圖貓咪圖層與車站狀態相同做法：主資料 GeoJSON 不變，另以私人 JSON（`station_id → 貓咪數`）疊加。
+- **AI 擴充預留**：`domain/cat-match.ts` 定義
+  ```ts
+  interface CatMatchSuggester {
+    suggest(input: { encounterMediaIds: string[]; coatColors: string[]; stationId?: string }): Promise<{ catId: string; score: number; reasons: string[] }[]>;
+  }
+  ```
+  Phase 5 只提供規則式實作（毛色重疊＋同站或鄰近車站相遇），不呼叫任何 AI 服務；未來若替換為 AI 實作，介面不變，結果仍只作為建議。

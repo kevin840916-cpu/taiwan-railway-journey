@@ -21,7 +21,7 @@
 - 在前端硬編碼統計數字或分母。
 - 以示範登入取代正式權限；示範資料混入正式資料。
 - 複製參考產品的原始碼、品牌識別或受著作權保護的素材。
-- 範圍外功能：AI 推薦、即時列車、3D 展望、公開社群。
+- 範圍外功能：AI 推薦（含 AI 貓咪辨識，只預留介面）、即時列車、3D 展望、公開社群。
 
 ## 4. 核心業務規則摘要（完整見 [docs/BUSINESS_RULES.md](docs/BUSINESS_RULES.md)）
 - **車站狀態**：未造訪 → 曾經過（搭車經過）→ 已解鎖（實際造訪，不限交通方式）→ 深度探索（該次造訪關聯 ≥ 1 筆生活紀錄）。
@@ -32,6 +32,7 @@
 - **歷史車站**：身分與站址分離；未通車、位置不明、不可合法造訪者不入預設分母；現行與歷史完成率分開。
 - **雙人視角**：我的／另一半的／任一人／兩人共同（同一筆紀錄兩人皆為參與者）。首頁預設兩人共同。
 - 鐵道主資料更新不得破壞私人紀錄（主資料不硬刪除、車站 `code` 永不變更）。
+- **鐵道貓咪圖鑑**：個體與相遇分離；次數與日期由相遇計算；未確認個體不取編號；合併只能手動且可復原；**不影響車站狀態與鐵道完成率**；精確相遇位置私人；不做 AI 辨識（只預留）。規格見 [docs/modules/RAILWAY_CATS.md](docs/modules/RAILWAY_CATS.md)。
 
 ## 5. 技術概要（完整見 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)）
 Next.js App Router + TypeScript strict｜Tailwind v4 + shadcn/ui + Lucide｜MapLibre GL JS｜Supabase（PostgreSQL + PostGIS + Auth + RLS + Storage）｜Zod｜Vitest｜Playwright（`--trace off`）｜Vercel。
@@ -57,6 +58,7 @@ Next.js App Router + TypeScript strict｜Tailwind v4 + shadcn/ui + Lucide｜MapL
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Phase 0–7 交付與依賴 |
 | [docs/ACCEPTANCE_TESTS.md](docs/ACCEPTANCE_TESTS.md) | 各階段驗收標準 |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | 架構決策、假設、待確認事項 |
+| [docs/modules/RAILWAY_CATS.md](docs/modules/RAILWAY_CATS.md) | 鐵道貓咪圖鑑模組規格 |
 
 ## 8. 每次工作結束前
 1. 更新 DEVELOPMENT_STATUS.md（完成、未完成、阻礙、下一步）。

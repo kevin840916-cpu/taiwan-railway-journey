@@ -19,7 +19,7 @@ Phase 0 已完成。下一階段 Phase 2 **尚未開始**，需使用者確認�
 - [x] 共通狀態：EmptyState、ErrorState、PageSkeleton；車站狀態標籤（原創 SVG 圖示＋文字）。
 - [x] 頁面：`/` → `/map`、五大入口與 `/settings` 頁面殼（如實的空白狀態，無假資料）、`(app)` 的 loading／error、404、`robots.txt`、`/api/health`、`/design` 展示頁（只在開發模式）。
 - [x] 測試與 CI：Vitest 41 項、Playwright 38 項（含 axe 12 項）；`check:tokens`；GitHub Actions CI（格式、lint、型別、Token、單元、建置、E2E、gitleaks）；`.env.example`。
-- [x] 驗收：1-1～1-8、1-10 本機通過；1-9 部分通過（需 iPhone 實機目視）。結果見 [ACCEPTANCE_TESTS.md](./ACCEPTANCE_TESTS.md#phase-1-驗收結果2026-12-14雲端容器實測)。
+- [x] 驗收：1-1～1-8、1-10 通過（本機與 GitHub Actions CI 皆成功）；1-9 部分通過（需 iPhone 實機目視）。結果見 [ACCEPTANCE_TESTS.md](./ACCEPTANCE_TESTS.md#phase-1-驗收結果2026-12-14雲端容器實測)。
 
 ## Phase 1 發現與注意事項
 - **repo 目前為公開（public）**：任何人都能看到程式碼與 docs/ 規格。目前沒有私人資料，但專案定位為私人網站；若要改為私人 repo，需由使用者在 GitHub 設定變更（改為私人後 GitHub Actions 會開始計算免費分鐘數）。

@@ -1,0 +1,70 @@
+# ===== 依賴套件 =====
+node_modules/
+.pnpm-store/
+.yarn/
+
+# ===== Next.js / 建置輸出 =====
+.next/
+out/
+build/
+dist/
+*.tsbuildinfo
+next-env.d.ts
+
+# ===== Vercel =====
+.vercel/
+
+# ===== Supabase 本機暫存 =====
+supabase/.temp/
+supabase/.branches/
+supabase/volumes/
+
+# ===== 環境變數與機密（絕不提交）=====
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+credentials*.json
+service-account*.json
+
+# ===== 測試輸出 =====
+coverage/
+playwright-report/
+test-results/
+blob-report/
+.vitest/
+
+# ===== 私人資料（絕不提交）=====
+# 正式旅行照片、匯出備份、資料庫傾印、含位置的私人紀錄
+private/
+exports/
+backups/
+*.dump
+*.sql.gz
+*.backup
+media-uploads/
+
+# ===== 鐵道原始匯入快取 =====
+# 官方 API 原始回應僅暫存，不進版控；經審核的種子資料另放 data/seed/（Phase 2 決定）
+data/raw/
+data/cache/
+
+# ===== 日誌 =====
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+
+# ===== 作業系統 / 編輯器 =====
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+
+# ===== Claude Code 本機設定 =====
+.claude/settings.local.json

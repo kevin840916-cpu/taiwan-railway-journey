@@ -1,0 +1,76 @@
+# 開發路線圖（ROADMAP）
+
+> 每個 Phase 完成後停止，經使用者確認才進入下一階段。各階段驗收標準見 [ACCEPTANCE_TESTS.md](./ACCEPTANCE_TESTS.md)；目前進度見 [DEVELOPMENT_STATUS.md](./DEVELOPMENT_STATUS.md)。
+
+## 依賴關係
+
+```mermaid
+flowchart LR
+    P0[Phase 0<br/>規劃與規格] --> P1[Phase 1<br/>基礎網站<br/>Design System]
+    P0 --> P2[Phase 2<br/>鐵道主資料庫<br/>官方資料匯入]
+    P1 --> P3[Phase 3<br/>互動地圖<br/>搜尋與路線]
+    P2 --> P3
+    P3 --> P4[Phase 4<br/>雙人登入<br/>解鎖與乘車]
+    P4 --> P5[Phase 5<br/>旅行日誌<br/>生活圖鑑與照片]
+    P4 --> P6[Phase 6<br/>護照、成就<br/>願望清單]
+    P5 --> P6
+    P5 --> P7[Phase 7<br/>統計回顧、PWA<br/>備份、安全、部署]
+    P6 --> P7
+```
+
+> Phase 1 與 Phase 2 技術上可平行，但依「一次一階段」原則依序執行。Phase 2 需要 Supabase 專案（或本機 Supabase）與 TDX 金鑰，需使用者先完成 [DEVELOPMENT_STATUS.md](./DEVELOPMENT_STATUS.md) 所列前置事項。
+
+---
+
+## Phase 0：專案初始化、需求及架構規劃 ✅（本階段）
+- **交付**：17 份規格文件（README、CLAUDE.md、.gitignore、docs/ 15 份）、資料來源研究、技術選型、ERD、業務規則、驗收標準。
+- **依賴**：無。
+- **不做**：任何程式碼、套件安裝、雲端服務、Migration、部署。
+
+## Phase 1：基礎網站、Design System、共用元件及響應式導覽
+- **交付**
+  - Next.js 專案骨架（App Router、TypeScript strict、ESLint、Prettier）、目錄結構依 [ARCHITECTURE.md §4](./ARCHITECTURE.md#4-分層與模組劃分)。
+  - Tailwind v4 Design Tokens（[DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md)）、字型載入、探索／回憶雙模式。
+  - shadcn/ui 基礎元件、AppShell、BottomNav（手機）、SideNav（桌面）、PageHeader、EmptyState、Skeleton、ErrorState。
+  - 五大入口頁面殼（無資料，顯示空白狀態，不放假資料）。
+  - `/design` 元件展示頁（僅開發環境可見）。
+  - Vitest、Playwright、axe 基礎設定；GitHub Actions CI（lint、typecheck、test）。
+  - `.env.example`、機密掃描。
+- **依賴**：Phase 0。
+- **不做**：登入、資料庫、地圖。
+
+## Phase 2：鐵道主資料庫、官方資料匯入及歷史車站架構
+- **交付**
+  - Supabase 專案連線（本機或測試專案）、`rail` 與 `ops` schema Migration、PostGIS、RLS（rail 唯讀）。
+  - 匯入腳本：TDX（臺鐵、高鐵、各捷運、阿里山林鐵）→ `source_records` → `rail`；冪等、dry-run、差異報告。
+  - 捷運轉乘站合併規則、路段建立（相鄰站）與里程（官方距離優先）、線型匯入與路段切分。
+  - 歷史車站人工考證資料格式（YAML／CSV + 來源欄位）與匯入流程。
+  - `/settings/data/sources` 資料來源與顯名頁。
+  - 資料品質報告（各系統站數、缺座標、缺里程、未審核項目）——**數字來自匯入結果，不預先假設**。
+- **依賴**：Phase 0；使用者提供 TDX 金鑰與 Supabase 專案（或確認本機 Docker 可用）。
+- **不做**：私人資料表、地圖 UI。
+
+## Phase 3：互動式地圖、車站搜尋、圖層及鐵道路線
+- **交付**：MapLibre 地圖與底圖方案（D-13）、系統圖層、車站點位與群聚、轉乘群組、搜尋（含歷史站名）、附近車站、篩選、歷史圖層、車站頁（主資料部分）、路線頁與站序圖、地圖列表替代檢視。
+- **依賴**：Phase 1、Phase 2。
+
+## Phase 4：雙人登入、共享空間、車站解鎖、乘車及共同足跡
+- **交付**：Supabase Auth、邀請流程、`journal` 核心表（profiles、workspaces、members、invitations、trips 基礎、station_visits、train_rides、ride_segments、participants）、RLS 與測試、快速解鎖、區間乘車與路徑選擇、車站狀態計算函式、四種視角、路線完成率與里程、軟刪除與復原。
+- **依賴**：Phase 3。
+
+## Phase 5：旅行日誌、生活圖鑑、照片、心得及花費
+- **交付**：旅行 CRUD、時間軸、旅行地圖、日曆、生活圖鑑（分類、自訂欄位、品項、標籤、地點）、照片上傳（EXIF 處理、私有儲存、簽名網址）、reviews、expenses、歷史補登。
+- **依賴**：Phase 4；照片儲存方案確認（D-07）。
+
+## Phase 6：鐵道護照、成就及願望清單
+- **交付**：原創 SVG 紀念章產生器、護照頁、歷史收藏、成就定義與計算、願望清單與轉換、地圖願望圖層。
+- **依賴**：Phase 4、Phase 5。
+
+## Phase 7：統計、年度回顧、PWA、備份、安全測試及部署
+- **交付**：完整統計頁、年度回顧、PWA（安裝、離線瀏覽）、資料匯出、軟刪除排程清除、備份排程與還原演練、安全檢查（RLS 全表測試、機密掃描、相依套件稽核、安全標頭）、正式部署（**需使用者確認**）。
+- **依賴**：Phase 5、Phase 6。
+
+---
+
+## 後續可能（未排入）
+鐵道路網示意圖、印章簿 PDF 匯出、「去年今天」、其他國家鐵道。均需使用者另行確認。

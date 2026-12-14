@@ -1,0 +1,205 @@
+# 鐵道資料來源研究（DATA_SOURCES）
+
+> **研究日期：2026-12-14**（Phase 0，於 Claude Code 雲端環境以 HTTP 擷取官方頁面與 API 規格）。
+> 原則：只記錄實際讀到的內容並附網址；讀不到的明確標示「未確認」。**本文件不含任何正式車站總數、座標、站序或線型**；業者或第三方自述的數字只作為 Phase 2 匯入後交叉比對的參考，不作為分母。
+> 匯入資料的資料表見 [DATABASE.md §5](./DATABASE.md#5-資料維護ops)。
+
+---
+
+## 1. 結論摘要
+
+| 結論 | 說明 |
+|---|---|
+| **TDX 是現行路網的主要來源** | 臺鐵、高鐵、各捷運與輕軌、阿里山林鐵都有車站、站序、線型 API，含 WGS84 座標與累積里程。需註冊會員取得 API 金鑰。 |
+| 政府資料開放平台可作交叉比對 | 臺鐵車站、臺鐵里程、林鐵車站等資料集，授權為政府資料開放授權條款第 1 版（需顯名）。 |
+| 糖業鐵道沒有開放車站資料 | 台糖網站只有觀光五分車景點說明，無座標、無資料集 → 人工考證（可信度 C）。 |
+| 歷史車站沒有單一來源 | TDX 規格無「廢站」欄位；文化部文資開放資料有車站類文化資產（含經緯度），OSM 有 `historic=railway_station` 等標籤 → 多來源人工考證。 |
+| 觀光鐵道需要先定義範圍 | 臺鐵觀光列車多行駛既有路線（不新增車站）；獨立觀光鐵道的官方資料來源尚未找到。 |
+| Phase 2 阻礙 | **需使用者註冊 TDX 會員並提供 API 金鑰**（以雲端環境秘密方式提供，不進 Git）。 |
+
+---
+
+## 2. 鐵道系統劃分（D-25 暫定）
+
+| 系統代碼（內部） | 名稱 | 營運業者 | 主要來源 | TDX 代碼 |
+|---|---|---|---|---|
+| `tra` | 臺鐵（含支線） | 國營臺灣鐵路公司 | TDX v3 | `TRA` |
+| `thsr` | 台灣高鐵 | 台灣高速鐵路公司 | TDX v2 | `THSR` |
+| `afr` | 阿里山林業鐵路 | 農業部林業及自然保育署阿里山林業鐵路及文化資產管理處 | TDX v3 | `AFR` |
+| `trtc` | 台北捷運 | 臺北大眾捷運公司 | TDX v2 | `TRTC` |
+| `ntmc` | 新北捷運（環狀線等） | 新北大眾捷運公司 | TDX v2 | `NTMC` |
+| `ntdlrt` | 淡海輕軌 | 新北大眾捷運公司 | TDX v2 | `NTDLRT` |
+| `ntalrt` | 安坑輕軌 | 新北大眾捷運公司 | TDX v2 | `NTALRT` |
+| `tymc` | 桃園捷運 | 桃園大眾捷運公司 | TDX v2 | `TYMC` |
+| `tmrt` | 台中捷運 | 臺中捷運公司 | TDX v2 | `TMRT` |
+| `krtc` | 高雄捷運 | 高雄捷運公司 | TDX v2 | `KRTC` |
+| `klrt` | 高雄輕軌 | 高雄捷運公司 | TDX v2 | `KLRT` |
+| `sugar` | 糖業鐵道 | 台灣糖業公司 | 人工考證 | — |
+| `tourist-*` | 獨立觀光鐵道（逐一確認） | 各營運單位 | 人工考證 | — |
+| `historic-*` | 已全線廢止的歷史鐵道（例如林鐵舊線、糖鐵舊線） | — | 人工考證 | — |
+
+- **不納入**：TDX 的 `TRTCMG`（貓空纜車，非鐵道，D-26）。
+- 新北捷運三鶯線：新北捷運官網車站資訊頁已列出「三鶯線」分類；其 TDX 代碼與營運狀態待 Phase 2 匯入時確認。
+- 業者全名以 Phase 2 匯入時官方資料為準。
+
+---
+
+## 3. 資料來源矩陣
+
+圖例：✅ 有（規格或頁面明確記載）｜⚠️ 部分或需處理｜❌ 無｜❓ 未確認
+
+### 3.1 欄位可得性
+
+| 系統 | 來源 | 車站 ID | 名稱（中／英） | 經緯度 | 路線 | 站序 | 路段距離 | 線型 | 營運狀態 | 歷史資料 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 臺鐵 | TDX v3 | ✅ StationID／StationUID | ✅ | ✅ StationPosition（WGS84） | ✅ Line | ✅ StationOfLine | ✅ CumulativeDistance、LineNetwork `LineSegments[].Distance`、S2SDistance | ✅ Shape（WKT） | ❓ 無明確欄位 | ⚠️ 歷史服務（會員）有日期快照 |
+| 高鐵 | TDX v2 | ✅ | ✅ | ✅ | ❌ 無 Line 端點 | ✅ StationOfLine | ✅ CumulativeDistance、S2SDistance | ✅ Shape | ❓ | ⚠️ 歷史服務 |
+| 阿里山林鐵 | TDX v3 | ✅ | ✅ | ✅ | ✅ Line、Route | ✅ StationOfLine、StationOfRoute | ✅ CumulativeDistance、S2SDistance | ✅ Shape | ❓ | ❓ |
+| 各捷運／輕軌 | TDX v2 | ✅（⚠️ 轉乘站可能依路線不同站碼，見 §5.2） | ✅ | ✅ | ✅ Line | ✅ StationOfLine | ✅ S2SDistance、CumulativeDistance | ✅ Shape（另有 EncodedPolyline） | ❓ | ⚠️ 歷史服務（Station、StationOfLine、Shape） |
+| 臺鐵 | data.gov.tw 臺鐵車站基本資料集 | ❓ | ✅ | ✅（gps 欄） | ❓ | ❌ | ⚠️ 另有「臺鐵鐵路里程」資料集 | ❌ | ❓ | ❌ |
+| 阿里山林鐵 | data.gov.tw 林鐵車站基本資料（WGS84）、路線車站基本資料 | ❓ | ✅ | ✅ | ✅ | ✅ | ✅ CumulativeDistance | ❌ | ❓ | ❌ |
+| 阿里山林鐵 | 官網 | ❌ | ✅ 路線圖站名 | ❌ | ✅ 本線、支線 | ⚠️ 圖面 | ✅ 營業里程矩陣（標示 105 年 03 月 31 日更新） | ❌ | ✅ 首頁「林鐵本線／支線 正常行駛」、眠月線停駛封閉 | ⚠️ 文字說明 |
+| 糖業鐵道 | 台糖官網景點頁 | ❌ | ⚠️ 景點文字 | ❌ | ⚠️ 文字（例如新營中興站—火燒店站） | ❌ | ⚠️ 文字（約 2.5 km） | ❌ | ⚠️ 公告文字 | ⚠️ 例如「八老爺路線已停駛」 |
+| 歷史車站 | 文化部文資開放資料 data.boch.gov.tw | ⚠️ 文資案號 | ✅ caseName | ✅ longitude／latitude | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ 登錄日期、類別 |
+| 全部 | OpenStreetMap | ⚠️ OSM ID（可能變動） | ✅ name、name:en | ✅ | ✅ route relation | ⚠️ relation 成員順序 | ⚠️ 可由幾何計算 | ✅ | ⚠️ disused／abandoned 標籤 | ⚠️ historic=railway_station |
+
+### 3.2 存取、授權與成本
+
+| 來源 | 存取方式 | 限制 | 授權 | 更新頻率 | 成本 |
+|---|---|---|---|---|---|
+| TDX | REST API；OAuth2 client credentials（token 有效 86400 秒） | 訪客：只能瀏覽器存取、每 IP 每日 20 次；會員：依訂閱方案（方案頁為 JS 頁面，**未讀到**）；HTTP 429 超頻、423 並行超過 50 次／秒、416 單 IP 超過 60 連線；token 端點每分鐘 20 次 | **未確認**（`/term` 為 JS 頁面未讀到）；旁證：data.gov.tw 上由 TDX 提供的資料集標示政府資料開放授權條款第 1 版 | 每筆回應含 `UpdateInterval`、`SrcUpdateInterval`；支援 `If-Modified-Since`（304） | 規格記載計費「計次 1,500 次／1 點；計量 150 MB／1 點」；是否有免費方案**未確認** |
+| data.gov.tw | 資料集下載（JSON／CSV／ZIP） | 無金鑰 | 政府資料開放授權條款第 1 版：不限目的、免授權金、可衍生；**必須顯名**「提供機關／單位 [年份] [資料名稱與版本號]」並附授權連結；相容 CC BY 4.0 | 多數「不定期」，林鐵車站「每 1 年」 | 免費 |
+| 阿里山林鐵官網 | 網頁 | — | 開放授權頁可見內容為無償、非專屬授權，須註明出處（頁面原始碼中另有一段「須先函本署同意」的註解文字，實際效力**未確認**） | 頁面各自標示 | 免費 |
+| 台糖官網 | 網頁（ASP.NET，換頁需 postback） | 只讀到景點列表第 1 頁 | 未確認 | 公告不定期 | 免費 |
+| 文資開放資料 | `data.boch.gov.tw` Swagger API，例如 `/opendata/v2/assetsCase/1.1.json`（古蹟）、`1.2.json`（歷史建築） | 下載在約 1.7–2 MB 處被截斷（雲端環境 proxy 或伺服器端，未判定）；`geo/{類別}.json` 回 HTTP 500 | v2 規格標示政府資料開放授權條款第 1 版 | 未確認 | 免費 |
+| OpenStreetMap | Geofabrik 台灣區域檔（`taiwan-latest.osm.pbf` 約 319 MB，頁面標示數小時內更新）；Overpass API | Overpass 主站僅供 OSM 社群使用，用於 App 顯示「strongly discouraged」，需可識別 User-Agent、腳本限 1 連線 | **ODbL 1.0**：須顯示署名並說明依 ODbL 提供；散布資料需連結授權；衍生資料庫有分享相同授權義務 | 持續 | 免費 |
+
+> **OSM 使用策略**：不在網站執行期間呼叫 Overpass；Phase 2 以 Geofabrik 區域檔離線擷取鐵道相關要素。由於 ODbL 的分享相同授權義務，**OSM 衍生資料與官方資料分開標示來源**（`ops.source_records`），並於資料來源頁顯名。是否構成「衍生資料庫」需在 Phase 2 依實際混用方式再評估（D-11）。
+
+### 3.3 參考數字（僅供匯入後交叉比對，**不作為分母**）
+
+| 來源 | 原文 | 擷取 |
+|---|---|---|
+| 台北捷運官網路線簡介（頁面標示資料更新 115-08-30） | 「5 條路線、營運車站 118 個」 | 2026-12-14 |
+| 高鐵官網車站資訊頁 | 列出南港至左營 12 站 | 2026-12-14 |
+| 鐵道誌 App Store 描述 | 「全臺 39 條路線、589 個車站」 | 2026-12-14（第三方自述，範圍與本專案不同） |
+| 阿里山林鐵官網營業里程表 | 列 15 站；阿里山至嘉義 71.60 km（105 年 03 月 31 日更新） | 2026-12-14 |
+
+---
+
+## 4. 可信度分級
+
+| 等級 | 定義 | 例子 | 預設用途 |
+|---|---|---|---|
+| **A** | 官方機關或營運業者發布的結構化資料 | TDX、data.gov.tw 機關資料集 | 正式主資料 |
+| **B** | 開放社群資料，可追溯 | OSM | 補線型、補缺漏座標，需標示 |
+| **C** | 人工考證，有可引用來源（官網文字、文資登錄、文獻、照片） | 糖鐵站點、歷史站址 | 正式主資料，畫面顯示「人工考證」 |
+| **D** | 未證實（只有單一非權威來源或推測） | 位置不明的舊站 | 不列入預設分母，畫面標示「未證實」 |
+
+規則：低可信度來源不得自動覆寫高可信度欄位；任何 C、D 等級資料都必須記錄來源說明（`source_note` 或 `ops.data_revisions.source_ref`）。
+
+---
+
+## 5. 匯入計畫（Phase 2）
+
+### 5.1 流程
+```mermaid
+flowchart TD
+    K[使用者提供 TDX 金鑰<br/>雲端環境秘密] --> F[擷取 TDX API<br/>原始 JSON 存 data/raw（不進 Git）]
+    F --> V[Zod 驗證結構<br/>記錄 UpdateInterval]
+    V --> N[正規化<br/>站名、座標、站序、距離]
+    N --> M[合併規則<br/>捷運轉乘站、跨系統群組]
+    M --> S[建立路段<br/>相鄰站 + 官方距離]
+    S --> G[線型切分<br/>Shape 依站點投影切成路段]
+    G --> D[dry-run 差異報告<br/>Markdown]
+    D --> R{人工審核}
+    R -- 核准 --> W[寫入 rail + source_records + data_revisions]
+    R -- 退回 --> N
+    H[人工考證 CSV／YAML<br/>糖鐵、歷史站、觀光鐵道] --> V
+```
+
+### 5.2 已知需特別處理的問題
+1. **捷運轉乘站站碼**：TDX Metro 的 StationID 規格只寫「車站代碼」，捷運轉乘站可能依路線給不同代碼。BR-22 要求同系統同一站只有一筆身分 → 以 StationTransfer（TRTC、NTMC、TYMC 有此端點）＋站名＋距離閾值合併，產生待審清單，**不自動合併**。
+2. **TRTC 與 NTMC 共用車站**：TDX ODDistance 將台北捷運合併為 `TRTC_NTMC`，顯示兩系統在距離計算上有交集；兩系統車站是否共用同一身分需依 BR-20（不同系統各自獨立）處理並建立群組。
+3. **StationID 穩定性**：規格未說明 StationID 跨版本是否不變 → 以內部 `code` 為永久識別碼（D-09），StationID 只存在 `source_records.external_id`。
+4. **高鐵無 Line 端點**：由 StationOfLine 建立單一路線。
+5. **線型切分**：Shape 為整條路線 WKT，需依車站投影點切分為路段線型；失敗時路段 `geom` 可為 NULL，不影響完乘計算。
+6. **里程**：優先使用 S2SDistance 或 LineNetwork 的站間距離（`length_source = official`），否則由線型計算（`geometry`），都沒有則 `none`（BR-13）。
+7. **行政區**：TDX 車站有地址欄位，但行政區代碼需另以內政部行政區界（待確認資料集）進行空間比對。
+8. **營運狀態**：TDX 無明確營運狀態欄位 → 從來源消失、官方公告、人工確認三者判斷，一律走待審。
+9. **阿里山林鐵**：TDX 與 data.gov.tw 皆有資料，交叉比對；官網路線圖站名（含眠月線、水山線等）與 TDX 差異列入人工審核。
+10. **文資開放資料下載截斷**：Phase 2 改用分段下載或其他類別端點重試；仍失敗則記錄並改以國家文化資產網人工查詢。
+
+### 5.3 匯入順序建議
+1. 臺鐵 → 2. 高鐵 → 3. 台北捷運 → 4. 其他捷運與輕軌 → 5. 阿里山林鐵 → 6. 糖鐵（人工）→ 7. 歷史車站（人工，可長期逐步補充）→ 8. 觀光鐵道（範圍確認後）。
+
+---
+
+## 6. 受限網址與後續處理
+
+| 網址 | 狀況 | 後續處理 |
+|---|---|---|
+| https://tdx.transportdata.tw/pricing | JS 頁面，擷取只得標題；背後 API 的請求被本環境權限機制拒絕 | 使用者註冊後於會員後台查看方案，或以瀏覽器開啟後告知；Phase 2 前確認 |
+| https://tdx.transportdata.tw/term | JS 頁面，未讀到授權條款 | 同上；確認顯名文字後寫入 `ops.data_sources` |
+| https://www.taisugar.com.tw/chinese/Attractions_index.aspx?n=10048 第 2、3 頁 | ASP.NET postback 換頁 | Phase 2 以瀏覽器（Playwright）擷取或人工整理 |
+| https://data.boch.gov.tw/opendata/v2/assetsCase/geo/* | HTTP 500 | 改用非 geo 端點（含經緯度欄位） |
+| https://data.boch.gov.tw/opendata/v2/assetsCase/1.2.json | 下載約 1.7–2 MB 時被截斷 | 重試、分段、或於其他網路環境下載 |
+| https://www.boch.gov.tw/home/zh-tw/opendata | HTTP 403（資安阻擋頁） | 改以 data.boch.gov.tw 規格中的授權說明為準 |
+| https://nchdb.boch.gov.tw/assets/advanceSearch | 結果由 JS 產生 | Playwright 或人工查詢 |
+| https://www.rb.gov.tw/（交通部鐵道局） | Incapsula JS 驗證頁 | 人工以瀏覽器查閱 |
+| 「觀光鐵道」專責官方資料來源 | 未找到 | Phase 2 前與使用者確認收錄範圍與清單來源 |
+
+---
+
+## 7. 已確認存在的官方資料集與頁面
+
+**TDX API 規格（Swagger／OAS，可匿名下載）**
+- 基礎 v2：https://tdx.transportdata.tw/webapi/File/Swagger/V2/268fc230-2e04-471b-a728-a726167c1cfc （basePath `/api/basic`）
+- 基礎 v3：https://tdx.transportdata.tw/webapi/File/Swagger/V3/5fa88b0c-120b-43f1-b188-c379ddb2593d
+- 歷史 v2：https://tdx.transportdata.tw/webapi/File/Swagger/V2/e8e2f815-5e65-4b13-84fb-d208e1bb2bf5 （`/api/historical`）
+- GIS v3：https://tdx.transportdata.tw/webapi/File/Swagger/V3/30bc573f-0d73-47f2-ac3c-37c798b86d37
+
+**TDX 主要端點（照規格原文）**
+| 業者 | 版本 | 端點 |
+|---|---|---|
+| TRA | v3 | `/v3/Rail/TRA/{Network, Station, StationExit, StationFacility, Line, StationOfLine, Shape, LineNetwork, LineTransfer, StationTransfer, ODFare, Operator}` |
+| THSR | v2 | `/v2/Rail/THSR/{Station, StationOfLine, Shape, StationExit, StationFacility, ODFare}` |
+| Metro | v2 | `/v2/Rail/Metro/{Station, StationOfLine, Line, Shape, ODFare}/{RailSystem}`；`Network`、`StationExit`、`LineTransfer`、`StationTransfer`、`S2STravelTime` 僅部分系統 |
+| AFR | v3 | `/v3/Rail/AFR/{Network, Station, Line, StationOfLine, Shape, ODFare, Route, StationOfRoute}` |
+| 跨系統 | v2 | `/v2/Rail/S2SDistance/{RailSystem}`、`/v2/Rail/ODDistance/{RailSystem}` |
+| GIS | v3 | `/V3/Map/Rail/Network/Station/OperatorCode/{OperatorCode}`（可輸出 GeoJSON）、`/v3/Map/Rail/Segment/{RailSystem}` |
+
+**TDX 會員申請**（依官方 GitHub 範例 https://github.com/tdxmotc/SampleCode ）：於 https://tdx.transportdata.tw/register 註冊並完成 Email 驗證 → 等待帳號審核 → 於會員後台取得 Client Id／Client Secret。
+
+**data.gov.tw 資料集**（皆為政府資料開放授權條款第 1 版、免費）
+| 標題 | 提供機關 | 格式 | 更新 | 網址 |
+|---|---|---|---|---|
+| 臺鐵車站基本資料集 | 國營臺灣鐵路公司 | JSON | 不定期 | https://data.gov.tw/dataset/33425 |
+| 臺鐵鐵路里程 | 國營臺灣鐵路公司 | JSON | 不定期 | https://data.gov.tw/dataset/6999 |
+| 林鐵處_林鐵車站基本資料 | 農業部 | JSON | 每 1 年 | https://data.gov.tw/dataset/136446 |
+| 林鐵處_路線車站基本資料 | 農業部 | JSON | 不定期 | https://data.gov.tw/dataset/139579 |
+| 臺北捷運車站出入口座標 | 臺北大眾捷運公司 | CSV | 不定期 | https://data.gov.tw/dataset/128428 |
+| 臺北都會區大眾捷運系統車站點位圖 | 臺北市捷運工程局 | JSON | 不定期 | https://data.gov.tw/dataset/121140 |
+| 機場捷運車站位置座標 | 交通部鐵道局 | CSV | 不定期 | https://data.gov.tw/dataset/96942 |
+| 臺鐵車站／捷運車站（交通路網數值圖） | 內政部國土測繪中心 | ZIP | 不定期 | https://data.gov.tw/dataset/73226 、https://data.gov.tw/dataset/73233 |
+| 鐵道局改建及新建車站站名 | 交通部鐵道局 | CSV | 不定期 | https://data.gov.tw/dataset/96933 |
+
+**業者官網（均可連線）**：台北捷運 https://www.metro.taipei/ 、新北捷運 https://www.ntmetro.com.tw/ （車站資訊分淡海輕軌、安坑輕軌、環狀線、三鶯線）、桃園捷運 https://www.tymetro.com.tw/ 、台中捷運 https://www.tmrt.com.tw/ 、高雄捷運 https://www.krtc.com.tw/ 、高鐵 https://www.thsrc.com.tw/ 、臺鐵 https://www.railway.gov.tw/ （另有觀光列車頁：鳴日號、藍皮解憂號、環島之星等）、國家鐵道博物館 https://www.nrm.gov.tw/ 。
+
+**糖業鐵道（台糖景點頁已讀到的觀光五分車）**：新營（中興站—火燒店站）、烏樹林、蒜頭（頁面公告高鐵線自 115 年 10 月 15 日起暫停行駛 180 天）、橋頭；溪湖頁面只提及保存的五分車站與蒸汽機車，是否行駛未確認。台糖景點列表其餘頁面未讀取。
+
+---
+
+## 8. 參考產品研究
+
+> 擷取日期 2026-12-14。只記錄頁面文字可確認的功能；標「宣稱」者為產品自述。**本專案只借鏡操作模式，不複製任何原始碼、品牌識別、圖示或設計素材。**
+
+| 產品 | 可存取 | 已確認的相關功能 | 借鏡 | 不採用 |
+|---|---|---|---|---|
+| **鐵道誌**（App Store id6816993501；開發者 SungHyuk Yoon；1.0.1，2026-10-05） | ✅ App Store 頁與 iTunes lookup | 全台路網地圖；點車站標記造訪；路線以代表色塗滿；「一次輸入整段區間」；轉乘站整合；印章簿；GPS 附近車站；歷史補登；每站照片筆記；只看未搭路線篩選；iCloud 同步；JSON／CSV 匯出；完乘紀念卡片；Pro 才有詳細統計與縣市熱度地圖。資料來源自述為政府資料開放平臺與 OSM | 區間一次輸入、轉乘站合併、未搭路線篩選、JSON／CSV 匯出 | 付費牆統計、浮水印、3D 前面展望（範圍外） |
+| **軌島** railisland.tw | ✅（SPA，更新紀錄文字可讀） | 收集地圖：路網轉灰、只亮已搭區間；路線完乘率，**共用路段同時計入多條線**；車站章分「完乘起訖自動成章」與「人在月台按蓋章升級為到訪章」兩階段；成就徽章；PWA；登入時詢問是否合併本機資料 | 共用路段規則（BR-12）；搭過與到訪分開（呼應 BR-04、BR-10）；灰階路網上色 | 即時列車、點數、3D（範圍外） |
+| **ExploreStamp** | ✅ | GPS 半徑打卡（車站 250 m）；每地點一枚章、章上印首次造訪日期，重複造訪記入月曆；依分類換外框（鐵道為車票形）；月曆以當日照片為封面；主題收集；不需登入、位置只在打卡時讀一次 | 首次日期上章＋每次進月曆、分類外框、照片月曆 | GPS 自動判定（本專案 GPS 只輔助，BR-03） |
+| **Inkstamp Map** | ✅ | 已蓋／想去兩種狀態；依地區、路線追蹤進度；CSV 匯出；PMTiles + MapLibre；免費版 15 枚上限 | 想去清單、PMTiles 技術方向 | 數量上限 |
+| **Polarsteps** | ✅ 首頁；隱私頁需 JS 未讀到 | 自動記錄路線、step 時間軸、地圖統計、Trip Reel、旅行書、三級可見範圍 | step 時間軸、旅行結束後回顧 | 背景 GPS 追蹤 |
+| **Day One** | ✅ | On This Day、端對端加密、日曆檢視、地圖檢視、標籤、範本、匯出、印書；首頁未提及共享日記 | 「去年今天」、日曆／地圖切換、心得範本 | — |
+| **Wanderlog** | ✅ | 行程與地圖同畫面、旅伴即時共同編輯、記帳分帳、清單、旅行日誌 | 雙人共同編輯、清單與行程整合、花費 | AI、訂房、航班 |

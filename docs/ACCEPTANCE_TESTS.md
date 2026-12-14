@@ -19,7 +19,7 @@
 | 0-7 | DECISIONS.md 列出已確認、假設、待確認事項 | 人工審閱 |
 | 0-8 | DEVELOPMENT_STATUS.md 已更新進度、阻礙、下一步 | 人工審閱 |
 | 0-9 | 沒有安裝套件、沒有 package.json、沒有 Migration、沒有部署 | `git ls-files` |
-| 0-10 | 變更已推送至工作分支並開立 draft PR，未合併 main | GitHub（2026-12-14：本機 commit 完成，推送因 GitHub 權限 403 受阻） |
+| 0-10 | 變更已推送至工作分支並開立 draft PR，未合併 main | GitHub |
 
 ---
 

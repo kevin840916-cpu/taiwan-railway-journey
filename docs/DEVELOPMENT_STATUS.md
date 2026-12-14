@@ -19,7 +19,7 @@
 - [x] **追加需求：鐵道貓咪圖鑑**（2026-12-14）——新增 `docs/modules/RAILWAY_CATS.md`，並修訂 CLAUDE.md、README 與 docs/ 下 13 份規格（DATA_SOURCES.md 不受影響，未修改）。使用者已確認：路由沿用 `/life`、`/record`（D-27）、貓咪不影響車站狀態（D-28）、未確認個體不取編號（D-29）。
 - [x] 文件一致性交叉檢查。
 - [x] 於工作分支建立本機 commit（初版 `103e75c`；貓咪需求整合為後續 commit）。
-- [ ] **推送工作分支與開立 draft PR：受阻**（2026-12-14 推送時 GitHub 回應 403，Claude 對此 repo 沒有 GitHub 存取權，見 B-0）。
+- [x] 推送工作分支並開立 draft PR（2026-12-14 首次推送曾因 GitHub 403 受阻，權限恢復後已推送；未合併 main）。
 
 ## 未完成／刻意不做（Phase 0 範圍外）
 - 未建立任何程式碼、`package.json`、套件安裝。
@@ -32,7 +32,7 @@
 
 | # | 項目 | 影響階段 | 需要的動作 |
 |---|---|---|---|
-| B-0 | **GitHub 推送權限**：push 回應 403「Claude doesn't have GitHub access」 | Phase 0 收尾 | 使用者於 https://claude.ai/connect-github 重新連結 GitHub，並確認 Claude GitHub App 已安裝在此 repo；之後推送 `claude/zen-mccarthy-x06r8j` 並開 draft PR |
+| B-0 | ~~GitHub 推送權限 403~~ | — | **已解決**（2026-12-14 權限恢復，推送成功） |
 | B-1 | **TDX API 金鑰** | Phase 2 | 使用者至 https://tdx.transportdata.tw/register 註冊並等待審核，取得 Client Id／Secret；以 Claude Code 雲端環境的秘密設定提供（不可貼在對話或提交到 Git） |
 | B-2 | TDX 方案頁與授權條款頁為 JS 頁面，無法讀取 | Phase 2 | 使用者以瀏覽器確認訂閱方案（是否免費、頻率）與顯名要求 |
 | B-3 | Supabase 專案 | Phase 2 | 決定 Free／Pro（D-18），由使用者本人建立專案；或確認雲端容器可執行 Docker 以使用本機 Supabase |

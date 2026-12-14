@@ -1,22 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Noto_Sans_TC, Noto_Serif_TC } from "next/font/google";
+import { Inter, Noto_Serif_TC } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import "./globals.css";
 
-// 字體（DESIGN_SYSTEM §3）。字型檔在建置時下載並自行託管，執行時不連 Google。
-// 中文字型檔很大，不預先載入（preload: false），避免拖慢首屏。
+// 字體（DESIGN_SYSTEM §3、D-34）。字型檔在建置時下載並自行託管，執行時不連 Google。
+// 介面中文使用裝置內建黑體（globals.css --font-sans），不下載中文黑體網頁字型；
+// 只有回憶模式標題的 Noto Serif TC 需要下載，且不預先載入（preload: false）。
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
   display: "swap",
-});
-
-const notoSansTC = Noto_Sans_TC({
-  variable: "--font-noto-sans-tc",
-  weight: ["400", "500", "700"],
-  display: "swap",
-  preload: false,
 });
 
 const notoSerifTC = Noto_Serif_TC({
@@ -47,10 +41,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html
-      lang="zh-Hant-TW"
-      className={`${inter.variable} ${notoSansTC.variable} ${notoSerifTC.variable} h-full`}
-    >
+    <html lang="zh-Hant-TW" className={`${inter.variable} ${notoSerifTC.variable} h-full`}>
       <body className="min-h-full">
         <TooltipProvider>{children}</TooltipProvider>
         <Toaster position="top-center" />

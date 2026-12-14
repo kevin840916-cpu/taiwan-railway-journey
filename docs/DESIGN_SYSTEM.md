@@ -13,7 +13,7 @@
 | 用途 | 地圖、搜尋、路線、登記表單、設定 | 旅行日誌、生活圖鑑、護照、年度回顧 |
 | 氣質 | 現代地圖工具：簡潔、清楚、快速 | 日系旅行手帳：溫暖、紙張、收藏感 |
 | 背景 | Surface `#FFFCF6`，地圖滿版 | Canvas `#F5F0E5` 手帳米白，可加細微紙紋 |
-| 標題字 | Noto Sans TC | Noto Serif TC |
+| 標題字 | 裝置內建黑體（D-34） | Noto Serif TC |
 | 裝飾 | 低：無紙紋、無傾斜、陰影極淡 | 中：復古車票、郵戳、拍立得相框、印章、時間軸 |
 | 動畫 | 僅功能性過場（≤ 200ms） | 印章蓋下、翻頁等點綴（遵守減少動畫偏好） |
 
@@ -108,13 +108,13 @@ Token 定義在 `src/app/globals.css`（唯一允許寫色碼的檔案，`npm ru
 
 | 用途 | 字族 | 字重 |
 |---|---|---|
-| 介面、表單、地圖標籤 | Noto Sans TC | 400 / 500 / 700 |
-| 回憶模式標題、日誌內文標題 | Noto Serif TC | 500 / 700 |
+| 介面、表單、內文 | 裝置內建黑體：蘋方（Apple）、微軟正黑體（Windows）、Noto Sans CJK（Android）（D-34） | 400 / 500 / 700 |
+| 回憶模式標題、日誌標題、品牌字標 | Noto Serif TC（**只用於標題**，內文不用） | 500 / 700 |
 | 英文、數字、統計、站碼 | Inter（`font-variant-numeric: tabular-nums`） | 400 / 600 |
 
-- 載入：使用 `next/font/google` 自託管（建置時下載，執行時不連 Google），以 `font-display: swap`。
-- 中文字型檔案大。目標首屏字型 ≤ 300KB（Phase 0 假設）。**Phase 1 實測未達標**：手機地圖頁約 490KB、回憶模式頁約 863KB，處理選項與推薦見 [D-34](./DECISIONS.md#d-34-中文網頁字型傳輸量-需使用者決定)。
-- CSS 字族順序：`Inter → Noto Sans TC → 系統中文字型`，拉丁字母與數字由 Inter 顯示，中文自動落到 Noto Sans TC。
+- 載入：Inter 與 Noto Serif TC 使用 `next/font/google` 自託管（建置時下載，執行時不連 Google），以 `font-display: swap`；介面中文不下載網頁字型。
+- 首屏字型預算 ≤ 300KB，由 `tests/e2e/fonts.spec.ts` 檢查。原本使用 Noto Sans TC 時實測 490～863KB 未達標，改採 [D-34](./DECISIONS.md#d-34-中文網頁字型-2026-12-14-使用者採用方案-a) 方案 A 後：手機地圖頁約 47KB、回憶模式頁約 273KB。明體每片約 70KB，回憶模式頁已接近上限，新增明體用途前要重跑測試。
+- CSS 字族順序（`--font-sans`）：`Inter → PingFang TC → Heiti TC → Microsoft JhengHei → Noto Sans CJK TC → Noto Sans TC → Source Han Sans TC → system-ui`。拉丁字母與數字由 Inter 顯示，中文落到裝置內建黑體；各平台字形略有差異屬預期。
 - 字級（rem，基準 16px）：
 
 | Token | 大小 / 行高 | 用途 |
@@ -202,7 +202,7 @@ Token 定義在 `src/app/globals.css`（唯一允許寫色碼的檔案，`npm ru
 | 願望清單 | 右上角小旗標 |
 | 貓咪圖層 | 車站點位右下角貓掌徽章（16px，Surface 底＋`--color-text` 線條）；不改變車站狀態形狀與顏色。圖層開啟且縮放 < 9 時只在群聚數字旁加貓掌 |
 
-- 地圖標籤使用 Noto Sans TC；需確認圖磚服務的字型（glyphs）是否支援繁體中文（D-13）。
+- 地圖標籤由地圖圖磚的字型檔（glyphs）繪製，與網頁字型無關（D-34 不影響）；暫定 Noto Sans TC，需確認圖磚服務的字型是否支援繁體中文（D-13）。
 - 地圖必須提供等效的**列表檢視**供螢幕閱讀器與鍵盤使用者操作（地圖畫布本身無法完整無障礙）。
 
 ---

@@ -43,7 +43,7 @@
 | D-31 | AI 貓咪辨識只預留介面 | ✅（不實作）／🟡（未來啟用方式） | 未來 |
 | D-32 | `cat_station_associations` 只存手動常駐車站，不參與統計 | 🟢 | Phase 5 |
 | D-33 | 收藏編號以每空間計數器取號、永不重用 | 🟢 | Phase 5 |
-| D-34 | 中文網頁字型傳輸量超過目標（實測） | 🟡 | Phase 3 前 |
+| D-34 | 介面中文改用裝置內建黑體，只保留 Noto Serif TC（方案 A） | ✅ | — |
 | D-35 | Token 命名：品牌原色 `brand-*`，shadcn 語意變數對應品牌色 | 🟢 | Phase 1 |
 | D-36 | 表單邊框衍生色 `#7F8680`（3:1） | 🟢 | Phase 1 |
 | D-37 | 全域「＋ 紀錄」浮動按鈕延至 Phase 4 | 🟢 | Phase 4 |
@@ -194,7 +194,7 @@
 - **決定**：`journal.workspace_counters` 每空間計數器，以單一 `UPDATE … RETURNING` 取號；刪除與合併不回收（BR-102）。
 - **替代方案**：`max(collection_no)+1`——併發時可能重號，且刪除最大號後會重用，不採用。
 
-### D-34 中文網頁字型傳輸量 🟡（需使用者決定）
+### D-34 中文網頁字型 ✅（2026-12-14 使用者採用方案 A）
 - **背景**：DESIGN_SYSTEM §3 假設首屏字型 ≤ 300KB，要求 Phase 1 實測。
 - **實測（2026-12-14，正式建置，Chromium，Phase 1 空白頁面殼）**：
 
@@ -213,7 +213,18 @@
   | A（推薦） | 介面中文改用系統字型（蘋果 PingFang TC、Windows 微軟正黑體、Android Noto Sans CJK），**只保留 Noto Serif TC** 給回憶模式標題，Inter 保留 | 探索模式幾乎零中文字型下載；手機地圖頁最在意速度 | 各平台中文字形略有差異（皆為成熟黑體） |
   | B | 保留 Noto Sans TC，字重由 3 個減為 2 個（400／700） | 視覺一致 | 約減少三分之一，仍高於 300KB |
   | C | 維持現狀 | 不需改動 | 行動網路首次載入較慢；Phase 7 PWA 快取後改善 |
-- **暫定**：Phase 1 維持現狀（C），不擅自更動已確認的字體規格；請於 Phase 3（地圖頁）前決定。
+- **決定（2026-12-14 使用者）**：採用方案 A。介面中文改用裝置內建黑體，字族順序 `Inter → PingFang TC → Heiti TC → Microsoft JhengHei → Noto Sans CJK TC → Noto Sans TC → Source Han Sans TC → system-ui`（都是本機字型，不下載）；Noto Serif TC 只用於回憶模式標題與品牌字標；Inter 不變。
+- **實作後實測（正式建置，Chromium）**：
+
+  | 頁面 | 方案 A 前 | 方案 A 後 |
+  |---|---|---|
+  | 手機 `/map` | 約 490KB | 約 47KB（只有 Inter） |
+  | 手機 `/trips`（明體標題） | 約 863KB | 約 273KB |
+  | 桌面 `/map`（側欄品牌字標為明體） | 約 711KB | 約 268KB |
+  | CSS（gzip 後） | 約 197KB | 約 86KB |
+
+  由 `tests/e2e/fonts.spec.ts` 持續檢查三頁皆 ≤ 300KB、且不宣告 Noto Sans TC。
+- **注意**：明體同樣依 Unicode 範圍分片下載，每片約 70KB。回憶模式頁目前已接近 300KB，**明體只用於標題**，內文、說明一律用黑體；Phase 5 日誌頁若標題字數增加導致超標，再評估改為只在大標使用或縮減字重。各平台中文字形會略有差異（蘋方、微軟正黑體等），屬預期。
 
 ### D-35 Token 命名與 shadcn 語意對應 🟢
 - **問題**：shadcn/ui 的語意變數 `--accent` 指「懸停底色」，與品牌「Accent 復古磚紅」同名但意義不同；`--primary`、`--muted` 也是語意名稱。

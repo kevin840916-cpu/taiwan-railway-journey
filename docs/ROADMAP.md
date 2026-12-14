@@ -28,6 +28,7 @@ flowchart LR
 - **不做**：任何程式碼、套件安裝、雲端服務、Migration、部署。
 
 ## Phase 1：基礎網站、Design System、共用元件及響應式導覽
+> 狀態（2026-12-14）：已實作，等待使用者審閱。驗收結果見 [ACCEPTANCE_TESTS.md](./ACCEPTANCE_TESTS.md#phase-1-驗收結果2026-12-14雲端容器實測)。E2E 與 axe 已提前於 Phase 1 納入 CI。
 - **交付**
   - Next.js 專案骨架（App Router、TypeScript strict、ESLint、Prettier）、目錄結構依 [ARCHITECTURE.md §4](./ARCHITECTURE.md#4-分層與模組劃分)。
   - Tailwind v4 Design Tokens（[DESIGN_SYSTEM.md](./DESIGN_SYSTEM.md)）、字型載入、探索／回憶雙模式。

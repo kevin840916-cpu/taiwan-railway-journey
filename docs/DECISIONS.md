@@ -25,15 +25,15 @@
 | D-13 | 底圖圖磚方案 | 🟡 | Phase 3 |
 | D-14 | 環狀線起訖同站的乘車 | 🟡 | Phase 4 |
 | D-15 | 套件管理工具：npm | 🟢 | Phase 1 |
-| D-16 | TypeScript 7.x 或 6.x | 🟡 | Phase 1 |
+| D-16 | TypeScript 鎖定 6.0.x（7.x 與 ESLint 工具鏈不相容） | 🟢 | Phase 1（已實測） |
 | D-17 | 資料庫備份方式與存放位置 | 🟡 | Phase 2 前（首次匯入前） |
 | D-18 | Supabase Free 或 Pro；開發用測試專案 | 🟡 | Phase 2 前 |
 | D-19 | 照片 EXIF GPS 預設移除 | 🟢 | Phase 5 |
 | D-20 | 登入方式與關閉公開註冊 | 🟡（方式）／🟢（關閉註冊） | Phase 4 |
 | D-21 | PWA 工具（Serwist） | 🟢 | Phase 7 |
 | D-22 | 主資料審核以腳本與報告進行，不做管理 UI | 🟢 | Phase 2 |
-| D-23 | 新增文字專用深色衍生色 | 🟡 | Phase 1 |
-| D-24 | 暗色模式 | 🟡 | Phase 1 |
+| D-23 | 新增文字專用深色衍生色 | ✅ | — |
+| D-24 | 暗色模式：不做 | ✅ | — |
 | D-25 | 系統劃分（新北捷運各線、觀光鐵道、糖鐵的系統邊界） | 🟡 | Phase 2 |
 | D-26 | 貓空纜車不納入 | 🟢 | Phase 2 |
 | D-27 | 貓咪路由沿用 `/life`、`/record` 慣例 | ✅ | — |
@@ -43,6 +43,12 @@
 | D-31 | AI 貓咪辨識只預留介面 | ✅（不實作）／🟡（未來啟用方式） | 未來 |
 | D-32 | `cat_station_associations` 只存手動常駐車站，不參與統計 | 🟢 | Phase 5 |
 | D-33 | 收藏編號以每空間計數器取號、永不重用 | 🟢 | Phase 5 |
+| D-34 | 中文網頁字型傳輸量超過目標（實測） | 🟡 | Phase 3 前 |
+| D-35 | Token 命名：品牌原色 `brand-*`，shadcn 語意變數對應品牌色 | 🟢 | Phase 1 |
+| D-36 | 表單邊框衍生色 `#7F8680`（3:1） | 🟢 | Phase 1 |
+| D-37 | 全域「＋ 紀錄」浮動按鈕延至 Phase 4 | 🟢 | Phase 4 |
+| D-38 | 沿用 Next.js 16 範本預設的 Cache Components | 🟢 | Phase 4 |
+| D-39 | shadcn/ui 元件尺寸放大（觸控 ≥ 44px）與圓角對齊規格 | 🟢 | Phase 1 |
 
 ---
 
@@ -57,6 +63,7 @@
 - **決定**：Next.js 16.x（Phase 1 當下穩定版），TypeScript strict。
 - **替代方案**：Vite + React SPA + 獨立 API——需另外處理 SSR 與 API 部署，較複雜。
 - **影響**：Next.js 16 的 middleware 命名與 API 變更須於 Phase 1 依官方文件確認。
+- **Phase 1 實測（2026-12-14）**：安裝 `next@16.5.1`、`react@19.3.1`。Next.js 16 的 middleware 已改名為 **`proxy.ts`**（`node_modules/next/dist/docs/app/api-reference/file-conventions/proxy.md`），Phase 4 權限檢查依此命名。`LayoutProps` 等路由型別由 `next typegen` 產生，因此 `npm run typecheck` 為 `next typegen && tsc --noEmit`。
 
 ### D-03 Tailwind v4 + shadcn/ui + Lucide 🟢
 - **理由**：shadcn/ui 官方文件表示所有元件已更新支援 Tailwind v4 與 React 19；元件原始碼放在 repo，可依手帳風格修改。`toast` 已棄用改用 `sonner`、`tailwindcss-animate` 改為 `tw-animate-css`（shadcn/ui 官方說明）。
@@ -115,9 +122,11 @@
 ### D-15 npm 🟢
 - **理由**：雲端環境已內建 npm，無需額外安裝。
 
-### D-16 TypeScript 版本 🟡
+### D-16 TypeScript 版本 🟢（Phase 1 已實測）
 - **背景**：npm `typescript` latest 為 7.0.2（2026-07 發布的新世代版本），6.x 仍可用。
-- **決定方式**：Phase 1 以 7.x 建立專案並執行 build、lint；若 Next.js、ESLint 或其他工具不相容，改鎖 6.x 並記錄。
+- **實測結果（2026-12-14）**：以 7.0.2 執行 `eslint` 時，`eslint-config-next` 內的 typescript-eslint 直接崩潰；typescript-eslint 的 peer 範圍為 `typescript >=4.8.4 <6.1.0`。7.x 也不提供舊式 JavaScript 編譯器 API。
+- **決定**：`package.json` 鎖定 `typescript ~6.0.0`（安裝 6.0.3）。lint、typecheck、build 均通過。
+- **何時重新評估**：typescript-eslint 正式支援 7.x 後，再升級並重跑 Phase 1 驗收。
 
 ### D-17 備份 🟡
 - **背景**：Supabase Free 無自動備份；Pro 有每日備份（保留 7 天），PITR 為額外付費。
@@ -142,12 +151,13 @@
 ### D-22 主資料審核方式 🟢
 - **決定**：Phase 2 以 CLI 腳本輸出差異報告（Markdown）供人工審核，核准後套用；不開發網站內管理介面。
 
-### D-23 衍生文字色 🟡
+### D-23 衍生文字色 ✅（2026-12-14 使用者同意）
 - **背景**：Phase 0 計算對比度，Muted 在 Canvas 上 4.27:1、Accent 在 Surface 上 3.89:1、Rail 在 Surface 上 4.43:1，小字未達 WCAG AA 4.5:1。
-- **提議**：新增文字專用深色變體（見 [DESIGN_SYSTEM.md §2.4](./DESIGN_SYSTEM.md#24-衍生文字色phase-0-提出需使用者確認見-d-23)），品牌原色不變。
+- **決定**：新增文字專用深色變體（見 [DESIGN_SYSTEM.md §2.4](./DESIGN_SYSTEM.md#24-衍生文字色d-23-已確認)），品牌原色不變。Phase 1 已實作於 `src/app/globals.css`，對比度由 `tests/unit/design-tokens.test.ts` 自動檢查。
 
-### D-24 暗色模式 🟡
-- **暫定**：Phase 1–7 不做，Token 架構保留切換能力。
+### D-24 暗色模式 ✅（2026-12-14 使用者決定：不做）
+- **決定**：不做暗色模式。`globals.css` 不含 `.dark` 區塊；`dark:` 變體改為只在 `.dark` 類別下生效，而本專案永不加上該類別，避免 shadcn 元件內建的 `dark:` 樣式依作業系統深色偏好誤套用。已移除 `next-themes`，Toast 固定淺色。
+- **日後若要做**：語意變數集中在 `globals.css` 一處，新增一組值即可；需重新計算對比度。
 
 ### D-25 系統劃分 🟡
 - **問題**：完成率以「系統」為單位。需決定：新北捷運的環狀線、淡海輕軌、安坑輕軌是一個系統還是三個；觀光鐵道（例如舊線觀光列車、臺鐵觀光支線）是否獨立於臺鐵；糖鐵各觀光路線是否合為一個系統。
@@ -183,6 +193,50 @@
 ### D-33 收藏編號取號 🟢
 - **決定**：`journal.workspace_counters` 每空間計數器，以單一 `UPDATE … RETURNING` 取號；刪除與合併不回收（BR-102）。
 - **替代方案**：`max(collection_no)+1`——併發時可能重號，且刪除最大號後會重用，不採用。
+
+### D-34 中文網頁字型傳輸量 🟡（需使用者決定）
+- **背景**：DESIGN_SYSTEM §3 假設首屏字型 ≤ 300KB，要求 Phase 1 實測。
+- **實測（2026-12-14，正式建置，Chromium，Phase 1 空白頁面殼）**：
+
+  | 頁面 | 字型檔數 | 字型傳輸量 |
+  |---|---|---|
+  | 手機 `/map`（探索模式，只用 Noto Sans TC + Inter） | 8 | 約 490KB |
+  | 手機 `/trips`（回憶模式，加上 Noto Serif TC 標題） | 13 | 約 863KB |
+  | 桌面 `/map` | 11 | 約 711KB |
+
+  另外 CSS 傳輸量約 197KB（gzip 後），大部分是 `next/font` 為中文字型產生的數百條 `@font-face` 分割規則。
+- **原因**：`next/font` 依 Unicode 範圍把中文字型切成約 100 片／字重，頁面用到哪些字就下載哪些片；中文字分散在許多片中，且 3 個字重各自下載。頁面文字越多，下載量越大，正式內容上線後只會更高。
+- **選項**：
+
+  | 選項 | 做法 | 優點 | 缺點 |
+  |---|---|---|---|
+  | A（推薦） | 介面中文改用系統字型（蘋果 PingFang TC、Windows 微軟正黑體、Android Noto Sans CJK），**只保留 Noto Serif TC** 給回憶模式標題，Inter 保留 | 探索模式幾乎零中文字型下載；手機地圖頁最在意速度 | 各平台中文字形略有差異（皆為成熟黑體） |
+  | B | 保留 Noto Sans TC，字重由 3 個減為 2 個（400／700） | 視覺一致 | 約減少三分之一，仍高於 300KB |
+  | C | 維持現狀 | 不需改動 | 行動網路首次載入較慢；Phase 7 PWA 快取後改善 |
+- **暫定**：Phase 1 維持現狀（C），不擅自更動已確認的字體規格；請於 Phase 3（地圖頁）前決定。
+
+### D-35 Token 命名與 shadcn 語意對應 🟢
+- **問題**：shadcn/ui 的語意變數 `--accent` 指「懸停底色」，與品牌「Accent 復古磚紅」同名但意義不同；`--primary`、`--muted` 也是語意名稱。
+- **決定**：品牌原色以 `--brand-*` 命名（Tailwind 類別為 `bg-forest`、`text-brick-strong` 等），shadcn 語意變數（`--primary`、`--accent`…）再指向品牌色。對照表見 [DESIGN_SYSTEM.md §2.6](./DESIGN_SYSTEM.md#26-phase-1-實作對照)。
+- **影響**：元件需要「品牌磚紅」時用 `brick`／`brick-strong`，不可用 shadcn 的 `accent`。
+
+### D-36 表單邊框衍生色 🟢
+- **背景**：品牌 Border `#DED8CB` 在暖白上只有約 1.3:1，作為輸入框邊框不符合 WCAG 1.4.11（介面元件需 3:1）。
+- **決定**：新增 `--brand-control-line: #7F8680`（岩石灰綠系），只用於輸入框、核取方塊等表單元件邊框；在暖白上 3.65:1、米白上 3.29:1。卡片與分隔線仍用品牌 Border。由 `tests/unit/design-tokens.test.ts` 自動檢查。
+- **可逆**：若覺得太深，可在 3:1 以上範圍內調淺。
+
+### D-37 全域「＋ 紀錄」浮動按鈕延後 🟢
+- **背景**：UI_SPEC §0.1 的 FAB 選單項目（登記造訪、新增乘車、生活紀錄、貓咪相遇）在 Phase 1 都還沒有對應頁面。
+- **決定**：Phase 1 不放 FAB，避免出現點了沒反應的按鈕；Phase 4 第一個紀錄功能（登記造訪）上線時加入，其餘項目隨各 Phase 加入。
+
+### D-38 Cache Components 🟢
+- **背景**：Next.js 16.5 的 `create-next-app` 範本預設開啟 `cacheComponents` 與 `partialPrefetching`。Phase 1 頁面皆為靜態，建置與測試均正常。
+- **決定**：先保留範本預設。Phase 4 加入登入與私人資料時，依官方文件確認私人頁面不會被快取到其他使用者；若有疑慮改為關閉並記錄。
+
+### D-39 shadcn/ui 元件調整 🟢
+- **背景**：shadcn/ui「nova」預設的按鈕、輸入框高度為 32px，低於手機 44px 點擊區域要求；圓角也與 DESIGN_SYSTEM §4 不同。
+- **決定**：直接修改 repo 內的元件原始碼——按鈕預設 44px（`sm` 36px 只用於桌面密集區）、圖示按鈕 44px、輸入框與下拉選單 44px、核取方塊與圓鈕 20px（須搭配 ≥ 44px 高的標籤列）、開關 44×24px；圓角改為輸入框 6px、按鈕與卡片 10px、對話框 16px；焦點環改為不透明鐵道霧藍。
+- **影響**：日後用 `shadcn add` 新增元件時，需比照調整並跑 E2E 尺寸測試。
 
 ---
 

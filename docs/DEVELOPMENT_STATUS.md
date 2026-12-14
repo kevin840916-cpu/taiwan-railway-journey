@@ -6,8 +6,33 @@
 ---
 
 ## 目前階段
-**Phase 0：專案初始化、需求及架構規劃 — 已完成，等待使用者審閱。**
-下一階段 Phase 1 **尚未開始**，需使用者確認後才可進行。
+**Phase 1：基礎網站、Design System、共用元件及響應式導覽 — 已實作，等待使用者審閱。**
+Phase 0 已完成。下一階段 Phase 2 **尚未開始**，需使用者確認並完成前置事項（B-1、B-3、D-18）後才可進行。
+
+## Phase 1 已完成事項（2026-12-14）
+使用者指示：「開始執行 Phase 1，D-23 同意，暗色模式不做」。
+- [x] Next.js 16.5.1 專案骨架（App Router、TypeScript strict、Turbopack、ESLint、Prettier），TypeScript 實測後鎖定 6.0.x（D-16）。
+- [x] Design Tokens（`src/app/globals.css`）：品牌色、D-23 衍生文字色、狀態色、表單邊框色（D-36）、探索／回憶雙模式、字級、圓角、陰影、焦點環、減少動畫；不做暗色模式（D-24）。
+- [x] 字型：Inter、Noto Sans TC、Noto Serif TC 以 `next/font` 自託管；`lang="zh-Hant-TW"`、`viewport-fit=cover`、noindex。
+- [x] shadcn/ui 基礎元件 18 個，尺寸放大到觸控 44px、圓角對齊規格（D-39）。
+- [x] 版面：AppShell（跳至主要內容）、BottomNav（手機 5 格＋安全區域）、SideNav（平板 72px 圖示列、桌面 240px 可收合）、UserMenu、Page、PageHeader。
+- [x] 共通狀態：EmptyState、ErrorState、PageSkeleton；車站狀態標籤（原創 SVG 圖示＋文字）。
+- [x] 頁面：`/` → `/map`、五大入口與 `/settings` 頁面殼（如實的空白狀態，無假資料）、`(app)` 的 loading／error、404、`robots.txt`、`/api/health`、`/design` 展示頁（只在開發模式）。
+- [x] 測試與 CI：Vitest 41 項、Playwright 38 項（含 axe 12 項）；`check:tokens`；GitHub Actions CI（格式、lint、型別、Token、單元、建置、E2E、gitleaks）；`.env.example`。
+- [x] 驗收：1-1～1-8、1-10 本機通過；1-9 部分通過（需 iPhone 實機目視）。結果見 [ACCEPTANCE_TESTS.md](./ACCEPTANCE_TESTS.md#phase-1-驗收結果2026-12-14雲端容器實測)。
+
+## Phase 1 發現與注意事項
+- **repo 目前為公開（public）**：任何人都能看到程式碼與 docs/ 規格。目前沒有私人資料，但專案定位為私人網站；若要改為私人 repo，需由使用者在 GitHub 設定變更（改為私人後 GitHub Actions 會開始計算免費分鐘數）。
+- **中文字型傳輸量超過 300KB 目標**（手機地圖頁約 490KB、回憶模式頁約 863KB），待使用者決定（D-34）。
+- 類別合併工具 `cn` 會把自訂字級（`text-nav`）誤判為顏色而刪除，已在 `src/lib/utils.ts` 註冊並加測試；新增自訂 `--text-*` Token 時要同步註冊。
+- `@axe-core/playwright` 會自動安裝較新的 playwright-core，造成型別衝突；已明確鎖定 `playwright-core@1.63.0`。
+- 雲端容器的 Docker 用戶端已安裝但 daemon 未啟動（影響 B-3 的本機 Supabase 選項）。
+- Next.js 16 的 middleware 已改名為 `proxy.ts`（Phase 4 權限檢查使用）。
+
+## Phase 1 未做（依規劃屬於後續 Phase）
+- 全域「＋ 紀錄」浮動按鈕（D-37，Phase 4）。
+- 登入、帳號、資料庫、地圖、任何鐵道資料。
+- 原創貓掌 SVG、回憶模式元件（Phase 5–6）。
 
 ## Phase 0 已完成事項
 - [x] 確認雲端開發環境：Node.js v22.23、npm、git、gh 可用；對外網路可連線 TDX、data.gov.tw、林鐵、台糖、文資網、OSM、App Store、npm registry。
@@ -35,29 +60,29 @@
 | B-0 | ~~GitHub 推送權限 403~~ | — | **已解決**（2026-12-14 權限恢復，推送成功） |
 | B-1 | **TDX API 金鑰** | Phase 2 | 使用者至 https://tdx.transportdata.tw/register 註冊並等待審核，取得 Client Id／Secret；以 Claude Code 雲端環境的秘密設定提供（不可貼在對話或提交到 Git） |
 | B-2 | TDX 方案頁與授權條款頁為 JS 頁面，無法讀取 | Phase 2 | 使用者以瀏覽器確認訂閱方案（是否免費、頻率）與顯名要求 |
-| B-3 | Supabase 專案 | Phase 2 | 決定 Free／Pro（D-18），由使用者本人建立專案；或確認雲端容器可執行 Docker 以使用本機 Supabase |
+| B-3 | Supabase 專案 | Phase 2 | 決定 Free／Pro（D-18），由使用者本人建立專案；或在雲端容器啟動 Docker 使用本機 Supabase（Phase 1 檢查：Docker 用戶端已安裝，daemon 未啟動，可行性待 Phase 2 驗證） |
 | B-4 | 文資開放資料下載被截斷、geo 端點 HTTP 500 | Phase 2 | 重試或改用其他端點／人工查詢 |
 | B-5 | 台糖景點列表第 2、3 頁、國家文化資產網查詢需 JS | Phase 2 | 以 Playwright 擷取或人工整理 |
 | B-6 | 觀光鐵道收錄範圍未定義 | Phase 2 | 使用者確認要收錄哪些觀光鐵道 |
 
 ## 待使用者確認的決策（摘要，詳見 [DECISIONS.md](./DECISIONS.md)）
-- **Phase 1 前**：D-16 TypeScript 版本（可由 Phase 1 實測決定）、D-23 衍生文字色、D-24 暗色模式。
+- ~~Phase 1 前~~：D-16 已實測決定（TS 6.0）；D-23 已同意；D-24 不做。
+- **Phase 3 前（新增）**：D-34 中文網頁字型傳輸量（推薦方案 A：介面中文改系統字型，只保留明體標題）。
+- **人工驗收**：1-9 安全區域需 iPhone 實機目視。
 - **Phase 2 前**：D-17 備份存放、D-18 Supabase 方案、D-25 系統劃分、B-6 觀光鐵道範圍。
 - **Phase 3 前**：D-13 底圖。
 - **Phase 4 前**：D-14 環狀線乘車、D-20 登入方式；假設 A-07～A-10 的業務規則。
 - **Phase 5 前**：D-07 照片儲存（與 D-18 連動）；貓咪假設 A-14～A-16。
 - **未來**：D-31 AI 貓咪辨識的啟用方式。
 
-## 下一步（Phase 1，需使用者確認後執行）
-1. 建立 Next.js 16 + TypeScript + Tailwind v4 專案骨架（驗證 TypeScript 7 相容性，D-16）。
-2. 建立 Design Tokens、字型、雙模式。
-3. 安裝 shadcn/ui 基礎元件；建立 AppShell、BottomNav、SideNav、共用狀態元件。
-4. 五大入口頁面殼（空白狀態，無假資料）。
-5. Vitest、Playwright、axe、CI、`.env.example`、機密掃描。
-6. 依 [ACCEPTANCE_TESTS.md Phase 1](./ACCEPTANCE_TESTS.md#phase-1基礎網站與-design-system) 驗收。
+## 下一步
+1. 使用者審閱 Phase 1（draft PR、截圖、GitHub Actions 首次 CI 結果）。
+2. Phase 2 前置（需使用者處理）：B-1 TDX 金鑰、B-2 TDX 方案與授權確認、B-3／D-18 Supabase 方案與專案、D-17 備份、D-25 系統劃分、B-6 觀光鐵道範圍。
+3. 使用者確認後才開始 [Phase 2](./ROADMAP.md#phase-2鐵道主資料庫官方資料匯入及歷史車站架構)。
 
 ## 變更紀錄
 | 日期 | 階段 | 摘要 |
 |---|---|---|
 | 2026-12-14 | Phase 0 | 建立全部規格文件、資料來源與參考產品研究、技術選型、ERD、業務規則與驗收標準 |
 | 2026-12-14 | Phase 0 追加 | 整合鐵道貓咪圖鑑：6 張新表（cats、cat_encounters、cat_encounter_participants、cat_station_associations、cat_favorites、cat_merges）＋取號計數器、BR-100～112、4 條路由、UI／設計／安全／路線圖／驗收更新、D-27～D-33 |
+| 2026-12-14 | Phase 1 | Next.js 16.5 骨架、Design Tokens、shadcn 元件、響應式導覽、頁面殼、Vitest／Playwright／axe、CI 與 gitleaks；D-16、D-23、D-24 定案，新增 D-34～D-39 |

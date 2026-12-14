@@ -1,0 +1,29 @@
+import type { ReactNode } from "react";
+import { BottomNav } from "./bottom-nav";
+import { SideNav } from "./side-nav";
+
+/**
+ * 應用程式外框：跳至主要內容連結、側邊導覽（≥ md）、主要內容、底部導覽（< md）。
+ * 手機底部預留導覽列＋安全區域高度，避免內容被遮住。
+ */
+export function AppShell({ children }: { children: ReactNode }) {
+  return (
+    <div className="flex min-h-dvh">
+      <a
+        href="#main-content"
+        className="sr-only z-50 rounded-md bg-primary px-4 py-3 text-primary-foreground focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
+      >
+        跳至主要內容
+      </a>
+      <SideNav />
+      <main
+        id="main-content"
+        tabIndex={-1}
+        className="flex min-w-0 flex-1 flex-col pb-[calc(var(--bottom-nav-height)+max(12px,env(safe-area-inset-bottom)))] focus:outline-none md:pb-0"
+      >
+        {children}
+      </main>
+      <BottomNav />
+    </div>
+  );
+}

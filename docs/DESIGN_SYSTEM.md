@@ -58,8 +58,8 @@
 | Collectible `#C5A46D` | Surface | **2.30** | 只用於裝飾、填色；不可作為文字或唯一辨識 |
 | 狀態色（未造訪、曾經過） | 任何淺底 | < 3 | 只作填色，必須配深色外框與文字標籤 |
 
-### 2.4 衍生文字色（Phase 0 提出，需使用者確認，見 D-23）
-為通過 AA 4.5:1，新增下列「文字專用」深色變體，不取代品牌原色：
+### 2.4 衍生文字色（D-23 已確認）
+為通過 AA 4.5:1，新增下列「文字專用」深色變體，不取代品牌原色（2026-12-14 使用者同意）：
 | Token | 色碼 | Canvas 對比 | Surface 對比 | 用途 |
 |---|---|---|---|---|
 | `--color-muted-strong` | `#5E6862` | 5.09 | 5.65 | 回憶模式小字、說明文字 |
@@ -78,7 +78,29 @@
 | `--color-focus-ring` | rail（3px，外加 2px surface 間隔） |
 | `--color-overlay` | text 之 50% 不透明度 |
 
-暗色模式：Phase 0 不納入（D-24 待確認）；Token 架構保留切換能力。
+暗色模式：**不做**（D-24，2026-12-14 使用者決定）。
+
+### 2.6 Phase 1 實作對照
+Token 定義在 `src/app/globals.css`（唯一允許寫色碼的檔案，`npm run check:tokens` 檢查 `src/components`、`src/features`）。shadcn/ui 的語意名稱與品牌名稱容易混淆（D-35），對照如下：
+
+| 規格名稱（本文件） | CSS 變數 | Tailwind 類別 | 備註 |
+|---|---|---|---|
+| Primary 森林綠 | `--brand-forest` → `--primary` | `bg-forest`／`bg-primary` | 主要按鈕、目前導覽 |
+| Canvas 手帳米白 | `--brand-canvas` | `bg-canvas` | 回憶模式背景；shadcn 的 `secondary`、`muted`、`accent`（懸停底色）也指向此色 |
+| Surface 暖白紙張 | `--brand-surface` → `--background`、`--card` | `bg-surface`／`bg-background` | 探索模式背景、卡片 |
+| Accent 復古磚紅 | `--brand-brick` | `bg-brick` | **不是** shadcn 的 `accent` |
+| accent-strong | `--brand-brick-strong` → `--destructive` | `text-brick-strong`／`text-destructive` | 錯誤、刪除 |
+| Collectible 車票古金 | `--brand-gold`、`--brand-gold-strong` | `bg-gold`、`text-gold-strong` | |
+| Rail 鐵道霧藍 | `--brand-rail` → `--ring`；`--brand-rail-strong` | `ring-ring`、`text-rail-strong` | 焦點環 |
+| Text 墨綠黑 | `--brand-ink` → `--foreground` | `text-ink`／`text-foreground` | |
+| Muted 岩石灰綠 | `--brand-stone`；`--brand-stone-strong` → `--muted-foreground` | `text-muted-foreground` | 說明文字一律用 strong 版 |
+| Border 紙張分隔線 | `--brand-line` → `--border` | `border-line`／`border-border` | 卡片、分隔線 |
+| 表單邊框（D-36） | `--brand-control-line` `#7F8680` → `--input` | `border-input` | 輸入框、核取方塊（3:1） |
+| 車站狀態 | `--status-*`、`--status-unlocked-strong` | `bg-status-passed` 等 | 一律搭配圖示與文字 |
+
+模式切換：頁面容器設 `data-mode="explore"`（背景暖白）或 `data-mode="memory"`（背景米白、懸停色略深），由 `Page` 元件處理。
+
+自訂字級類別（`text-nav`、`text-stat`）須在 `src/lib/utils.ts` 的 `cn` 設定中註冊，否則合併類別時會被誤判為文字顏色而刪除（Phase 1 實際踩到，已加單元測試）。
 
 ---
 
@@ -91,7 +113,8 @@
 | 英文、數字、統計、站碼 | Inter（`font-variant-numeric: tabular-nums`） | 400 / 600 |
 
 - 載入：使用 `next/font/google` 自託管（建置時下載，執行時不連 Google），以 `font-display: swap`。
-- 中文字型檔案大，Phase 1 驗證 `next/font` 對 Noto Sans TC 的分割子集效果與首頁字型傳輸量，目標首屏字型 ≤ 300KB（假設，Phase 1 量測後修正）。
+- 中文字型檔案大。目標首屏字型 ≤ 300KB（Phase 0 假設）。**Phase 1 實測未達標**：手機地圖頁約 490KB、回憶模式頁約 863KB，處理選項與推薦見 [D-34](./DECISIONS.md#d-34-中文網頁字型傳輸量-需使用者決定)。
+- CSS 字族順序：`Inter → Noto Sans TC → 系統中文字型`，拉丁字母與數字由 Inter 顯示，中文自動落到 Noto Sans TC。
 - 字級（rem，基準 16px）：
 
 | Token | 大小 / 行高 | 用途 |
@@ -104,6 +127,7 @@
 | `text-2xl` | 24 / 32 | 頁面標題 |
 | `text-3xl` | 30 / 36 | 回憶模式大標 |
 | `text-stat` | 36 / 40 Inter 600 | 統計大數字 |
+| `text-nav` | 13 / 16 | 手機底部導覽文字（5 格 × 5 字內不折行） |
 
 ---
 
@@ -111,7 +135,7 @@
 
 - 間距：4px 基準（Tailwind 預設刻度）。常用 4 / 8 / 12 / 16 / 24 / 32 / 48。
 - 頁面左右邊距：手機 16px、平板 24px、桌面 32px。
-- 圓角：`--radius-sm 6px`（輸入框、標籤）、`--radius-md 10px`（卡片、按鈕）、`--radius-lg 16px`（Bottom Sheet、對話框）、`--radius-full`（狀態點、頭像）。車票元件使用缺角（CSS mask），不用大圓角。
+- 圓角：`--radius-sm 6px`（輸入框、標籤）、`--radius-md 10px`（卡片、按鈕）、`--radius-lg 16px`（Bottom Sheet、對話框）、`--radius-full`（狀態點、頭像）。車票元件使用缺角（CSS mask），不用大圓角。Phase 1 已將 shadcn 元件對齊：輸入框與下拉選單 `rounded-sm`、按鈕與卡片 `rounded-md`、對話框 `rounded-lg`（D-39）。
 - 陰影：探索模式 `0 1px 2px rgb(41 53 47 / 0.08)`；浮動面板 `0 8px 24px rgb(41 53 47 / 0.12)`。回憶模式拍立得 `0 2px 6px rgb(41 53 47 / 0.15)`。
 
 ---
@@ -133,7 +157,7 @@
 
 ## 6. 圖示
 - Lucide Icons（ISC 授權），線寬 1.75–2px，尺寸 20px（介面）／24px（導覽）。
-- 五大導覽圖示（暫定）：探索地圖 `Map`、鐵道路線 `TrainTrack`、旅行日誌 `BookOpen`、生活圖鑑 `Sparkles` 或 `Store`、我們的足跡 `Footprints`。（Phase 1 確認 Lucide 實際可用名稱）
+- 五大導覽圖示（Phase 1 已確認 lucide-react 1.91 可用）：探索地圖 `Map`、鐵道路線 `TrainTrack`、旅行日誌 `BookOpen`、生活圖鑑 `Sparkles`（收藏、圖鑑意象，涵蓋美食、課程、貓咪等多類別，比 `Store` 貼切）、我們的足跡 `Footprints`。側邊導覽品牌標誌暫用 `TrainFront`。
 - 狀態圖示為自製 SVG（與印章風格一致），不依賴 emoji。
 - **貓掌圖示**：自製原創 SVG（四個趾墊＋掌墊），20／24px 兩種尺寸，用於地圖貓咪圖層、時間軸、FAB 選單、生活圖鑑分頁；Lucide 若有相近圖示可參考，但最終以自製版本統一風格。
 
@@ -148,6 +172,14 @@
 | 業務 | StationStatusBadge、StationStatusMarker、ParticipantPicker（頭像切換）、PerspectiveSwitcher（共同／我／另一半／任一）、CompletionMeter（分子／分母＋百分比）、LineColorChip |
 | 回憶模式 | TicketCard（復古車票）、PostmarkDate（郵戳日期）、StampSvg（數位紀念章）、PolaroidPhoto、TimelineItem、JournalHeading |
 | 鐵道貓咪 | CatCollectionCard（個體收藏卡）、CatNumberBadge（收藏編號）、CatPawMarker（地圖貓掌）、CoatColorDots（毛色小色點）、CatEncounterTimelineItem、CatMergeDialog、AnimalFriendlyNote |
+
+**Phase 1 已建立**（其餘元件於使用它的 Phase 建立）：
+- 基礎（`src/components/ui/`，shadcn/ui）：Button（含圖示尺寸，取代獨立 IconButton）、Input、Textarea、Select、Checkbox、RadioGroup、Switch、Tabs、Badge、Tooltip、Label、Card、Dialog、Sheet、Separator、Skeleton、DropdownMenu、Toast（sonner）。
+- 版面（`src/components/layout/`）：AppShell（含「跳至主要內容」）、BottomNav、SideNav、UserMenu、Page、PageHeader。
+- 狀態（`src/components/states/`）：EmptyState、ErrorState、PageSkeleton。
+- 業務：StationStatusBadge、StationStatusIcon（`src/components/station/`，原創 SVG：空心圓／虛線圓／實心印章／星形印章）。
+- 未建立：Combobox、DatePicker（Phase 4 登記表單）、ParticipantPicker、PerspectiveSwitcher、CompletionMeter（Phase 4）、回憶模式與貓咪元件（Phase 5–6）、StationStatusMarker、LineColorChip（Phase 3）。
+- 展示頁：開發模式開啟 `/design` 檢視所有 Token 與元件；正式建置回 404。
 
 元件規範：
 - 每個元件提供 loading、disabled、error 狀態。

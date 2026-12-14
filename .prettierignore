@@ -1,0 +1,9 @@
+# 文件以人工排版為準（Mermaid、表格），不交給 Prettier
+*.md
+docs/
+package-lock.json
+.next/
+node_modules/
+playwright-report/
+test-results/
+next-env.d.ts

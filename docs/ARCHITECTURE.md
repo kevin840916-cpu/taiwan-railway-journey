@@ -1,6 +1,6 @@
 # 系統架構（ARCHITECTURE）
 
-> 狀態：**Phase 0 推薦方案**。版本號為 2026-12-14 查詢 npm registry 的 `latest` 標籤，Phase 1 建立專案時以當下穩定版為準並鎖定於 lockfile。
+> 狀態：Phase 0 推薦方案，**Phase 1 已依此建立專案**。下表「最新版」為 2026-12-14 查詢 npm registry 的 `latest` 標籤；實際安裝版本見 §2.1 與 `package-lock.json`。
 > 決策紀錄見 [DECISIONS.md](./DECISIONS.md)。
 
 ---
@@ -20,7 +20,7 @@
 |---|---|---|---|---|
 | 框架 | Next.js（App Router） | 16.5.1（16.x 為 Active LTS） | MIT | SSR + Server Actions，Vercel 原生支援；單一 repo 包含前後端 |
 | UI 函式庫 | React | 19.3.1 | MIT | Next.js 16 搭配 |
-| 語言 | TypeScript（strict） | 7.0.2（另有 6.x） | Apache-2.0 | 型別安全；**7.x 為新世代編譯器，Phase 1 須驗證與 Next.js／ESLint 相容，不相容則鎖 6.x**（D-16） |
+| 語言 | TypeScript（strict） | 7.0.2（另有 6.x） | Apache-2.0 | 型別安全；**Phase 1 實測 7.x 與 ESLint 工具鏈不相容，鎖定 6.0.x**（D-16） |
 | 樣式 | Tailwind CSS | 4.3.5 | MIT | Design Tokens 以 `@theme` CSS 變數實作 |
 | 元件 | shadcn/ui（複製原始碼，非套件） | — | MIT | 官方已支援 Tailwind v4 + React 19；元件可自行修改 |
 | 圖示 | lucide-react | 1.91.0 | ISC | 線條風格一致 |
@@ -37,7 +37,25 @@
 | 部署 | Vercel（Hobby） | — | — | Next.js 原生；Hobby 限個人非商業用途 |
 | 照片 | Supabase Storage（私有 bucket） | — | — | 與 RLS 同一套權限；R2 為容量成長時的替代（D-07） |
 
-版本相容待驗證事項（Phase 1）：Next 16.5 × TypeScript 7 × ESLint、Tailwind 4.3 × shadcn/ui、Vitest 5 × Node 22 版本號（需 ≥ 22.12，雲端環境為 22.23 ✓）。
+### 2.1 Phase 1 實際安裝版本（2026-12-14，`npm ci` 驗證）
+
+| 套件 | 版本 | 備註 |
+|---|---|---|
+| Node.js／npm | 22.23.5／10.9.9 | `package.json` `engines.node >= 22`；CI 使用 Node 22 |
+| next、react | 16.5.1、19.3.1 | 範本預設開啟 Cache Components（D-38） |
+| typescript | 6.0.3（`~6.0.0`） | D-16 |
+| tailwindcss、@tailwindcss/turbopack | 4.3.3 | create-next-app 16.5.1 範本鎖定版本 |
+| shadcn（CLI 與 `shadcn/tailwind.css`）、radix-ui | 4.24.1、1.8.4 | 「nova」預設 + Radix；元件原始碼在 `src/components/ui/`（D-39） |
+| cn | 0.5.2 | shadcn 維護的類別合併工具（MIT），取代 clsx + tailwind-merge |
+| lucide-react、sonner、tw-animate-css | 1.91.0、2.0.8、1.4.0 | |
+| eslint、eslint-config-next | 10.17.0、16.5.1 | |
+| prettier、prettier-plugin-tailwindcss | 3.10.3、0.8.1 | 文件（`*.md`）不交給 Prettier |
+| vitest | 5.1.2 | |
+| @playwright/test、playwright-core | 1.63.0（鎖定） | 對應雲端環境預裝的 Chromium；`@axe-core/playwright` 會自動拉入較新的 playwright-core，需明確鎖定以免型別衝突 |
+| @axe-core/playwright | 4.14.1 | |
+
+已驗證相容：Next 16.5 × TypeScript 6.0 × ESLint 10、Tailwind 4.3 × shadcn/ui 4.24、Vitest 5 × Node 22.23。
+已移除：`next-themes`（不做暗色模式，D-24）。
 
 ---
 
@@ -96,9 +114,11 @@ taiwan-railway-journey/
 │  │  ├─ (app)/map/ …
 │  │  └─ api/ …
 │  ├─ components/
-│  │  ├─ ui/                  # shadcn/ui 基礎元件
-│  │  ├─ layout/              # AppShell、BottomNav、SideNav
-│  │  └─ memory/              # 回憶模式元件（TicketCard、StampSvg…）
+│  │  ├─ ui/                  # shadcn/ui 基礎元件（已依 D-39 調整尺寸與圓角）
+│  │  ├─ layout/              # AppShell、BottomNav、SideNav、UserMenu、Page、PageHeader
+│  │  ├─ states/              # EmptyState、ErrorState、PageSkeleton
+│  │  ├─ station/             # StationStatusBadge／Icon
+│  │  └─ memory/              # 回憶模式元件（TicketCard、StampSvg…，Phase 5 起）
 │  ├─ features/               # 依功能分模組（UI + hooks），不直接呼叫資料庫
 │  │  ├─ map/ lines/ stations/ trips/ life/ cats/ passport/ wishlist/ footprints/ account/
 │  ├─ domain/                 # 純業務邏輯（無框架依賴，可單元測試）
@@ -114,14 +134,19 @@ taiwan-railway-journey/
 │  │  ├─ supabase/            # server / browser client 建立
 │  │  ├─ rail/ journal/       # 查詢與寫入函式，回傳型別化結果
 │  │  └─ schemas/             # Zod schema（表單與 Server Action 共用）
-│  ├─ lib/                    # 共用工具（日期、格式化、錯誤）
-│  └─ styles/                 # Tailwind 入口與 Design Tokens
+│  └─ lib/                    # 共用工具：utils.ts（cn）、navigation.ts（五大導覽設定）…
+│     （Design Tokens 與 Tailwind 入口在 src/app/globals.css）
 ├─ supabase/
 │  ├─ migrations/             # 版本化 SQL（Phase 2 起）
 │  ├─ seed/system/            # 分類、成就定義、資料來源（可進版控）
 │  └─ tests/                  # RLS 與 SQL 函式測試
-├─ scripts/import/            # 主資料匯入腳本（Phase 2）
-├─ tests/e2e/                 # Playwright
+├─ scripts/
+│  ├─ check-tokens.mjs        # 禁止元件硬編碼色碼（驗收 1-2）
+│  └─ import/                 # 主資料匯入腳本（Phase 2）
+├─ tests/
+│  ├─ unit/                   # Vitest（Design Token 對比度、導覽設定、domain/）
+│  └─ e2e/                    # Playwright + axe
+├─ .github/workflows/ci.yml   # CI：格式、lint、型別、Token、單元、建置、E2E、gitleaks
 └─ docs/                      # 本規格文件
 ```
 
@@ -158,7 +183,7 @@ flowchart TD
 | Production | 正式使用 | 正式 Supabase 專案 |
 
 - 部署需使用者確認（Phase 7）；Phase 0–6 不進行公開部署。
-- 雲端容器能否執行 Docker（Supabase CLI 本機堆疊需要）尚未驗證，Phase 2 開始前確認；不能時改用免費測試專案（需使用者建立，D-18）。
+- 雲端容器的 Docker（Supabase CLI 本機堆疊需要）：Phase 1 檢查結果為 **Docker 用戶端 29.9.3 已安裝，但 daemon 未啟動**（找不到 `/var/run/docker.sock`）。Phase 2 開始時嘗試啟動 daemon；不能時改用免費測試專案（需使用者建立，D-18）。
 
 ---
 
@@ -214,7 +239,9 @@ flowchart TD
 | E2E | Playwright（`--trace off`） | 快速解鎖、乘車、旅行、權限阻擋 |
 | 無障礙 | @axe-core/playwright | 每個主要頁面 |
 
-CI：GitHub Actions（執行分鐘額度依 repo 可見性與 GitHub 方案而定，Phase 1 確認）於 PR 執行 lint、typecheck、單元測試；E2E 於 Phase 3 起加入。
+CI：GitHub Actions（`.github/workflows/ci.yml`），Phase 1 起於每次推送與 PR 執行：Prettier 格式檢查 → ESLint → typecheck → 色碼 Token 檢查 → Vitest → `next build` → Playwright E2E 與 axe（`--trace off`），另以 gitleaks 掃描整個 Git 歷史是否含機密。E2E 提前於 Phase 1 加入（原訂 Phase 3），因為導覽與無障礙驗收需要真瀏覽器。
+- 執行額度：本 repo 目前為 **公開** repo，GitHub 對公開 repo 的標準 runner 不計費。若改為私人 repo，會改用帳號的每月免費分鐘數（以 GitHub 官方方案頁為準）。
+- 本機執行：`npm test`（單元）、`npm run test:e2e`（建置後跑 E2E）。
 
 ---
 

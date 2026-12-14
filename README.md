@@ -9,7 +9,7 @@
 - 性質：**私人使用**，邀請制，不公開、不提供社群功能。
 
 ## 目前狀態
-**Phase 0：專案初始化、需求及架構規劃（規格文件階段）**。尚未有任何程式碼、資料庫或部署。
+**Phase 1：基礎網站、Design System、共用元件及響應式導覽**（已實作，等待審閱）。目前只有網站外框與空白頁面，尚未有資料庫、登入、地圖或部署。
 最新進度請見 [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md)。
 
 ## 文件導覽
@@ -34,6 +34,18 @@
 
 ## 開發方式
 本專案 100% 在 Claude Code 雲端環境開發，所有變更經工作分支與 Pull Request 審查後才合併至 `main`。機密資訊不進入 Git。
+
+常用指令（Node.js 22 以上，皆在雲端容器或 GitHub Actions 執行，使用者不需在本機安裝）：
+
+| 指令 | 用途 |
+|---|---|
+| `npm ci` | 依 lockfile 安裝套件 |
+| `npm run dev` | 開發伺服器（`/design` 可看 Design System 展示頁） |
+| `npm run build` | 正式建置 |
+| `npm run lint`／`npm run typecheck`／`npm run format:check` | 程式碼檢查 |
+| `npm run check:tokens` | 檢查元件沒有寫死色碼 |
+| `npm test` | Vitest 單元測試 |
+| `npm run test:e2e` | 建置後執行 Playwright E2E 與 axe 無障礙測試 |
 
 ## 資料來源與授權
 鐵道資料來源及其授權顯名將列於 [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md)，並於網站「資料來源」頁顯示。本專案不使用任何參考產品的原始碼、品牌識別或受著作權保護的設計素材。

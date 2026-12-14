@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- 原創暫用圖示：森林綠底＋暖白鐵軌。正式圖示於 Phase 7（PWA）設計。 -->
+  <rect width="64" height="64" rx="14" fill="#46624f"/>
+  <g stroke="#fffcf6" stroke-linecap="round">
+    <path d="M24 12 L18 52 M40 12 L46 52" stroke-width="4"/>
+    <path d="M20 22 H44 M19 32 H45 M18 42 H46" stroke-width="3"/>
+  </g>
+</svg>

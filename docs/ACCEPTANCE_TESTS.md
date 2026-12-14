@@ -38,6 +38,23 @@
 | 1-9 | 安全區域：iPhone 模擬下底部導覽不被 Home Indicator 遮擋 | Playwright devices |
 | 1-10 | `.env.example` 存在且無任何值；機密掃描於 CI 通過 | CI |
 
+### Phase 1 驗收結果（2026-12-14，雲端容器實測）
+
+| # | 結果 | 實際執行與證據 |
+|---|---|---|
+| 1-1 | ✅ 本機通過／⏳ GitHub CI 待首次執行 | 刪除 `node_modules`、`.next` 後執行 `npm ci`、`npm run typecheck`、`npm run lint`、`npm run build`，全部成功。CI 結果以 PR 上的 GitHub Actions 為準 |
+| 1-2 | ✅ | `npm run check:tokens`：`src/components`、`src/features` 0 處色碼；`tests/unit/design-tokens.test.ts` 逐一比對 18 個色碼與本規格一致 |
+| 1-3 | ✅ | E2E：390px 顯示底部 5 格、側邊導覽隱藏；820px 顯示 72px 圖示列；1280px 顯示 240px 側邊導覽、底部導覽隱藏；另有 390／820／1280px 截圖人工檢視 |
+| 1-4 | ✅ | E2E：`/map`、`/lines`、`/trips`、`/life`、`/footprints`、`/settings` 皆顯示標題、正確模式與空白狀態；主要區域除「Phase 編號」外不含任何數字 |
+| 1-5 | ✅ | E2E 量測：底部導覽 5 格、手機使用者選單按鈕皆 ≥ 44×44px；按鈕、輸入框預設高 44px（D-39） |
+| 1-6 | ✅ | E2E：第一個 Tab 為「跳至主要內容」且可見、Enter 後焦點移到主要區域；導覽連結焦點環 3px 實線；可用鍵盤開啟使用者選單並進入設定 |
+| 1-7 | ✅ | axe（WCAG 2.0／2.1／2.2 A、AA 規則）於 6 個頁面 × 手機、桌面共 12 次檢查，serious／critical 皆為 0 |
+| 1-8 | ✅ | E2E 模擬 `prefers-reduced-motion: reduce`，導覽連結轉場時間 ≤ 0.0001 秒 |
+| 1-9 | 🟡 部分通過 | E2E 驗證 `viewport-fit=cover` 與底部導覽 `max(12px, env(safe-area-inset-bottom))` 內距已套用。**Chromium 無法模擬 iPhone 實際的安全區域數值**，Home Indicator 是否遮擋需使用者以 iPhone Safari 實機目視確認（Phase 7 部署前或可預覽時） |
+| 1-10 | ✅ 本機通過／⏳ GitHub CI 待首次執行 | `.env.example` 只有變數名稱、無任何值；本機以 gitleaks 8.30.0 掃描 Git 歷史 0 件。工作目錄另有 12 件命中，全部位於被 `.gitignore` 排除的 `.next/` 建置快取（Next.js 本機產生的預覽金鑰），不會提交 |
+
+測試數量：Vitest 41 項、Playwright 38 項（含 axe 12 項），全部通過；Playwright 全套連續執行 3 輪（114 次）無失敗。
+
 ---
 
 ## Phase 2：鐵道主資料庫與匯入

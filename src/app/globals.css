@@ -1,0 +1,225 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* 不做暗色模式（D-24）：讓 dark: 只在 .dark 類別下生效，而本專案永不加上 .dark，
+   避免 Tailwind 預設依系統深色偏好套用元件內建的 dark: 樣式。 */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design Tokens — 我們的鐵道日記
+ * 規格來源：docs/DESIGN_SYSTEM.md。修改色碼時必須同步更新該文件與
+ * tests/unit/design-tokens.test.ts（對比度自動檢查）。
+ * 元件與功能模組不得直接寫十六進位色碼，一律使用以下 Token。
+ * 暗色模式不做（D-24），因此沒有 .dark 變體。
+ */
+
+/* ---------- 1. 品牌原色與狀態色（原始值） ---------- */
+:root {
+  /* 品牌色（DESIGN_SYSTEM §2.1） */
+  --brand-forest: #46624f; /* Primary 森林綠 */
+  --brand-canvas: #f5f0e5; /* Canvas 手帳米白 */
+  --brand-surface: #fffcf6; /* Surface 暖白紙張 */
+  --brand-brick: #b66c59; /* Accent 復古磚紅 */
+  --brand-gold: #c5a46d; /* Collectible 車票古金 */
+  --brand-rail: #547a9b; /* Rail 鐵道霧藍 */
+  --brand-ink: #29352f; /* Text 墨綠黑 */
+  --brand-stone: #69746e; /* Muted 岩石灰綠 */
+  --brand-line: #ded8cb; /* Border 紙張分隔線 */
+
+  /* 文字專用深色衍生色（DESIGN_SYSTEM §2.4，D-23 已確認） */
+  --brand-stone-strong: #5e6862;
+  --brand-brick-strong: #96503f;
+  --brand-rail-strong: #44698a;
+  --brand-gold-strong: #7d6128;
+
+  /* 表單邊框：需與背景達 3:1（WCAG 1.4.11），見 DESIGN_SYSTEM §2.5 */
+  --brand-control-line: #7f8680;
+
+  /* 車站狀態色（DESIGN_SYSTEM §2.2）——必須搭配圖示與文字 */
+  --status-unvisited: #b9b9b9;
+  --status-passed: #d1ab59;
+  --status-unlocked: #64876b;
+  --status-unlocked-strong: #4f7356;
+  --status-explored: #b66c59;
+
+  /* ---------- 2. 語意變數（shadcn/ui 使用的名稱） ---------- */
+  --background: var(--brand-surface);
+  --foreground: var(--brand-ink);
+  --card: var(--brand-surface);
+  --card-foreground: var(--brand-ink);
+  --popover: var(--brand-surface);
+  --popover-foreground: var(--brand-ink);
+  --primary: var(--brand-forest);
+  --primary-foreground: var(--brand-surface);
+  --secondary: var(--brand-canvas);
+  --secondary-foreground: var(--brand-ink);
+  --muted: var(--brand-canvas);
+  --muted-foreground: var(--brand-stone-strong);
+  /* 注意：shadcn 的 accent 是「懸停底色」，不是品牌磚紅；品牌磚紅請用 brick */
+  --accent: var(--brand-canvas);
+  --accent-foreground: var(--brand-ink);
+  --destructive: var(--brand-brick-strong);
+  --border: var(--brand-line);
+  --input: var(--brand-control-line);
+  --ring: var(--brand-rail);
+  --chart-1: var(--brand-forest);
+  --chart-2: var(--brand-rail);
+  --chart-3: var(--brand-brick);
+  --chart-4: var(--brand-gold);
+  --chart-5: var(--brand-stone);
+  --sidebar: var(--brand-surface);
+  --sidebar-foreground: var(--brand-ink);
+  --sidebar-primary: var(--brand-forest);
+  --sidebar-primary-foreground: var(--brand-surface);
+  --sidebar-accent: var(--brand-canvas);
+  --sidebar-accent-foreground: var(--brand-ink);
+  --sidebar-border: var(--brand-line);
+  --sidebar-ring: var(--brand-rail);
+
+  /* 圓角（DESIGN_SYSTEM §4）：md 10px 為卡片與按鈕 */
+  --radius: 0.625rem;
+
+  /* 底部導覽高度（不含安全區域） */
+  --bottom-nav-height: 4rem;
+}
+
+/* 回憶模式：手帳米白背景（DESIGN_SYSTEM §1） */
+[data-mode="memory"] {
+  --background: var(--brand-canvas);
+  --card: var(--brand-surface);
+  --accent: color-mix(in oklab, var(--brand-canvas), var(--brand-ink) 6%);
+  --muted: color-mix(in oklab, var(--brand-canvas), var(--brand-ink) 4%);
+}
+
+/* ---------- 3. Tailwind 主題 ---------- */
+@theme inline {
+  /* 語意色 */
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* 品牌色工具類別：bg-forest、text-brick-strong… */
+  --color-forest: var(--brand-forest);
+  --color-canvas: var(--brand-canvas);
+  --color-surface: var(--brand-surface);
+  --color-brick: var(--brand-brick);
+  --color-brick-strong: var(--brand-brick-strong);
+  --color-gold: var(--brand-gold);
+  --color-gold-strong: var(--brand-gold-strong);
+  --color-rail: var(--brand-rail);
+  --color-rail-strong: var(--brand-rail-strong);
+  --color-ink: var(--brand-ink);
+  --color-stone: var(--brand-stone);
+  --color-stone-strong: var(--brand-stone-strong);
+  --color-line: var(--brand-line);
+
+  /* 車站狀態：bg-status-unlocked… */
+  --color-status-unvisited: var(--status-unvisited);
+  --color-status-passed: var(--status-passed);
+  --color-status-unlocked: var(--status-unlocked);
+  --color-status-unlocked-strong: var(--status-unlocked-strong);
+  --color-status-explored: var(--status-explored);
+
+  /* 字體（DESIGN_SYSTEM §3）：拉丁字母與數字用 Inter，中文落到 Noto */
+  --font-sans:
+    var(--font-inter), var(--font-noto-sans-tc), "PingFang TC", "Microsoft JhengHei", system-ui,
+    sans-serif;
+  --font-serif: var(--font-noto-serif-tc), "Songti TC", "PMingLiU", serif;
+  --font-heading: var(--font-sans);
+  --font-num: var(--font-inter), system-ui, sans-serif;
+
+  /* 底部導覽文字 13px（DESIGN_SYSTEM §3 text-nav） */
+  --text-nav: 0.8125rem;
+  --text-nav--line-height: 1rem;
+  --text-stat: 2.25rem;
+  --text-stat--line-height: 2.5rem;
+
+  /* 圓角 */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* 陰影（DESIGN_SYSTEM §4） */
+  --shadow-explore: 0 1px 2px rgb(41 53 47 / 0.08);
+  --shadow-float: 0 8px 24px rgb(41 53 47 / 0.12);
+  --shadow-polaroid: 0 2px 6px rgb(41 53 47 / 0.15);
+}
+
+/* ---------- 4. 基礎樣式 ---------- */
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  html {
+    @apply font-sans;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  /* 可見焦點環：3px 鐵道霧藍 + 2px 背景間隔（DESIGN_SYSTEM §2.5） */
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 2px;
+  }
+
+  /* 手機輸入框不小於 16px，避免 iOS 自動放大 */
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1em);
+  }
+}
+
+/* 減少動畫偏好（DESIGN_SYSTEM §9） */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

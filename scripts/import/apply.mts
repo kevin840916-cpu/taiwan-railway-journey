@@ -432,7 +432,9 @@ async function upsertStations(
 
   for (const [primaryExt, members] of groups) {
     const primary = members[0];
-    const records = await Promise.all(members.map((m) => findRecord(ctx, "station", m.externalId)));
+    // 同一條連線不可並行查詢（pg 9 將移除），依序執行
+    const records: Awaited<ReturnType<typeof findRecord>>[] = [];
+    for (const m of members) records.push(await findRecord(ctx, "station", m.externalId));
     const entityIds = [...new Set(records.flatMap((r) => (r?.entity_id ? [r.entity_id] : [])))];
 
     let stationId: string;
@@ -671,14 +673,13 @@ async function upsertSequencesAndSegments(
           [lineId, variant, d.seq, d.stationId, d.km],
         );
       }
-      const describe = async (rows: typeof desired) =>
-        Promise.all(
-          rows.map(async (r) => ({
-            seq: r.seq,
-            station: await stationCode(r.stationId),
-            km: r.km,
-          })),
-        );
+      // 同一條連線不可並行查詢（pg 9 將移除），依序執行
+      const describe = async (rows: typeof desired) => {
+        const out = [];
+        for (const r of rows)
+          out.push({ seq: r.seq, station: await stationCode(r.stationId), km: r.km });
+        return out;
+      };
       await recordRevision(ctx, {
         externalId: `${lineExt}/${variant}`,
         entityTable: "rail.line_stations",

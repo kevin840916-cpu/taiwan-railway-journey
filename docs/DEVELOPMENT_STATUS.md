@@ -1,12 +1,13 @@
 # 開發狀態（DEVELOPMENT_STATUS）
 
 > **每次新工作階段必讀。** 每次工作結束前更新本檔。
-> 最後更新：2026-12-15（Phase 2B 準備、零付費原則）｜工作分支：`claude/zen-mccarthy-x06r8j`
+> 最後更新：2026-12-15（Phase 2B 臺鐵，不用 TDX）｜工作分支：`claude/zen-mccarthy-x06r8j`
 
 ---
 
 ## 目前階段
-**Phase 2A 已完成並合併至 main**（PR #3，2026-12-15）。**Phase 2B 尚未開始**，等使用者提供 TDX 金鑰（B-1）。
+**Phase 2B 進行中：臺鐵匯入程式已完成並以真實資料試跑（dry-run），等待使用者審閱報告後才 `--apply`**（2026-12-15）。使用者決定**不用 TDX**（D-48），臺鐵改用 data.gov.tw；阿里山林鐵（B-7）與 OSM（B-8）下載受阻。
+- Phase 2A 已合併至 main（PR #3）。
 - Phase 0、Phase 1 已合併（PR #1）；D-34 字型調整已合併（PR #2）；Phase 2A 已合併（PR #3）。
 - 目前沒有匯入任何真實鐵道資料；所有匯入規則都以明確標示的虛構測試路網驗證。
 - **零付費原則（D-46，2026-12-15）**：只用免費方案；需綁卡或可能扣款的服務一律先取得使用者明確同意。目前專案沒有產生任何費用。
@@ -36,12 +37,20 @@
 - 新增 `rail` 表時必須在 migration 內自行啟用 RLS 並建立 SELECT policy（DATABASE §10.1）。
 - 資料來源頁目前沒有登入保護（登入在 Phase 4）；內容只有公開的授權資訊。
 
-## Phase 2B 待辦（需使用者先處理 B-1）
-0. 新工作階段開始時：確認設定腳本已自動安裝 PostGIS（`ls /usr/share/postgresql/16/extension/postgis.control`）、`TDX_CLIENT_ID`／`TDX_CLIENT_SECRET` 已存在（只檢查是否存在，**不得輸出內容**），再 `npm run db:local -- start` 與 `npm run db:reset`。
-1. `npm run import -- tdx-fetch tra` → `npm run import -- tdx tra`（dry-run）→ 使用者審閱報告與 `data/review/tra.yaml` → `--apply`。依 DATA_SOURCES §5.3 順序處理各系統。全部在容器內進行（D-47）。
-2. 真實資料品質報告（2-10）、TDX 授權條款與顯名確認後更新種子檔（B-2）。
-3. 線型（Shape）匯入與路段切分（或移到 Phase 3）。
-4. ~~Supabase 套用 migration、以 API 實測 2-2~~ → 延到 Phase 3（D-18）。
+## Phase 2B 臺鐵（data.gov.tw，2026-12-15）
+使用者指示：「改成不用 TDX，先匯入臺鐵與林鐵」、「照計畫執行臺鐵匯入」。
+- [x] 轉接器 `scripts/import/datagov/tra.mts`、CLI `datagov-fetch tra`／`datagov tra`、收錄範圍檔 `data/review/tra-scope.yaml`（D-48）。
+- [x] 單元測試 13 項（虛構資料；含新路線停下、同里程停下、範圍檔重複）。
+- [x] 真實資料 dry-run（容器內資料庫，已回復）：車站 242、路線 12、路段 244（全部有官方里程）；所有車站有座標；同名候選 0；收錄路線內 32 個站碼查不到車站資料（未建立）。
+- [x] 冪等：同一交易內連續匯入兩次，第二次 0 新增 0 變更（驗證後回復）。
+- [x] 修正 Phase 2A 既有問題：`apply.mts` 兩處在同一連線上並行查詢（pg 9 將移除），改為依序查詢。
+- [x] 資料來源種子：data.gov.tw 顯名改為實際使用的資料集；TDX 標示暫不使用。
+- [ ] **使用者審閱 dry-run 報告後 `--apply`**，再產生品質報告（2-10）。
+- [ ] 林鐵（B-7）、高鐵／捷運／輕軌（OSM，B-8）。
+- [ ] 線型（Shape）匯入與路段切分（或移到 Phase 3）。
+- ~~Supabase 套用 migration、以 API 實測 2-2~~ → 延到 Phase 3（D-18）。
+
+重新產生（容器回收後）：`npm run db:local -- start` → `npm run db:reset` → `npm run import -- datagov-fetch tra` → `npm run import -- datagov tra [--apply]`。
 
 ## Phase 1 已完成事項（2026-12-14）
 使用者指示：「開始執行 Phase 1，D-23 同意，暗色模式不做」。
@@ -92,28 +101,31 @@
 | # | 項目 | 影響階段 | 需要的動作 |
 |---|---|---|---|
 | B-0 | ~~GitHub 推送權限 403~~ | — | **已解決**（2026-12-14 權限恢復，推送成功） |
-| B-1 | **TDX API 金鑰** | Phase 2B | 使用者至 https://tdx.transportdata.tw/register 註冊並等待審核，取得 Client Id／Secret；在雲端環境設定（工作階段標題列的環境選單 → Edit）新增環境變數 `TDX_CLIENT_ID`、`TDX_CLIENT_SECRET`，再開新工作階段（D-47；不可貼在對話或提交到 Git） |
-| B-2 | TDX 方案頁與授權條款頁為 JS 頁面，無法讀取 | Phase 2B | 使用者以瀏覽器確認訂閱方案（是否免費、頻率）與顯名要求 |
+| B-1 | ~~TDX API 金鑰~~ | — | **2026-12-15 使用者決定不用 TDX（D-48）**，不再需要 |
+| B-2 | ~~TDX 方案頁與授權條款頁無法讀取~~ | — | 同上，日後若改用 TDX 再處理 |
 | B-3 | Supabase 專案 | **Phase 3** | 2026-12-15 定案 Free（D-18、D-46）；2B 不需要。Phase 3 前由使用者本人建立，並決定套用方式（雲端環境無法直連資料庫，D-47） |
 | B-4 | 文資開放資料下載被截斷、geo 端點 HTTP 500 | Phase 2 | 重試或改用其他端點／人工查詢 |
 | B-5 | 台糖景點列表第 2、3 頁、國家文化資產網查詢需 JS | Phase 2 | 以 Playwright 擷取或人工整理 |
 | B-6 | ~~觀光鐵道收錄範圍未定義~~ | — | **2026-12-14 使用者決定先不收錄**；日後要收錄時再提供清單 |
+| B-7 | 林鐵資料（data.moa.gov.tw）在雲端環境下載時連線被切斷 | Phase 2B | 改日重試；或使用者以瀏覽器下載兩個 JSON 檔後提供；或改用其他官方來源（DATA_SOURCES §6） |
+| B-8 | OSM（Geofabrik、Overpass）在雲端環境連線被重置 | Phase 2B | 改日重試或找其他鏡像；解決前高鐵、捷運、輕軌沒有資料來源 |
+| B-9 | 「南方小站」（5998）是否為可一般造訪的車站 | Phase 2B | 使用者確認；目前隨潮州基地側線不收錄 |
 
 ## 待使用者確認的決策（摘要，詳見 [DECISIONS.md](./DECISIONS.md)）
 - ~~Phase 1 前~~：D-16 已實測決定（TS 6.0）；D-23 已同意；D-24 不做。
 - ~~Phase 3 前~~：D-34 已決定採用方案 A 並完成實作。
 - **人工驗收**：1-9 安全區域需 iPhone 實機目視。
 - ~~Phase 2 前~~：D-25 已採用暫定劃分；B-6 先不收錄；D-17 延到 Phase 4 前。
-- **Phase 2B 中**：D-44 匯入門檻（看過真實差異報告後確認）。D-18 已定案 Free。
+- **Phase 2B 中**：審閱臺鐵 dry-run 報告；D-44 匯入門檻；B-9 南方小站。D-18 已定案 Free。
 - **Phase 3 前**：D-13 底圖；建立 Supabase 專案與套用方式（D-18、D-47）。
 - **Phase 4 前**：D-14 環狀線乘車、D-17 備份存放、D-20 登入方式；假設 A-07～A-10 的業務規則。
 - **Phase 5 前**：D-07 照片儲存（依 D-46 只在免費選項中選）；貓咪假設 A-14～A-16。
 - **未來**：D-31 AI 貓咪辨識的啟用方式。
 
 ## 下一步
-1. 使用者：申請 TDX 金鑰並新增環境變數 `TDX_CLIENT_ID`、`TDX_CLIENT_SECRET`（B-1）；以瀏覽器確認 TDX 授權條款與顯名文字（B-2）；開新工作階段並指示「開始執行 Phase 2B」。
+1. 使用者：審閱臺鐵 dry-run 結果與 `data/review/tra-scope.yaml`，同意後 `--apply`；決定 B-7 林鐵、B-8 OSM 的處理方式。
    - 人工驗收：1-9 安全區域需 iPhone 實機目視；字型改為裝置內建黑體後，也請在 iPhone 與電腦上看一次中文顯示。
-2. 使用者確認後才開始 Phase 2B；不得自行進入 Phase 3。
+2. 不得自行進入 Phase 3。
 
 ## 變更紀錄
 | 日期 | 階段 | 摘要 |
@@ -123,4 +135,5 @@
 | 2026-12-14 | Phase 1 | Next.js 16.5 骨架、Design Tokens、shadcn 元件、響應式導覽、頁面殼、Vitest／Playwright／axe、CI 與 gitleaks；D-16、D-23、D-24 定案，新增 D-34～D-39 |
 | 2026-12-14 | Phase 1 追加 | PR #1 合併後，依使用者決定實作 D-34 方案 A：移除 Noto Sans TC 網頁字型，介面中文用裝置內建黑體；首屏字型 490KB → 約 47KB；新增字型預算 E2E 測試（驗收 1-11） |
 | 2026-12-14 | Phase 2A | 容器內 PostGIS、`rail`／`ops` Migration 與 RLS、系統種子、冪等匯入程式（TDX 轉接器、人工考證、轉乘合併審核、報告）、資料來源頁、資料庫 CI；D-17／D-18／D-25 更新，新增 D-40～D-45 |
+| 2026-12-15 | Phase 2B 臺鐵 | 使用者決定不用 TDX（D-48）；data.gov.tw 臺鐵轉接器與收錄範圍檔、單元測試 13 項；真實資料 dry-run 與冪等驗證；修正 `apply.mts` 並行查詢；林鐵與 OSM 下載受阻（B-7、B-8） |
 | 2026-12-15 | Phase 2A 合併、2B 準備 | PR #2、#3 合併；CI 修正 PostGIS 預裝問題；確認雲端環境無法直連資料庫；新增 D-46 零付費原則、D-47 2B 執行方式；D-18 定案 Free 並延到 Phase 3；D-07、D-17 依 D-46 調整；雲端環境設定腳本 |

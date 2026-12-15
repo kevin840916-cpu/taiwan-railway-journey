@@ -9,7 +9,7 @@
       "licenseUrl": "https://tdx.transportdata.tw/term",
       "attributionText": null,
       "defaultConfidence": "A",
-      "accessNotes": "現行路網主要來源（臺鐵、高鐵、捷運、輕軌、阿里山林鐵）。需註冊會員取得 API 金鑰（OAuth2 client credentials），金鑰只存在雲端環境秘密，不進 Git。",
+      "accessNotes": "2026-12-15 使用者決定暫不使用（D-48）；匯入程式保留。需註冊會員取得 API 金鑰（OAuth2 client credentials），金鑰不進 Git。",
       "lastCheckedOn": "2026-12-14",
       "sortOrder": 10
     },
@@ -19,11 +19,11 @@
       "url": "https://data.gov.tw/",
       "license": "政府資料開放授權條款第 1 版",
       "licenseUrl": "https://data.gov.tw/license",
-      "attributionText": "依政府資料開放授權條款第 1 版顯名：「提供機關／單位 年份 資料名稱與版本號」。實際使用的資料集於匯入時逐一列出。",
+      "attributionText": "國營臺灣鐵路公司 2024 臺鐵車站基本資料集、臺鐵鐵路里程（政府資料開放授權條款第 1 版）。",
       "defaultConfidence": "A",
-      "accessNotes": "交叉比對用（臺鐵車站、臺鐵鐵路里程、林鐵車站等資料集）。免費、無需金鑰。",
-      "lastCheckedOn": "2026-12-14",
-      "sortOrder": 20
+      "accessNotes": "臺鐵主要來源（D-48）：臺鐵車站基本資料集（33425）、臺鐵鐵路里程（6999）。阿里山林鐵資料集預計使用（下載受阻）。免費、無需金鑰。",
+      "lastCheckedOn": "2026-12-15",
+      "sortOrder": 5
     },
     {
       "code": "osm",

@@ -1,0 +1,102 @@
+# 高雄輕軌（環狀輕軌）收錄範圍（D-50）：座標與英文名取自 OpenStreetMap，車站代碼、站名依高雄捷運官網，站序依官方代碼並以 OSM 核對。
+# 擷取：npm run import -- osm-fetch klrt（結果存 data/sources/osm-klrt/，ODbL）
+# 匯入：npm run import -- osm klrt [--apply]
+# 與其他系統共站的哈瑪星（捷運 O1）、美術館、鼓山、科工館（臺鐵）等，在各系統各為獨立車站（BR-20）。
+system: klrt
+
+overpassQuery: |
+  [out:json][timeout:60];
+  node["railway"="station"]["operator"~"高雄捷運"]["ref"~"^C[0-9]+A?$"](22.45,120.15,22.90,120.50);
+  out tags center;
+
+# 來源：高雄捷運官網（https://www.krtc.com.tw/ ）首頁的「輕軌站點」選單（2026-12-15 取得），
+#   每個選項是「官方代碼 站名」，共 38 站（C1–C37 與 C21A）；官網首頁同時標示「輕軌全線正常營運」。
+# id：官方代碼轉小寫，寫入後不要改。
+# nameZh：選單站名；括號內的副站名不收進站名（寫在註解）。
+stations:
+  - { id: c1, osm: node/4576225718, nameZh: 籬仔內 }
+  - { id: c2, osm: node/4576225717, nameZh: 凱旋瑞田 }
+  - { id: c3, osm: node/4576225719, nameZh: 前鎮之星 }
+  - { id: c4, osm: node/4579273015, nameZh: 凱旋中華 }
+  - { id: c5, osm: node/4579273018, nameZh: 夢時代 }
+  - { id: c6, osm: node/4579273017, nameZh: 經貿園區 }
+  - { id: c7, osm: node/4579273014, nameZh: 軟體園區 }
+  - { id: c8, osm: node/4579273016, nameZh: 高雄展覽館 }
+  - { id: c9, osm: node/4801892825, nameZh: 旅運中心 }
+  - { id: c10, osm: node/4804112980, nameZh: 光榮碼頭 }
+  - { id: c11, osm: node/4804112949, nameZh: 真愛碼頭 }
+  - { id: c12, osm: node/4934237755, nameZh: 駁二大義 }
+  - { id: c13, osm: node/4934237746, nameZh: 駁二蓬萊 }
+  - { id: c14, osm: node/4934237745, nameZh: 哈瑪星 }
+  - { id: c15, osm: node/5963969990, nameZh: 壽山公園 } # 官網顯示「壽山公園(金馬賓館當代美術館)」：括號內副站名不收進站名
+  - { id: c16, osm: node/5963969989, nameZh: 文武聖殿 }
+  - { id: c17, osm: node/5963967382, nameZh: 鼓山區公所 }
+  - { id: c18, osm: node/8057987302, nameZh: 鼓山, osmName: 輕軌鼓山站 } # 官網選單「C18 鼓山」；OSM 寫「輕軌鼓山站」
+  - { id: c19, osm: node/8057987301, nameZh: 馬卡道 }
+  - { id: c20, osm: node/8057987300, nameZh: 臺鐵美術館 }
+  - { id: c21a, osm: node/9776227778, nameZh: 內惟藝術中心 } # 位置在 C20 與 C21 之間（見路線佐證）
+  - { id: c21, osm: node/9776227777, nameZh: 美術館 }
+  - { id: c22, osm: node/9776227776, nameZh: 聯合醫院 }
+  - { id: c23, osm: node/9776227775, nameZh: 龍華國小 }
+  - { id: c24, osm: node/9776227774, nameZh: 愛河之心 }
+  - { id: c25, osm: node/11466218770, nameZh: 新上國小 }
+  - { id: c26, osm: node/11466218769, nameZh: 大順民族 }
+  - { id: c27, osm: node/11466206762, nameZh: 灣仔內 } # 官網顯示「灣仔內(大順鼎山)」：括號內副站名不收進站名
+  - { id: c28, osm: node/11466206751, nameZh: 高雄高工 }
+  - { id: c29, osm: node/11466206748, nameZh: 樹德家商 }
+  - { id: c30, osm: node/11466206737, nameZh: 科工館 }
+  - { id: c31, osm: node/11466206728, nameZh: 聖功醫院 } # 官網顯示「聖功醫院(道明中學)」：括號內副站名不收進站名
+  - { id: c32, osm: node/8057987308, nameZh: 凱旋公園 }
+  - { id: c33, osm: node/8057987307, nameZh: 衛生局 }
+  - { id: c34, osm: node/8057987306, nameZh: 五權國小 }
+  - { id: c35, osm: node/8057987305, nameZh: 凱旋武昌 }
+  - { id: c36, osm: node/8057987304, nameZh: 凱旋二聖 }
+  - { id: c37, osm: node/8057987303, nameZh: 輕軌機廠 }
+
+lines:
+  - id: c # 路線外部代碼，寫入後不要改
+    nameZh: 環狀輕軌
+    kind: loop
+    isLoop: true # C37 → C1 的閉合路段由匯入程式補上（BR-14），站序從 C1 開始
+    stations:
+      [
+        c1,
+        c2,
+        c3,
+        c4,
+        c5,
+        c6,
+        c7,
+        c8,
+        c9,
+        c10,
+        c11,
+        c12,
+        c13,
+        c14,
+        c15,
+        c16,
+        c17,
+        c18,
+        c19,
+        c20,
+        c21a,
+        c21,
+        c22,
+        c23,
+        c24,
+        c25,
+        c26,
+        c27,
+        c28,
+        c29,
+        c30,
+        c31,
+        c32,
+        c33,
+        c34,
+        c35,
+        c36,
+        c37,
+      ]
+    evidence: 官網輕軌站點選單列出 C1–C37 與 C21A 共 38 站（2026-12-15），首頁標示「輕軌全線正常營運」；OSM 路線 relation 6826886「高雄環狀輕軌（順行）」38 個停靠點首尾相接，依座標對應回車站的順序為 C1 → C2 → … → C20 → C21A → C21 → C22 → … → C37 → C1（每個停靠點距車站節點 ≤ 59 公尺）；C21A 依座標位於 C20 與 C21 之間（C20–C21A 337 公尺、C21A–C21 453 公尺）。路線名稱「環狀輕軌」取自 OSM relation 名稱，官網子頁面在雲端環境逾時、未能核對

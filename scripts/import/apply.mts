@@ -112,6 +112,27 @@ type SourceRecordRow = {
 
 type EntityType = "station" | "station_site" | "line" | "segment";
 
+/**
+ * 依站序取相鄰兩站。環狀線（BR-14）的 main 型態另加「最後一站 → 第一站」，
+ * 範圍檔不必把起點站重複寫在最後；若已重複寫出（首尾同站）則不再補。
+ */
+export function adjacentPairs<T extends { stationExternalId: string }>(
+  ordered: T[],
+  closeLoop: boolean,
+): [T, T][] {
+  const pairs: [T, T][] = [];
+  for (let i = 0; i + 1 < ordered.length; i++) pairs.push([ordered[i], ordered[i + 1]]);
+  const first = ordered[0];
+  const last = ordered[ordered.length - 1];
+  if (closeLoop && ordered.length > 2 && first.stationExternalId !== last.stationExternalId) {
+    pairs.push([last, first]);
+  }
+  return pairs;
+}
+
+const loopLineIds = (snapshot: NormalizedSnapshot) =>
+  new Set(snapshot.lines.filter((l) => l.isLoop).map((l) => l.externalId));
+
 // ---------- 共用：來源紀錄與修訂 ----------
 // 來源紀錄依「來源＋系統＋類型＋外部代碼」查找（D-51）：同一來源下不同系統可能共用代碼，
 // 例如 osm 的台中綠線 g 與台北捷運松山新店線 g。
@@ -644,6 +665,7 @@ async function upsertSequencesAndSegments(
     return codeOf.get(id)!;
   };
 
+  const loops = loopLineIds(snapshot);
   for (const [key, list] of byLine) {
     const [lineExt, variant] = key.split("\u0000");
     const lineId = lineIdOf.get(lineExt)!;
@@ -707,9 +729,7 @@ async function upsertSequencesAndSegments(
 
     // 相鄰兩站組成路段
     const segExts: string[] = [];
-    for (let i = 0; i + 1 < ordered.length; i++) {
-      const from = ordered[i];
-      const to = ordered[i + 1];
+    for (const [from, to] of adjacentPairs(ordered, loops.has(lineExt) && variant === "main")) {
       const aExt = primary(from.stationExternalId);
       const bExt = primary(to.stationExternalId);
       const aId = stationIdOf.get(from.stationExternalId)!;
@@ -946,14 +966,13 @@ export async function runImport(
     const key = `${ls.lineExternalId}\u0000${ls.variant}`;
     byLine.set(key, [...(byLine.get(key) ?? []), ls]);
   }
-  for (const list of byLine.values()) {
+  const loops = loopLineIds(snapshot);
+  for (const [key, list] of byLine) {
+    const [lineExt, variant] = key.split("\u0000");
     const ordered = [...list].sort((a, b) => a.seq - b.seq);
-    for (let i = 0; i + 1 < ordered.length; i++) {
+    for (const [a, b] of adjacentPairs(ordered, loops.has(lineExt) && variant === "main")) {
       presentSegments.add(
-        segmentExternalId(
-          primary(ordered[i].stationExternalId),
-          primary(ordered[i + 1].stationExternalId),
-        ),
+        segmentExternalId(primary(a.stationExternalId), primary(b.stationExternalId)),
       );
     }
   }

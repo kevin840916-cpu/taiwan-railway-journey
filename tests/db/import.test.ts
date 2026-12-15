@@ -478,3 +478,56 @@ describe("2-10 資料品質報告", () => {
     });
   });
 });
+
+describe("BR-14 環狀線：最後一站與第一站之間有路段", () => {
+  const loopSnapshot = (): NormalizedSnapshotInput => ({
+    sourceCode: TEST_SOURCE,
+    systemCode: TEST_SYSTEM_2,
+    stations: [
+      { externalId: "L1", nameZh: "虛構環一站", position: { lon: 121.2, lat: 24.2 } },
+      { externalId: "L2", nameZh: "虛構環二站", position: { lon: 121.21, lat: 24.2 } },
+      { externalId: "L3", nameZh: "虛構環三站", position: { lon: 121.21, lat: 24.21 } },
+      { externalId: "L4", nameZh: "虛構環四站", position: { lon: 121.2, lat: 24.21 } },
+    ],
+    lines: [{ externalId: "LOOP", nameZh: "虛構環狀線", lineKind: "loop", isLoop: true }],
+    lineStations: ["L1", "L2", "L3", "L4"].map((ext, i) => ({
+      lineExternalId: "LOOP",
+      seq: i + 1,
+      stationExternalId: ext,
+    })),
+  });
+
+  it("4 站環狀線建立 4 段路段（含 L4→L1），重跑 0 變更", async () => {
+    await withRollback(async (c) => {
+      await insertTestFixtures(c);
+      const first = await runImport(c, loopSnapshot());
+      // 4 站、1 線、1 組站序、4 路段
+      expect(first.stats.inserted).toBe(4 + 1 + 1 + 4);
+      const segs = await c.query<{ a: string; b: string }>(
+        `select sa.name_zh as a, sb.name_zh as b
+           from rail.line_segments ls
+           join rail.lines l on l.id = ls.line_id
+           join rail.segments s on s.id = ls.segment_id
+           join rail.stations sa on sa.id = s.station_a_id
+           join rail.stations sb on sb.id = s.station_b_id
+          where l.code = 'loop' order by ls.seq`,
+      );
+      expect(segs.rows).toHaveLength(4);
+      const last = segs.rows[3];
+      expect([last.a, last.b].sort()).toEqual(["虛構環一站", "虛構環四站"]);
+
+      const again = await runImport(c, loopSnapshot());
+      expect(again.stats).toMatchObject({ inserted: 0, updated: 0, pending: 0, missing: 0 });
+    });
+  });
+
+  it("非環狀線不補首尾路段", async () => {
+    await withRollback(async (c) => {
+      await insertTestFixtures(c);
+      const snap = loopSnapshot();
+      snap.lines = [{ externalId: "LOOP", nameZh: "虛構非環狀線" }];
+      const first = await runImport(c, snap);
+      expect(first.stats.inserted).toBe(4 + 1 + 1 + 3);
+    });
+  });
+});

@@ -122,6 +122,18 @@
       "sortOrder": 55
     },
     {
+      "code": "krtc-official",
+      "name": "高雄捷運官網",
+      "url": "https://www.krtc.com.tw/",
+      "license": "未確認：官網未查到開放授權條款；只引用車站代碼、名稱與順序等事實資料。",
+      "licenseUrl": null,
+      "attributionText": "車站代碼、名稱與順序參考：高雄捷運股份有限公司官網。",
+      "defaultConfidence": "A",
+      "accessNotes": "紅線、橘線、環狀輕軌車站代碼與站名依官網首頁「捷運站點」「輕軌站點」選單；輕軌站序依官方代碼並以 OSM 路線核對（C21A 位於 C20 與 C21 之間）。官網子頁面在雲端環境逾時（D-50）。",
+      "lastCheckedOn": "2026-12-15",
+      "sortOrder": 56
+    },
+    {
       "code": "taisugar-official",
       "name": "台灣糖業公司官網",
       "url": "https://www.taisugar.com.tw/",

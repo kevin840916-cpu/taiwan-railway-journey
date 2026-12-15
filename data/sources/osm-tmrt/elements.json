@@ -1,0 +1,326 @@
+[
+ {
+  "type": "node",
+  "id": 1264707112,
+  "lat": 24.1736991,
+  "lon": 120.6705879,
+  "tags": {
+   "name": "文心中清",
+   "name:zh": "文心中清",
+   "name:en": "Wenxin Zhongqing (Tianjin Shopping District)",
+   "operator": "臺中捷運",
+   "network": "臺中捷運綠線",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "107",
+   "wikidata": "Q11130230"
+  }
+ },
+ {
+  "type": "node",
+  "id": 2347023682,
+  "lat": 24.1109492,
+  "lon": 120.6343411,
+  "tags": {
+   "name": "九德",
+   "name:zh": "九德",
+   "name:en": "Jiude",
+   "operator": "臺中捷運",
+   "network": "臺中捷運綠線",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "117",
+   "wikidata": "Q10878852"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4428051659,
+  "lat": 24.1677802,
+  "lon": 120.6538902,
+  "tags": {
+   "name": "文心櫻花",
+   "name:zh": "文心櫻花",
+   "name:en": "Wenxin Yinghua",
+   "operator": "臺中捷運",
+   "network": "臺中捷運綠線",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "109",
+   "wikidata": "Q11122515"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4428067702,
+  "lat": 24.1715045,
+  "lon": 120.6606519,
+  "tags": {
+   "name": "文華高中",
+   "name:zh": "文華高中",
+   "name:en": "Wenhua Senior High School",
+   "operator": "臺中捷運",
+   "network": "臺中捷運綠線",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "108",
+   "wikidata": "Q11080157"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4428739725,
+  "lat": 24.189106,
+  "lon": 120.7087947,
+  "tags": {
+   "name": "北屯總站",
+   "name:zh": "北屯總站",
+   "name:en": "Beitun Main Station",
+   "operator": "臺中捷運",
+   "network": "臺中捷運綠線",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "103a",
+   "wikidata": "Q4881495"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4639688385,
+  "lat": 24.1721885,
+  "lon": 120.6849892,
+  "tags": {
+   "name": "文心崇德",
+   "name:zh": "文心崇德",
+   "name:en": "Wenxin Chongde",
+   "operator": "臺中捷運",
+   "network": "臺中捷運綠線",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "106",
+   "wikidata": "Q11079856"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4678587258,
+  "lat": 24.114382,
+  "lon": 120.6399052,
+  "tags": {
+   "name": "九張犁",
+   "name:zh": "九張犁",
+   "name:en": "Jiuzhangli",
+   "operator": "臺中捷運",
+   "network": "臺中捷運綠線",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "116",
+   "wikidata": "Q10878849"
+  }
+ },
+ {
+  "type": "node",
+  "id": 5528191582,
+  "lat": 24.1100718,
+  "lon": 120.6140045,
+  "tags": {
+   "name": "高鐵臺中站",
+   "name:zh": "高鐵臺中站",
+   "name:en": "HSR Taichung Station",
+   "operator": "臺中捷運公司",
+   "network": "臺中捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "119",
+   "wikidata": "Q28059525"
+  }
+ },
+ {
+  "type": "node",
+  "id": 5730723095,
+  "lat": 24.1454324,
+  "lon": 120.6467169,
+  "tags": {
+   "name": "文心森林公園",
+   "name:zh": "文心森林公園",
+   "name:en": "Wenxin Forest Park",
+   "operator": "臺中捷運",
+   "network": "臺中捷運綠線",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "112",
+   "wikidata": "Q10927514"
+  }
+ },
+ {
+  "type": "node",
+  "id": 5730723096,
+  "lat": 24.1620975,
+  "lon": 120.6492346,
+  "tags": {
+   "name": "市政府",
+   "name:zh": "市政府",
+   "name:en": "Taichung City Hall",
+   "operator": "臺中捷運",
+   "network": "臺中捷運綠線",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "110",
+   "wikidata": "Q11059478"
+  }
+ },
+ {
+  "type": "node",
+  "id": 5730723098,
+  "lat": 24.1823336,
+  "lon": 120.707311,
+  "tags": {
+   "name": "舊社",
+   "name:zh": "舊社",
+   "name:en": "Jiushe",
+   "operator": "臺中捷運",
+   "network": "臺中捷運綠線",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "103",
+   "wikidata": "Q6203436"
+  }
+ },
+ {
+  "type": "node",
+  "id": 5730723106,
+  "lat": 24.1088771,
+  "lon": 120.6248657,
+  "tags": {
+   "name": "烏日",
+   "name:zh": "烏日",
+   "name:en": "Wuri",
+   "operator": "臺中捷運",
+   "network": "臺中捷運綠線",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "118",
+   "wikidata": "Q18654434"
+  }
+ },
+ {
+  "type": "node",
+  "id": 5730724422,
+  "lat": 24.1190562,
+  "lon": 120.6475045,
+  "tags": {
+   "name": "大慶",
+   "name:zh": "大慶",
+   "name:en": "Daqing (Chungshan Medical University)",
+   "operator": "臺中捷運",
+   "network": "臺中捷運綠線",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "115",
+   "wikidata": "Q18652354"
+  }
+ },
+ {
+  "type": "node",
+  "id": 5730724445,
+  "lat": 24.1323601,
+  "lon": 120.6464415,
+  "tags": {
+   "name": "豐樂公園",
+   "name:zh": "豐樂公園",
+   "name:en": "Feng-le Park",
+   "operator": "臺中捷運",
+   "network": "臺中捷運綠線",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "114",
+   "wikidata": "Q11175851"
+  }
+ },
+ {
+  "type": "node",
+  "id": 5730724451,
+  "lat": 24.1405491,
+  "lon": 120.6466919,
+  "tags": {
+   "name": "南屯",
+   "name:zh": "南屯",
+   "name:en": "Nantun (Wuquan West Wenxin)",
+   "operator": "臺中捷運",
+   "network": "臺中捷運綠線",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "113",
+   "wikidata": "Q10907510"
+  }
+ },
+ {
+  "type": "node",
+  "id": 5730724512,
+  "lat": 24.1712587,
+  "lon": 120.6932542,
+  "tags": {
+   "name": "四維國小",
+   "name:zh": "四維國小",
+   "name:en": "Sihwei Elementary School",
+   "operator": "臺中捷運",
+   "network": "臺中捷運綠線",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "105",
+   "wikidata": "Q10880045"
+  }
+ },
+ {
+  "type": "node",
+  "id": 5731645678,
+  "lat": 24.1807297,
+  "lon": 120.7013972,
+  "tags": {
+   "name": "松竹",
+   "name:zh": "松竹",
+   "name:en": "Songzhu",
+   "operator": "臺中捷運",
+   "network": "臺中捷運綠線",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "104",
+   "wikidata": "Q18653920"
+  }
+ },
+ {
+  "type": "node",
+  "id": 8037404256,
+  "lat": 24.1532394,
+  "lon": 120.6467803,
+  "tags": {
+   "name": "水安宮",
+   "name:zh": "水安宮",
+   "name:en": "Shui-an Temple",
+   "operator": "臺中捷運",
+   "network": "臺中捷運綠線",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "111",
+   "wikidata": "Q8998583"
+  }
+ }
+]

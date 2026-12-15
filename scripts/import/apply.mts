@@ -113,12 +113,15 @@ type SourceRecordRow = {
 type EntityType = "station" | "station_site" | "line" | "segment";
 
 // ---------- 共用：來源紀錄與修訂 ----------
+// 來源紀錄依「來源＋系統＋類型＋外部代碼」查找（D-51）：同一來源下不同系統可能共用代碼，
+// 例如 osm 的台中綠線 g 與台北捷運松山新店線 g。
 
 async function findRecord(ctx: Ctx, type: EntityType, externalId: string) {
   const { rows } = await ctx.client.query<SourceRecordRow>(
     `select id, entity_id, payload, payload_hash, missing_since_run_id
-       from ops.source_records where source_id = $1 and entity_type = $2 and external_id = $3`,
-    [ctx.sourceId, type, externalId],
+       from ops.source_records
+      where source_id = $1 and system_id = $2 and entity_type = $3 and external_id = $4`,
+    [ctx.sourceId, ctx.systemId, type, externalId],
   );
   return rows[0] ?? null;
 }
@@ -132,9 +135,19 @@ async function insertRecord(
 ) {
   await ctx.client.query(
     `insert into ops.source_records
-       (source_id, entity_type, external_id, entity_id, payload, payload_hash, first_seen_run_id, last_seen_run_id)
-     values ($1, $2, $3, $4, $5, $6, $7, $7)`,
-    [ctx.sourceId, type, externalId, entityId, JSON.stringify(payload), sha256(payload), ctx.runId],
+       (source_id, system_id, entity_type, external_id, entity_id, payload, payload_hash,
+        first_seen_run_id, last_seen_run_id)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $8)`,
+    [
+      ctx.sourceId,
+      ctx.systemId,
+      type,
+      externalId,
+      entityId,
+      JSON.stringify(payload),
+      sha256(payload),
+      ctx.runId,
+    ],
   );
 }
 
@@ -829,7 +842,7 @@ async function markMissing(ctx: Ctx, type: "station" | "line" | "segment", prese
     `select sr.id, sr.external_id, sr.entity_id
        from ops.source_records sr
        join ${ENTITY_SYSTEM_JOIN[type]} e on e.id = sr.entity_id
-      where sr.source_id = $1 and sr.entity_type = $2 and e.system_id = $3
+      where sr.source_id = $1 and sr.entity_type = $2 and sr.system_id = $3 and e.system_id = $3
         and sr.missing_since_run_id is null
       order by sr.external_id`,
     [ctx.sourceId, type, ctx.systemId],
@@ -843,8 +856,9 @@ async function markMissing(ctx: Ctx, type: "station" | "line" | "segment", prese
     if (type === "station") {
       await ctx.client.query(
         `update ops.source_records set missing_since_run_id = $3
-          where source_id = $1 and entity_type = 'station_site' and external_id = $2 and missing_since_run_id is null`,
-        [ctx.sourceId, r.external_id, ctx.runId],
+          where source_id = $1 and system_id = $4 and entity_type = 'station_site' and external_id = $2
+            and missing_since_run_id is null`,
+        [ctx.sourceId, r.external_id, ctx.runId, ctx.systemId],
       );
     }
     ctx.stats.missing += 1;

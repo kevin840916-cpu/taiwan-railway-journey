@@ -110,6 +110,18 @@
       "sortOrder": 54
     },
     {
+      "code": "tmrt-official",
+      "name": "台中捷運官網",
+      "url": "https://www.tmrt.com.tw/",
+      "license": "未確認：官網未查到開放授權條款；只引用車站代碼、名稱與順序等事實資料。",
+      "licenseUrl": null,
+      "attributionText": "車站代碼、名稱與順序參考：臺中捷運股份有限公司官網。",
+      "defaultConfidence": "A",
+      "accessNotes": "綠線車站代碼、站名、站序依官網「車站資訊」頁的車站資料（SequenceNo，103a–119 共 18 站）與「綠線路線圖完整說明」；藍線尚未營運、未列入車站資訊，不收錄（D-50）。",
+      "lastCheckedOn": "2026-12-15",
+      "sortOrder": 55
+    },
+    {
       "code": "taisugar-official",
       "name": "台灣糖業公司官網",
       "url": "https://www.taisugar.com.tw/",

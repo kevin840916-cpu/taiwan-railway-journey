@@ -1,0 +1,11 @@
+{
+  "system": "tmrt",
+  "fetchedAt": "2026-12-15T05:06:36.873Z",
+  "endpoint": "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+  "osmBaseTimestamp": "2026-12-15T05:06:30Z",
+  "query": "[out:json][timeout:60];\nnode[\"railway\"=\"station\"][\"operator\"~\"臺中捷運\"][\"ref\"~\"^1[0-9]{2}a?$\"](24.0,120.5,24.4,120.8);\nout tags center;\n",
+  "elementCount": 18,
+  "sha256": "360fe225e80dac14988a079bcd0be63348672cf45999b80db011b7e8c1aa757b",
+  "license": "Open Database License (ODbL) 1.0 — https://www.openstreetmap.org/copyright",
+  "attribution": "© OpenStreetMap contributors"
+}

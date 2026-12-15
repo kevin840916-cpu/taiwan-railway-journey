@@ -275,6 +275,7 @@ describe("版控中的新北捷運、淡海輕軌、安坑輕軌、桃園捷運�
     ["ntdlrt", 14, [["v", 11]]],
     ["ntalrt", 9, [["k", 9]]],
     ["tymc", 22, [["a", 22]]],
+    ["tmrt", 18, [["g", 18]]],
   ] as const)("%s：可解析，%i 站全部對上，沒有未對應的元素", async (system, count, lines) => {
     const scope = await loadOsmScope(system);
     const { elements: real, manifest } = await readOsmSource(system);

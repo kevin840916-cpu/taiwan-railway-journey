@@ -10,6 +10,17 @@ export const VIEW_LABELS: Record<ViewKey, string> = {
   any: "任一人",
 };
 
+/** 視角顯示文字；「另一半的」在另一半已加入時改用其名稱。伺服器與瀏覽器都可用。 */
+export function viewLabel(
+  view: ViewKey,
+  me: string,
+  members: readonly { userId: string; displayName: string }[],
+): string {
+  if (view !== "partner") return VIEW_LABELS[view];
+  const others = members.filter((m) => m.userId !== me);
+  return others.length === 1 ? `${others[0]!.displayName}的` : VIEW_LABELS.partner;
+}
+
 /** 預設視角：兩人共同（BR-53）。 */
 export const DEFAULT_VIEW: ViewKey = "joint";
 

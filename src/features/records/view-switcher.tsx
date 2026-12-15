@@ -1,14 +1,8 @@
 "use client";
 // 足跡視角切換（UI_SPEC §0.2、BR-51～53）：兩人共同（預設）｜我的｜另一半的｜任一人。
 import { useId } from "react";
-import { VIEWS, VIEW_LABELS, type ViewKey } from "@/domain/journal/view";
+import { VIEWS, viewLabel, type ViewKey } from "@/domain/journal/view";
 import type { MemberOption } from "./record-fields";
-
-export function viewLabel(view: ViewKey, me: string, members: MemberOption[]): string {
-  if (view !== "partner") return VIEW_LABELS[view];
-  const others = members.filter((m) => m.userId !== me);
-  return others.length === 1 ? `${others[0]!.displayName}的` : VIEW_LABELS.partner;
-}
 
 export function ViewSwitcher({
   value,

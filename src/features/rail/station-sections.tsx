@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { Cat, LockKeyhole } from "lucide-react";
 import { CONFIDENCE_LABELS, listDataSources } from "@/data/rail/data-sources";
 import type { StationSite } from "@/data/rail/network";
@@ -68,14 +69,20 @@ export function SiteFacts({ site }: { site: StationSite }) {
   );
 }
 
-/** 私人紀錄區塊：Phase 4 登入後才有資料，如實說明，不放假狀態 */
-export function LockedRecords() {
+/** 站址頁的紀錄區塊：造訪紀錄集中在車站頁（含站址標示）；生活體驗與照片於 Phase 5 開放 */
+export function LockedRecords({ stationCode }: { stationCode: string }) {
   return (
     <p className="flex gap-2 text-sm text-muted-foreground">
       <LockKeyhole aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
       <span>
-        我們的紀錄、歷次造訪、生活體驗與照片會在登入功能上線後（Phase
-        4～5）開放。目前不顯示任何造訪狀態。
+        此站址的造訪紀錄列在
+        <Link
+          href={`/stations/${stationCode}#records`}
+          className="mx-1 underline underline-offset-4"
+        >
+          車站頁「我們的紀錄」
+        </Link>
+        （會標示站址）。生活體驗與照片於 Phase 5 開放。
       </span>
     </p>
   );

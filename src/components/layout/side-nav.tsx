@@ -46,8 +46,13 @@ function writeCollapsed(value: boolean) {
  * - md（平板）：固定收合為 72px 圖示列。
  * - lg（桌面）：預設展開 240px，可收合為 72px。
  */
-export function SideNav() {
-  const pathname = usePathname();
+// 動態網址（例如 /visits/[visitId]）無法預先繪製網址資料，外框以 Suspense 包住，
+// 等待期間先畫不標示目前位置的導覽（pathname = ""）。
+export function SideNavLive() {
+  return <SideNav pathname={usePathname()} />;
+}
+
+export function SideNav({ pathname }: { pathname: string }) {
   const collapsed = useSyncExternalStore(subscribe, readCollapsed, () => false);
 
   function toggle() {

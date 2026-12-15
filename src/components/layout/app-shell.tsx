@@ -1,6 +1,6 @@
-import type { ReactNode } from "react";
-import { BottomNav } from "./bottom-nav";
-import { SideNav } from "./side-nav";
+import { Suspense, type ReactNode } from "react";
+import { BottomNav, BottomNavLive } from "./bottom-nav";
+import { SideNav, SideNavLive } from "./side-nav";
 
 /**
  * 應用程式外框：跳至主要內容連結、側邊導覽（≥ md）、主要內容、底部導覽（< md）。
@@ -15,7 +15,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         跳至主要內容
       </a>
-      <SideNav />
+      <Suspense fallback={<SideNav pathname="" />}>
+        <SideNavLive />
+      </Suspense>
       <main
         id="main-content"
         tabIndex={-1}
@@ -23,7 +25,9 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         {children}
       </main>
-      <BottomNav />
+      <Suspense fallback={<BottomNav pathname="" />}>
+        <BottomNavLive />
+      </Suspense>
     </div>
   );
 }

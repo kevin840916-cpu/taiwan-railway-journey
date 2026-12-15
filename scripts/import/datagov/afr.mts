@@ -62,6 +62,24 @@ export const afrScopeSchema = z
         }),
       )
       .default([]),
+    /**
+     * 開放資料站序不完整、改依官方其他資料（時刻表、票價表等）逐站列出的路線。
+     * stations 為 StationID，依 seq 0 起的順序；replacesSourceLineId 指向被取代的 LineID，
+     * 該 LineID 必須列在 excludedLines，且它的站序必須依相同順序出現在 stations 中（交叉檢查）。
+     */
+    curatedLines: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z0-9-]+$/),
+          nameZh: z.string().min(1),
+          kind: z.enum(["main", "branch"]),
+          stations: z.array(z.string().min(1)).min(2),
+          replacesSourceLineId: z.string().min(1).optional(),
+          /** 站序與名稱的官方佐證（網址、適用日期、取得日期） */
+          evidence: z.string().min(10),
+        }),
+      )
+      .default([]),
     excludedLines: z
       .array(z.object({ sourceLineId: z.string().min(1), reason: z.string().min(2) }))
       .default([]),
@@ -77,9 +95,21 @@ export const afrScopeSchema = z
     if (new Set(ids).size !== ids.length) {
       ctx.addIssue({ code: "custom", message: "收錄範圍檔的 LineID 重複" });
     }
-    const codes = scope.lines.map((l) => l.id);
+    const codes = [...scope.lines.map((l) => l.id), ...scope.curatedLines.map((l) => l.id)];
     if (new Set(codes).size !== codes.length) {
       ctx.addIssue({ code: "custom", message: "收錄範圍檔的路線 id 重複" });
+    }
+    const excluded = new Set(scope.excludedLines.map((l) => l.sourceLineId));
+    for (const c of scope.curatedLines) {
+      if (new Set(c.stations).size !== c.stations.length) {
+        ctx.addIssue({ code: "custom", message: `整理路線 ${c.id} 的站碼重複` });
+      }
+      if (c.replacesSourceLineId && !excluded.has(c.replacesSourceLineId)) {
+        ctx.addIssue({
+          code: "custom",
+          message: `整理路線 ${c.id} 取代的 LineID ${c.replacesSourceLineId} 必須列在 excludedLines`,
+        });
+      }
     }
   });
 export type AfrScope = z.infer<typeof afrScopeSchema>;
@@ -164,6 +194,45 @@ export function normalizeAfr(
 
   const snapshotLineStations: NormalizedSnapshotInput["lineStations"] = [];
   const onIncludedLine = new Set<string>();
+
+  for (const line of scope.curatedLines) {
+    for (const code of line.stations) {
+      if (!byCode.has(code)) throw new Error(`整理路線 ${line.id} 的站碼 ${code} 在車站資料查不到`);
+      if (excludedCodes.has(code)) {
+        throw new Error(`整理路線 ${line.id} 經過已排除的站碼 ${code}，請先檢查收錄範圍檔`);
+      }
+    }
+    if (line.replacesSourceLineId) {
+      // 交叉檢查：開放資料的舊站序必須依相同順序出現在整理後的站序中（可以有新增的站，不可顛倒或遺漏）
+      const old = lineStations
+        .filter((r) => r.LineID === line.replacesSourceLineId)
+        .sort((a, b) => Number(a.Sequence) - Number(b.Sequence))
+        .map((r) => r.StationID);
+      let i = 0;
+      for (const code of line.stations) if (code === old[i]) i++;
+      if (old.length === 0 || i !== old.length) {
+        throw new Error(
+          `整理路線 ${line.id} 與開放資料 LineID ${line.replacesSourceLineId} 的站序不一致：${old.map(nameOf).join("→")} 未依序出現在整理站序中`,
+        );
+      }
+      const added = line.stations.filter((c) => !old.includes(c)).map(nameOf);
+      if (added.length > 0) {
+        issues.push(
+          `${line.nameZh}：依官方資料整理站序，比開放資料 LineID ${line.replacesSourceLineId} 多出 ${added.join("、")}（交叉檢查通過）。`,
+        );
+      }
+    }
+    line.stations.forEach((code, seq) => {
+      onIncludedLine.add(code);
+      snapshotLineStations.push({
+        lineExternalId: line.id,
+        variant: "main",
+        seq,
+        stationExternalId: code,
+        kmMarker: null,
+      });
+    });
+  }
   for (const line of scope.lines) {
     const rows = lineStations
       .filter((r) => r.LineID === line.sourceLineId)
@@ -240,7 +309,7 @@ export function normalizeAfr(
     issues.push(
       `${summary.stationsWithoutLine.length} 座車站已匯入但不在任何收錄路線上：${summary.stationsWithoutLine
         .map((s) => s.name)
-        .join("、")}（待本線、祝山線補齊）。`,
+        .join("、")}。`,
     );
   }
 
@@ -255,7 +324,11 @@ export function normalizeAfr(
       datasets: meta.manifest?.datasets ?? [],
     },
     stations: snapshotStations,
-    lines: scope.lines.map((l) => ({ externalId: l.id, nameZh: l.nameZh, lineKind: l.kind })),
+    lines: [...scope.curatedLines, ...scope.lines].map((l) => ({
+      externalId: l.id,
+      nameZh: l.nameZh,
+      lineKind: l.kind,
+    })),
     lineStations: snapshotLineStations,
   };
   return { snapshot, issues, summary };

@@ -170,6 +170,75 @@ describe("normalizeAfr 的防呆", () => {
   });
 });
 
+describe("normalizeAfr 的整理路線（curatedLines）", () => {
+  const base = {
+    system: "afr",
+    lines: [],
+    excludedLines: [
+      { sourceLineId: "1", reason: "測試：站序不完整" },
+      { sourceLineId: "2", reason: "測試用排除" },
+    ],
+    excludedStations: [{ code: "904", reason: "測試用排除分道" }],
+  };
+  const curated = (stations: string[], extra: Record<string, unknown> = {}) =>
+    afrScopeSchema.parse({
+      ...base,
+      curatedLines: [
+        {
+          id: "fict-full",
+          nameZh: "虛構本線",
+          kind: "main",
+          replacesSourceLineId: "1",
+          stations,
+          evidence: "虛構佐證：測試用文字，不代表任何官方頁面",
+          ...extra,
+        },
+      ],
+    });
+
+  it("依範圍檔順序建立站序，並列出比開放資料多出的站", () => {
+    const { snapshot, issues, summary } = normalizeAfr(
+      { stations, lineStations },
+      curated(["901", "902", "903", "905"]),
+    );
+    expect(() => normalizedSnapshotSchema.parse(snapshot)).not.toThrow();
+    expect((snapshot.lineStations ?? []).map((r) => [r.seq, r.stationExternalId])).toEqual([
+      [0, "901"],
+      [1, "902"],
+      [2, "903"],
+      [3, "905"],
+    ]);
+    expect(snapshot.lines?.[0]).toMatchObject({ externalId: "fict-full", lineKind: "main" });
+    expect(issues.some((i) => i.includes("多出 虛構孤站"))).toBe(true);
+    expect(summary.stationsWithoutLine).toEqual([]);
+  });
+
+  it("開放資料的舊站序未依序出現時停止", () => {
+    expect(() =>
+      normalizeAfr({ stations, lineStations }, curated(["901", "903", "902", "905"])),
+    ).toThrow(/站序不一致/);
+    expect(() => normalizeAfr({ stations, lineStations }, curated(["901", "902", "905"]))).toThrow(
+      /站序不一致/,
+    );
+  });
+
+  it("經過已排除的站或查不到的站時停止", () => {
+    expect(() =>
+      normalizeAfr({ stations, lineStations }, curated(["901", "902", "903", "904"])),
+    ).toThrow(/已排除的站碼 904/);
+    expect(() =>
+      normalizeAfr({ stations, lineStations }, curated(["901", "902", "903", "999"])),
+    ).toThrow(/999/);
+  });
+
+  it("範圍檔驗證：站碼重複、取代的 LineID 未列在排除清單時無法通過", () => {
+    expect(() => curated(["901", "902", "902", "903"])).toThrow(/站碼重複/);
+    expect(() => curated(["901", "902", "903"], { replacesSourceLineId: "9" })).toThrow(
+      /必須列在 excludedLines/,
+    );
+  });
+});
+
 describe("版控中的林鐵範圍檔與原始檔", () => {
   it("範圍檔可解析，且原始檔的每個 LineID 都已收錄或排除", async () => {
     const realScope = await loadAfrScope();
@@ -177,5 +246,9 @@ describe("版控中的林鐵範圍檔與原始檔", () => {
     const { snapshot } = normalizeAfr(raw, realScope, { manifest: raw.manifest });
     expect(() => normalizedSnapshotSchema.parse(snapshot)).not.toThrow();
     expect(raw.manifest.datasets.map((d) => d.datasetId).sort()).toEqual([136446, 139579]);
+    const main = (snapshot.lineStations ?? []).filter((r) => r.lineExternalId === "main");
+    expect(main).toHaveLength(16);
+    expect(main[0]?.stationExternalId).toBe("360");
+    expect(main[15]?.stationExternalId).toBe("378");
   });
 });

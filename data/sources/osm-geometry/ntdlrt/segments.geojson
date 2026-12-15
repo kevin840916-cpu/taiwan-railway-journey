@@ -1,0 +1,30 @@
+{
+ "type": "FeatureCollection",
+ "properties": {
+  "system": "ntdlrt",
+  "osmBaseTimestamp": "2026-12-15T10:19:21Z",
+  "fetchedAt": "2026-12-15T10:21:14.368Z",
+  "query": "[out:json][timeout:180];\nrel[\"route\"=\"light_rail\"][\"ref\"=\"V\"](24.85,121.30,25.22,121.60);\nway(r)[\"railway\"~\"^(light_rail|tram|rail)$\"][\"service\"!~\"^(yard|spur)$\"];\nout body geom qt;",
+  "maxSnapM": 300,
+  "maxDetour": 2.5,
+  "toleranceM": 5,
+  "parallelTrackM": 100,
+  "license": "Open Database License (ODbL) 1.0 — https://www.openstreetmap.org/copyright",
+  "attribution": "© OpenStreetMap contributors"
+ },
+ "features": [
+{"type":"Feature","properties":{"a":"ntdlrt-v01","b":"ntdlrt-v02","lengthM":812,"snapA":5,"snapB":3},"geometry":{"type":"LineString","coordinates":[[121.458866,25.155438],[121.458929,25.156132],[121.458791,25.156899],[121.456541,25.160734],[121.456301,25.161442],[121.456259,25.162183]]}},
+{"type":"Feature","properties":{"a":"ntdlrt-v02","b":"ntdlrt-v03","lengthM":958,"snapA":3,"snapB":2},"geometry":{"type":"LineString","coordinates":[[121.456259,25.162183],[121.456415,25.16311],[121.456757,25.16369],[121.459822,25.166677],[121.460426,25.167406],[121.460646,25.16781],[121.460851,25.168503],[121.460885,25.169113],[121.460859,25.169308],[121.460803,25.169301]]}},
+{"type":"Feature","properties":{"a":"ntdlrt-v03","b":"ntdlrt-v04","lengthM":998,"snapA":2,"snapB":3},"geometry":{"type":"LineString","coordinates":[[121.460803,25.169301],[121.460396,25.170332],[121.458524,25.173118],[121.457842,25.173861],[121.456792,25.175405],[121.456355,25.176452],[121.455954,25.177063]]}},
+{"type":"Feature","properties":{"a":"ntdlrt-v04","b":"ntdlrt-v05","lengthM":611,"snapA":3,"snapB":1},"geometry":{"type":"LineString","coordinates":[[121.455954,25.177063],[121.454811,25.178798],[121.454074,25.179717],[121.453216,25.180463],[121.45214,25.181182],[121.45217,25.181221]]}},
+{"type":"Feature","properties":{"a":"ntdlrt-v05","b":"ntdlrt-v06","lengthM":511,"snapA":1,"snapB":3},"geometry":{"type":"LineString","coordinates":[[121.45217,25.181221],[121.448934,25.18327],[121.448152,25.183921],[121.448105,25.183882]]}},
+{"type":"Feature","properties":{"a":"ntdlrt-v06","b":"ntdlrt-v07","lengthM":809,"snapA":3,"snapB":1},"geometry":{"type":"LineString","coordinates":[[121.448105,25.183882],[121.44737,25.184795],[121.44691,25.185849],[121.44678,25.186567],[121.446863,25.188459],[121.446792,25.188645],[121.446565,25.188864],[121.446333,25.188926],[121.444503,25.188947]]}},
+{"type":"Feature","properties":{"a":"ntdlrt-v07","b":"ntdlrt-v08","lengthM":724,"snapA":1,"snapB":3},"geometry":{"type":"LineString","coordinates":[[121.444503,25.188947],[121.443696,25.189052],[121.442809,25.189047],[121.437368,25.189694]]}},
+{"type":"Feature","properties":{"a":"ntdlrt-v08","b":"ntdlrt-v09","lengthM":583,"snapA":3,"snapB":4},"geometry":{"type":"LineString","coordinates":[[121.437368,25.189694],[121.431629,25.190429]]}},
+{"type":"Feature","properties":{"a":"ntdlrt-v09","b":"ntdlrt-v10","lengthM":642,"snapA":4,"snapB":3},"geometry":{"type":"LineString","coordinates":[[121.431629,25.190429],[121.430872,25.190974],[121.432507,25.195646]]}},
+{"type":"Feature","properties":{"a":"ntdlrt-v09","b":"ntdlrt-v28","lengthM":544,"snapA":4,"snapB":1},"geometry":{"type":"LineString","coordinates":[[121.431629,25.190429],[121.426283,25.191151]]}},
+{"type":"Feature","properties":{"a":"ntdlrt-v10","b":"ntdlrt-v11","lengthM":628,"snapA":3,"snapB":4},"geometry":{"type":"LineString","coordinates":[[121.432507,25.195646],[121.433514,25.198508],[121.434284,25.200144],[121.434583,25.200965]]}},
+{"type":"Feature","properties":{"a":"ntdlrt-v26","b":"ntdlrt-v27","lengthM":730,"snapA":4,"snapB":1},"geometry":{"type":"LineString","coordinates":[[121.418589,25.182033],[121.419392,25.182617],[121.419449,25.182851],[121.419328,25.183493],[121.419064,25.183973],[121.418256,25.184837],[121.416941,25.186908],[121.416904,25.187179],[121.417184,25.187456]]}},
+{"type":"Feature","properties":{"a":"ntdlrt-v27","b":"ntdlrt-v28","lengthM":1134,"snapA":1,"snapB":1},"geometry":{"type":"LineString","coordinates":[[121.417184,25.187456],[121.417234,25.187406],[121.417698,25.187789],[121.419901,25.189754],[121.421108,25.190641],[121.422116,25.191797],[121.422396,25.191814],[121.42378,25.191349],[121.426283,25.191151]]}}
+ ]
+}

@@ -8,6 +8,7 @@
   "maxSnapM": 300,
   "maxDetour": 2.5,
   "toleranceM": 5,
+  "parallelTrackM": 100,
   "license": "Open Database License (ODbL) 1.0 — https://www.openstreetmap.org/copyright",
   "attribution": "© OpenStreetMap contributors"
  },

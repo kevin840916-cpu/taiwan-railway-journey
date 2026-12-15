@@ -85,13 +85,14 @@ function addEdge(g: RailGraph, a: string, b: string, factor = 1) {
 /**
  * 建立路網圖並把車站投影到軌道上。
  * OSM 的複線是各自獨立的 way，站間沒有渡線就不相連；因此車站會吸附到附近每一條軌道
- * （距離不超過最近軌道 ＋ PARALLEL_TRACK_M），各吸附點以直線距離連到車站節點，
+ * （距離不超過最近軌道 ＋ parallelTrackM，預設 PARALLEL_TRACK_M），各吸附點以直線距離連到車站節點，
  * 等於允許列車在車站換股道。同一條邊上有多個吸附點時，依投影位置排序後串接。
  */
 export function buildGraph(
   ways: OsmWay[],
   stations: { code: string; lon: number; lat: number }[],
   maxSnapM: number,
+  parallelTrackM = PARALLEL_TRACK_M,
 ): { graph: RailGraph; snaps: Map<string, SnapResult> } {
   const coord = new Map<string, LonLat>();
   const edges: Edge[] = [];
@@ -136,7 +137,7 @@ export function buildGraph(
     }
     // 正線優先：大型站場的待避線很多，只取最近的幾條可能連不到正線；
     // 車站座標常在站房，離正線較遠，因此吸附範圍內最近的正線一律連接
-    const near = ranked.filter((r) => r.d <= Math.min(maxSnapM, best.d + PARALLEL_TRACK_M));
+    const near = ranked.filter((r) => r.d <= Math.min(maxSnapM, best.d + parallelTrackM));
     const mainLine = ranked.find((r) => !ways[edges[r.edge].way].service && r.d <= maxSnapM);
     if (mainLine && !near.includes(mainLine)) near.push(mainLine);
     const picked = [

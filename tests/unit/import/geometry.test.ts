@@ -95,6 +95,28 @@ describe("buildGraph 吸附", () => {
     // 直接接上正線往北（約 150＋1500），而不是經待避線南下再折返
     expect(p.lengthM).toBeLessThan(1700);
   });
+
+  it("螺旋線同一條線從車站旁 80 公尺經過：預設會抄捷徑，調小複線吸附範圍後沿螺旋走", () => {
+    // A 往北經過 B 東側 80 公尺，繞一圈後才抵達 B（類似山區螺旋線；OSM 會分成多條 way）
+    const up = way(30, [at(0, 0), at(80, 1000), at(80, 2000)], [301, 302, 303]);
+    const around = way(
+      31,
+      [at(80, 2000), at(-500, 2000), at(-500, 1000), at(0, 1000)],
+      [303, 304, 305, 306],
+    );
+    const stations = [station("A", at(0, 0)), station("B", at(0, 1000))];
+    const alongLoop = 1003 + 1000 + 580 + 1000 + 500;
+
+    const loose = buildGraph([up, around], stations, 300);
+    const shortcut = shortestPath(loose.graph, "station:A", "station:B", 10_000)!;
+    expect(shortcut.lengthM).toBeLessThan(1200);
+
+    const tight = buildGraph([up, around], stations, 300, 50);
+    expect(tight.snaps.get("B")!.tracks).toBe(1);
+    const spiral = shortestPath(tight.graph, "station:A", "station:B", 10_000)!;
+    expect(spiral.lengthM).toBeGreaterThan(alongLoop - 20);
+    expect(spiral.lengthM).toBeLessThan(alongLoop + 20);
+  });
 });
 
 describe("shortestPath", () => {
@@ -279,6 +301,7 @@ describe("trimWays／serializeCollection", () => {
         maxSnapM: 300,
         maxDetour: 2.5,
         toleranceM: 5,
+        parallelTrackM: 100,
         license: "ODbL",
         attribution: "© OpenStreetMap contributors",
       },

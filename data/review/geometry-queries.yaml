@@ -17,3 +17,108 @@ systems:
       [out:json][timeout:180];
       way["railway"="rail"]["highspeed"!="yes"]["operator"!~"高速鐵路"]["service"!~"^(yard|spur)$"](21.8,119.9,25.4,122.1);
       out body geom qt;
+  thsr:
+    evidence: >-
+      高鐵軌道：railway=rail 且 highspeed=yes，或 network=台灣高鐵（少數正線未標 highspeed）。排除調車場與岔線。
+    query: |-
+      [out:json][timeout:180];
+      (
+        way["railway"="rail"]["highspeed"="yes"]["service"!~"^(yard|spur)$"](21.8,119.9,25.4,122.1);
+        way["railway"="rail"]["network"="台灣高鐵"]["service"!~"^(yard|spur)$"](21.8,119.9,25.4,122.1);
+      );
+      out body geom qt;
+  afr:
+    evidence: >-
+      阿里山林業鐵路軌道：railway=narrow_gauge，限嘉義—阿里山範圍（排除範圍外的糖業鐵道），排除調車場與岔線。
+      範圍內的眠月線、水山支線軌道也會擷取，但不在本專案路段之間的最短路徑上。
+      門檻（待使用者確認）：獨立山螺旋線與第一、二分道之字形折返使站間軌道長達直線距離的 5 倍以上
+      （官方里程：樟腦寮—獨立山 4.0 km／直線 0.73 km；屏遮那—二萬平 6.98 km／直線 1.12 km），
+      預設 maxDetour 2.5 會有 4 段失敗，改為 6。螺旋線的不同高度從獨立山站旁經過，複線吸附範圍改為
+      最近軌道 ＋ 50 公尺（預設 100），避免跨高度抄捷徑；阿里山線各站股道間距都在 50 公尺內。
+    query: |-
+      [out:json][timeout:180];
+      way["railway"="narrow_gauge"]["service"!~"^(yard|spur)$"](23.46,120.43,23.56,120.84);
+      out body geom qt;
+    maxDetour: 6
+    parallelTrackM: 50
+  trtc:
+    evidence: >-
+      臺北捷運軌道：取 OSM 路線關係（route=subway）的軌道成員。關係條件為 network=臺北捷運（不含環狀線 Y），
+      或路線代碼 BL、BR、R（部分關係未標 network）。不用範圍框直接取 railway=subway，以免吸附到同一區域
+      新北捷運、機場捷運的軌道。信義線東延段（象山—廣慈/奉天宮，2026-09-02 通車）的軌道尚未加入路線關係，
+      另取象山以東小範圍內的 railway=subway 軌道補上；這一小範圍不排除 service=yard，因為象山站尾軌在 OSM
+      仍標為 yard，排除後延伸段與象山不相連（yard 軌道在選路時成本 × 3，只在沒有正線時使用）。
+    query: |-
+      [out:json][timeout:180];
+      (
+        rel["route"="subway"]["network"="臺北捷運"]["ref"!="Y"](24.90,121.35,25.20,121.65);
+        rel["route"="subway"]["ref"~"^(BL|BR|R)$"](24.90,121.35,25.20,121.65);
+      )->.routes;
+      (
+        way(r.routes)["railway"~"^(subway|rail|light_rail|monorail)$"]["service"!~"^(yard|spur)$"];
+        way["railway"="subway"](25.025,121.565,25.042,121.590);
+      );
+      out body geom qt;
+  ntmc:
+    evidence: >-
+      新北捷運（環狀線 Y、三鶯線 LB）軌道：取 OSM 路線關係（route=subway，路線代碼 Y 或 LB）的軌道成員。
+    query: |-
+      [out:json][timeout:180];
+      rel["route"="subway"]["ref"~"^(Y|LB)$"](24.85,121.30,25.22,121.60);
+      way(r)["railway"~"^(subway|rail|light_rail|monorail)$"]["service"!~"^(yard|spur)$"];
+      out body geom qt;
+  ntdlrt:
+    evidence: >-
+      淡海輕軌軌道：取 OSM 路線關係（route=light_rail，路線代碼 V）的軌道成員。
+    query: |-
+      [out:json][timeout:180];
+      rel["route"="light_rail"]["ref"="V"](24.85,121.30,25.22,121.60);
+      way(r)["railway"~"^(light_rail|tram|rail)$"]["service"!~"^(yard|spur)$"];
+      out body geom qt;
+  ntalrt:
+    evidence: >-
+      安坑輕軌軌道：取 OSM 路線關係（route=light_rail，路線代碼 K）的軌道成員。
+    query: |-
+      [out:json][timeout:180];
+      rel["route"="light_rail"]["ref"="K"](24.85,121.30,25.22,121.60);
+      way(r)["railway"~"^(light_rail|tram|rail)$"]["service"!~"^(yard|spur)$"];
+      out body geom qt;
+  tymc:
+    evidence: >-
+      桃園捷運（機場線）軌道：取 OSM 路線關係（route=subway，network=桃園捷運）的軌道成員。
+    query: |-
+      [out:json][timeout:180];
+      rel["route"="subway"]["network"="桃園捷運"](24.85,121.10,25.15,121.55);
+      way(r)["railway"~"^(subway|rail|light_rail|monorail)$"]["service"!~"^(yard|spur)$"];
+      out body geom qt;
+  tmrt:
+    evidence: >-
+      臺中捷運（綠線）軌道：取 OSM 路線關係（route=subway，network=臺中捷運）的軌道成員，
+      加上營運者為臺中捷運公司的 railway=subway 軌道（北屯總站—舊社段未列入路線關係）。排除調車場與岔線，
+      但北屯總站與舊社之間的小範圍不排除 service=yard：北屯總站緊鄰北屯機廠，連接正線的軌道在 OSM 標為 yard，
+      排除後北屯總站與正線不相連（yard 軌道在選路時成本 × 3）。
+    query: |-
+      [out:json][timeout:180];
+      rel["route"="subway"]["network"="臺中捷運"](24.0,120.5,24.4,120.8)->.routes;
+      (
+        way(r.routes)["railway"~"^(subway|rail|light_rail|monorail)$"]["service"!~"^(yard|spur)$"];
+        way["railway"="subway"]["operator"="臺中捷運公司"]["service"!~"^(yard|spur)$"](24.0,120.5,24.4,120.8);
+        way["railway"="subway"](24.178,120.700,24.195,120.715);
+      );
+      out body geom qt;
+  krtc:
+    evidence: >-
+      高雄捷運（紅線、橘線）軌道：取 OSM 路線關係（route=subway，network=高雄捷運）的軌道成員。
+    query: |-
+      [out:json][timeout:180];
+      rel["route"="subway"]["network"="高雄捷運"](22.45,120.15,22.90,120.50);
+      way(r)["railway"~"^(subway|rail|light_rail|monorail)$"]["service"!~"^(yard|spur)$"];
+      out body geom qt;
+  klrt:
+    evidence: >-
+      高雄環狀輕軌軌道：取 OSM 路線關係（route=light_rail，營運者高雄捷運）的軌道成員。
+    query: |-
+      [out:json][timeout:180];
+      rel["route"="light_rail"]["operator"~"高雄捷運"](22.45,120.15,22.90,120.50);
+      way(r)["railway"~"^(light_rail|tram|rail)$"]["service"!~"^(yard|spur)$"];
+      out body geom qt;

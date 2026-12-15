@@ -1,0 +1,25 @@
+{
+ "type": "FeatureCollection",
+ "properties": {
+  "system": "ntalrt",
+  "osmBaseTimestamp": "2026-12-15T10:20:20Z",
+  "fetchedAt": "2026-12-15T10:21:31.904Z",
+  "query": "[out:json][timeout:180];\nrel[\"route\"=\"light_rail\"][\"ref\"=\"K\"](24.85,121.30,25.22,121.60);\nway(r)[\"railway\"~\"^(light_rail|tram|rail)$\"][\"service\"!~\"^(yard|spur)$\"];\nout body geom qt;",
+  "maxSnapM": 300,
+  "maxDetour": 2.5,
+  "toleranceM": 5,
+  "parallelTrackM": 100,
+  "license": "Open Database License (ODbL) 1.0 — https://www.openstreetmap.org/copyright",
+  "attribution": "© OpenStreetMap contributors"
+ },
+ "features": [
+{"type":"Feature","properties":{"a":"ntalrt-k01","b":"ntalrt-k02","lengthM":677,"snapA":2,"snapB":4},"geometry":{"type":"LineString","coordinates":[[121.489679,24.946315],[121.49084,24.947732],[121.49227,24.949275],[121.494085,24.950896]]}},
+{"type":"Feature","properties":{"a":"ntalrt-k02","b":"ntalrt-k03","lengthM":627,"snapA":4,"snapB":1},"geometry":{"type":"LineString","coordinates":[[121.494085,24.950896],[121.496104,24.952514],[121.496957,24.952906],[121.499373,24.953683]]}},
+{"type":"Feature","properties":{"a":"ntalrt-k03","b":"ntalrt-k04","lengthM":548,"snapA":1,"snapB":2},"geometry":{"type":"LineString","coordinates":[[121.499373,24.953683],[121.501181,24.954244],[121.504693,24.954456]]}},
+{"type":"Feature","properties":{"a":"ntalrt-k04","b":"ntalrt-k05","lengthM":610,"snapA":2,"snapB":1},"geometry":{"type":"LineString","coordinates":[[121.504693,24.954456],[121.509068,24.954695],[121.509619,24.954927],[121.510425,24.955546]]}},
+{"type":"Feature","properties":{"a":"ntalrt-k05","b":"ntalrt-k06","lengthM":1378,"snapA":1,"snapB":6},"geometry":{"type":"LineString","coordinates":[[121.510425,24.955546],[121.511761,24.956659],[121.512144,24.95689],[121.514397,24.957708],[121.5147,24.95792],[121.51484,24.958309],[121.514793,24.959608],[121.515125,24.960851],[121.515527,24.961699],[121.516597,24.963147],[121.517229,24.965176]]}},
+{"type":"Feature","properties":{"a":"ntalrt-k06","b":"ntalrt-k07","lengthM":826,"snapA":6,"snapB":3},"geometry":{"type":"LineString","coordinates":[[121.517229,24.965176],[121.51756,24.966024],[121.519538,24.972302]]}},
+{"type":"Feature","properties":{"a":"ntalrt-k07","b":"ntalrt-k08","lengthM":1409,"snapA":3,"snapB":2},"geometry":{"type":"LineString","coordinates":[[121.519538,24.972302],[121.519768,24.973184],[121.519735,24.973502],[121.518206,24.975032],[121.517469,24.975915],[121.516995,24.976913],[121.516774,24.977622],[121.516953,24.980349],[121.517362,24.98127],[121.518035,24.982211],[121.518077,24.98253],[121.517977,24.98318],[121.51859,24.983421]]}},
+{"type":"Feature","properties":{"a":"ntalrt-k08","b":"ntalrt-k09","lengthM":1013,"snapA":2,"snapB":4},"geometry":{"type":"LineString","coordinates":[[121.51859,24.983421],[121.51953,24.983678],[121.521797,24.985637],[121.522053,24.985737],[121.522499,24.985735],[121.525982,24.985313],[121.527284,24.984339]]}}
+ ]
+}

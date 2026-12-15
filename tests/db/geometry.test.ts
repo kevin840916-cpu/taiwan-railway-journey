@@ -54,6 +54,7 @@ async function setup(c: pg.ClientBase) {
       maxSnapM: 300,
       maxDetour: 2.5,
       toleranceM: 5,
+      parallelTrackM: 100,
       license: "ODbL",
       attribution: "虛構測試資料",
     },

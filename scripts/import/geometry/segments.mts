@@ -15,6 +15,7 @@ import { z } from "zod";
 import { postOverpass } from "../osm/osm.mts";
 import {
   buildGraph,
+  PARALLEL_TRACK_M,
   haversine,
   type LonLat,
   type OsmWay,
@@ -39,6 +40,11 @@ const systemConfigSchema = z.object({
   maxDetour: z.number().min(1).default(2.5),
   /** 精簡容差（公尺），只影響畫面用的線型，不影響長度 */
   toleranceM: z.number().positive().default(5),
+  /**
+   * 車站同時吸附「最近軌道 ＋ 這個距離」內的所有軌道（複線各股道）。
+   * 螺旋線、之字形折返等同一條線多次經過車站附近時要調小，否則會跨過不同高度的軌道抄捷徑。
+   */
+  parallelTrackM: z.number().min(0).default(PARALLEL_TRACK_M),
   evidence: z.string().optional(),
 });
 const configSchema = z.object({ systems: z.record(z.string(), systemConfigSchema) });
@@ -178,11 +184,17 @@ const pairKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 
 export function computeSegmentGeometries(
   input: GeometryInput,
-  cfg: Pick<GeometrySystemConfig, "maxSnapM" | "maxDetour" | "toleranceM">,
+  cfg: Pick<GeometrySystemConfig, "maxSnapM" | "maxDetour" | "toleranceM"> &
+    Partial<Pick<GeometrySystemConfig, "parallelTrackM">>,
 ): GeometryResult {
   const used = new Set(input.segments.flatMap((s) => [s.a, s.b]));
   const stations = input.stations.filter((s) => used.has(s.code));
-  const { graph, snaps } = buildGraph(input.ways, stations, cfg.maxSnapM);
+  const { graph, snaps } = buildGraph(
+    input.ways,
+    stations,
+    cfg.maxSnapM,
+    cfg.parallelTrackM ?? PARALLEL_TRACK_M,
+  );
   const byCode = new Map(stations.map((s) => [s.code, s]));
   const features: SegmentFeature[] = [];
   const failures: SegmentFailure[] = [];
@@ -264,6 +276,7 @@ export type SegmentCollection = {
     maxSnapM: number;
     maxDetour: number;
     toleranceM: number;
+    parallelTrackM: number;
     license: string;
     attribution: string;
   };
@@ -498,7 +511,7 @@ export function renderBuildReport(
     `# ${system} 路段線型計算（${stamp}）`,
     "",
     `- OSM 資料時間：${meta.osmBaseTimestamp ?? "未知"}；軌道 way ${meta.wayCount} 條`,
-    `- 門檻：吸附 ≤ ${meta.cfg.maxSnapM} 公尺；路徑 ≤ 直線 × ${meta.cfg.maxDetour} ＋ 500 公尺；精簡容差 ${meta.cfg.toleranceM} 公尺`,
+    `- 門檻：吸附 ≤ ${meta.cfg.maxSnapM} 公尺；路徑 ≤ 直線 × ${meta.cfg.maxDetour} ＋ 500 公尺；精簡容差 ${meta.cfg.toleranceM} 公尺；複線吸附範圍 最近軌道 ＋ ${meta.cfg.parallelTrackM} 公尺`,
     `- **路段 ${total}：成功 ${r.features.length}、失敗 ${r.failures.length}**（覆蓋率 ${((r.features.length / total) * 100).toFixed(1)}%）`,
     `- 疑似折返：${r.reversals.length} 段`,
     `- 車站吸附距離（公尺）：中位數 ${pct(r.snapDistances, 0.5)}、90% ${pct(r.snapDistances, 0.9)}、最大 ${pct(r.snapDistances, 1)}；吸附失敗 ${r.snapFailures.length} 站`,

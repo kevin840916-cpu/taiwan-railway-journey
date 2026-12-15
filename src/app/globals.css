@@ -224,3 +224,8 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* 地圖出處說明的連結：不能只靠顏色與內文區分（WCAG 1.4.1，axe link-in-text-block） */
+.maplibregl-ctrl-attrib a {
+  text-decoration: underline;
+}

@@ -12,6 +12,9 @@
 //   npm run import -- groups-candidates                  列出轉乘群組候選，寫入 data/review/station-groups.yaml（D-55）
 //   npm run import -- groups [--apply]                   寫入審核檔中 decision: accept 的轉乘群組
 //   npm run import -- aliases [--apply]                  寫入 data/review/station-aliases.yaml 的車站別名（舊站名）
+//   npm run import -- geometry-fetch <system>            依 data/review/geometry-queries.yaml 擷取 OSM 軌道，存 data/cache/（D-60）
+//   npm run import -- geometry-build <system>            計算路段線型，寫 data/sources/osm-geometry/<system>/（進版控）＋報告
+//   npm run import -- geometry <system> [--apply]        把路段線型寫入 rail.segments（官方里程不覆寫）
 //
 // 審核檔：data/review/<system>.yaml（同系統同名車站的合併決定，BR-22）。
 // 報告輸出：data/reports/（不進 Git）。
@@ -35,6 +38,18 @@ import {
   renderAfrAppendix,
 } from "./datagov/afr.mts";
 import { runImport, type ImportResult } from "./apply.mts";
+import {
+  applyGeometry,
+  computeSegmentGeometries,
+  fetchGeometry,
+  geometrySourceDir,
+  loadGeometryConfig,
+  loadGeometryInput,
+  readGeometryCache,
+  readGeometrySource,
+  renderBuildReport,
+  writeGeometrySource,
+} from "./geometry/segments.mts";
 import {
   fetchOsm,
   loadOsmScope,
@@ -294,9 +309,80 @@ async function main() {
       );
       return;
     }
+    case "geometry-fetch": {
+      if (!target) throw new Error("用法：geometry-fetch <system>");
+      console.log(`已擷取 ${await fetchGeometry(target)}`);
+      return;
+    }
+    case "geometry-build": {
+      if (!target) throw new Error("用法：geometry-build <system>");
+      const cfg = await loadGeometryConfig(target);
+      const cache = await readGeometryCache(target);
+      const client = await connect();
+      let input: Awaited<ReturnType<typeof loadGeometryInput>>;
+      try {
+        input = await loadGeometryInput(client, target);
+      } finally {
+        await client.end();
+      }
+      const result = computeSegmentGeometries({ ...input, ways: cache.ways }, cfg);
+      const source = await writeGeometrySource({
+        type: "FeatureCollection",
+        properties: {
+          system: target,
+          osmBaseTimestamp: cache.osmBaseTimestamp,
+          fetchedAt: cache.fetchedAt,
+          query: cache.query,
+          maxSnapM: cfg.maxSnapM,
+          maxDetour: cfg.maxDetour,
+          toleranceM: cfg.toleranceM,
+          parallelTrackM: cfg.parallelTrackM,
+          license: "Open Database License (ODbL) 1.0 — https://www.openstreetmap.org/copyright",
+          attribution: "© OpenStreetMap contributors",
+        },
+        features: result.features,
+      });
+      const file = await writeReport(
+        `geometry-build-${target}`,
+        renderBuildReport(
+          target,
+          input,
+          result,
+          { osmBaseTimestamp: cache.osmBaseTimestamp, wayCount: cache.ways.length, cfg },
+          taipeiStamp(),
+        ),
+      );
+      console.log(
+        `${target}｜路段 ${input.segments.length}：成功 ${result.features.length}、失敗 ${result.failures.length}｜線型檔：${source}｜報告：${file}`,
+      );
+      return;
+    }
+    case "geometry": {
+      if (!target) throw new Error("用法：geometry <system> [--apply]");
+      const collection = await readGeometrySource(target);
+      const sourceRef = join(geometrySourceDir(target), "segments.geojson");
+      const client = await connect();
+      const mode = values.apply ? "apply" : "dry-run";
+      let out: Awaited<ReturnType<typeof applyGeometry>>;
+      try {
+        await client.query("begin");
+        out = await applyGeometry(client, collection, sourceRef);
+        await client.query(values.apply ? "commit" : "rollback");
+      } catch (error) {
+        await client.query("rollback");
+        throw error;
+      } finally {
+        await client.end();
+      }
+      const { stats } = out;
+      console.log(
+        `${mode}｜${target} 路段線型：寫入線型 ${stats.geomSet}、補估算長度 ${stats.lengthAdded}、未變 ${stats.unchanged}、保留官方里程 ${stats.officialKept}｜無線型路段 ${out.missingInSource.length}`,
+      );
+      return;
+    }
     default:
       throw new Error(
-        "用法：npm run import -- <datagov-fetch|datagov|osm-fetch|osm|tdx-fetch|tdx|manual|quality|groups-candidates|groups|aliases> …（說明見 scripts/import/cli.mts）",
+        "用法：npm run import -- <datagov-fetch|datagov|osm-fetch|osm|tdx-fetch|tdx|manual|quality|groups-candidates|groups|aliases|geometry-fetch|geometry-build|geometry> …（說明見 scripts/import/cli.mts）",
       );
   }
 }

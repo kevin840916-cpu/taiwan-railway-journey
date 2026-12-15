@@ -1,0 +1,34 @@
+{
+ "type": "FeatureCollection",
+ "properties": {
+  "system": "tmrt",
+  "osmBaseTimestamp": "2026-12-15T10:32:41Z",
+  "fetchedAt": "2026-12-15T10:34:19.128Z",
+  "query": "[out:json][timeout:180];\nrel[\"route\"=\"subway\"][\"network\"=\"臺中捷運\"](24.0,120.5,24.4,120.8)->.routes;\n(\n  way(r.routes)[\"railway\"~\"^(subway|rail|light_rail|monorail)$\"][\"service\"!~\"^(yard|spur)$\"];\n  way[\"railway\"=\"subway\"][\"operator\"=\"臺中捷運公司\"][\"service\"!~\"^(yard|spur)$\"](24.0,120.5,24.4,120.8);\n  way[\"railway\"=\"subway\"](24.178,120.700,24.195,120.715);\n);\nout body geom qt;",
+  "maxSnapM": 300,
+  "maxDetour": 2.5,
+  "toleranceM": 5,
+  "parallelTrackM": 100,
+  "license": "Open Database License (ODbL) 1.0 — https://www.openstreetmap.org/copyright",
+  "attribution": "© OpenStreetMap contributors"
+ },
+ "features": [
+{"type":"Feature","properties":{"a":"tmrt-103","b":"tmrt-103a","lengthM":1118,"snapA":2,"snapB":0},"geometry":{"type":"LineString","coordinates":[[120.707309,24.182354],[120.709465,24.182336],[120.709814,24.182397],[120.710202,24.182652],[120.710451,24.183145],[120.710439,24.183434],[120.710231,24.184102],[120.709985,24.18479],[120.709989,24.18448],[120.709616,24.185542],[120.708739,24.189094]]}},
+{"type":"Feature","properties":{"a":"tmrt-103","b":"tmrt-104","lengthM":687,"snapA":2,"snapB":2},"geometry":{"type":"LineString","coordinates":[[120.707309,24.182354],[120.706685,24.18227],[120.70262,24.182154],[120.702322,24.182055],[120.701931,24.181757],[120.701418,24.180722]]}},
+{"type":"Feature","properties":{"a":"tmrt-104","b":"tmrt-105","lengthM":1645,"snapA":2,"snapB":2},"geometry":{"type":"LineString","coordinates":[[120.701418,24.180722],[120.701369,24.180739],[120.698727,24.174788],[120.698358,24.173823],[120.698249,24.173246],[120.698248,24.171565],[120.698066,24.171152],[120.697659,24.170817],[120.697153,24.170717],[120.695526,24.171028],[120.693257,24.171279]]}},
+{"type":"Feature","properties":{"a":"tmrt-105","b":"tmrt-106","lengthM":845,"snapA":2,"snapB":3},"geometry":{"type":"LineString","coordinates":[[120.693257,24.171279],[120.684993,24.172213]]}},
+{"type":"Feature","properties":{"a":"tmrt-106","b":"tmrt-107","lengthM":1486,"snapA":3,"snapB":1},"geometry":{"type":"LineString","coordinates":[[120.684993,24.172213],[120.682165,24.172542],[120.679571,24.172933],[120.673507,24.174029],[120.672633,24.174013],[120.670589,24.173692]]}},
+{"type":"Feature","properties":{"a":"tmrt-107","b":"tmrt-108","lengthM":1039,"snapA":1,"snapB":2},"geometry":{"type":"LineString","coordinates":[[120.670589,24.173692],[120.665724,24.172871],[120.664554,24.17261],[120.660659,24.171485]]}},
+{"type":"Feature","properties":{"a":"tmrt-108","b":"tmrt-109","lengthM":814,"snapA":2,"snapB":2},"geometry":{"type":"LineString","coordinates":[[120.660659,24.171485],[120.659049,24.170979],[120.657921,24.170542],[120.656169,24.169477],[120.653909,24.167761],[120.653874,24.167796]]}},
+{"type":"Feature","properties":{"a":"tmrt-109","b":"tmrt-110","lengthM":798,"snapA":2,"snapB":2},"geometry":{"type":"LineString","coordinates":[[120.653874,24.167796],[120.653909,24.167761],[120.653048,24.167039],[120.651584,24.165514],[120.649248,24.16209]]}},
+{"type":"Feature","properties":{"a":"tmrt-110","b":"tmrt-111","lengthM":1057,"snapA":2,"snapB":3},"geometry":{"type":"LineString","coordinates":[[120.649248,24.16209],[120.646897,24.158389],[120.646833,24.153239],[120.64675,24.15324]]}},
+{"type":"Feature","properties":{"a":"tmrt-111","b":"tmrt-112","lengthM":868,"snapA":3,"snapB":3},"geometry":{"type":"LineString","coordinates":[[120.64675,24.15324],[120.646688,24.145433]]}},
+{"type":"Feature","properties":{"a":"tmrt-112","b":"tmrt-113","lengthM":543,"snapA":3,"snapB":4},"geometry":{"type":"LineString","coordinates":[[120.646688,24.145433],[120.646653,24.140549]]}},
+{"type":"Feature","properties":{"a":"tmrt-113","b":"tmrt-114","lengthM":911,"snapA":4,"snapB":3},"geometry":{"type":"LineString","coordinates":[[120.646653,24.140549],[120.646654,24.139154],[120.646509,24.137471],[120.646412,24.132361]]}},
+{"type":"Feature","properties":{"a":"tmrt-114","b":"tmrt-115","lengthM":1593,"snapA":3,"snapB":1},"geometry":{"type":"LineString","coordinates":[[120.646412,24.132361],[120.64628,24.125932],[120.646454,24.125525],[120.648165,24.123091],[120.648671,24.120466],[120.648631,24.120006],[120.648457,24.119709],[120.647499,24.119064]]}},
+{"type":"Feature","properties":{"a":"tmrt-115","b":"tmrt-116","lengthM":930,"snapA":1,"snapB":1},"geometry":{"type":"LineString","coordinates":[[120.647499,24.119064],[120.639901,24.114388]]}},
+{"type":"Feature","properties":{"a":"tmrt-116","b":"tmrt-117","lengthM":682,"snapA":1,"snapB":1},"geometry":{"type":"LineString","coordinates":[[120.639901,24.114388],[120.634334,24.110959]]}},
+{"type":"Feature","properties":{"a":"tmrt-117","b":"tmrt-118","lengthM":1013,"snapA":1,"snapB":2},"geometry":{"type":"LineString","coordinates":[[120.634334,24.110959],[120.633207,24.110295],[120.632297,24.109878],[120.628693,24.108876],[120.626935,24.108714],[120.625955,24.108747],[120.624869,24.108896]]}},
+{"type":"Feature","properties":{"a":"tmrt-118","b":"tmrt-119","lengthM":1116,"snapA":2,"snapB":5},"geometry":{"type":"LineString","coordinates":[[120.624869,24.108896],[120.624861,24.108851],[120.619148,24.109394],[120.616509,24.109829],[120.613999,24.110031]]}}
+ ]
+}

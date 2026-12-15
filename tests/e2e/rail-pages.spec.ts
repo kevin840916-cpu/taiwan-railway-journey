@@ -44,6 +44,21 @@ test.describe("路線頁", () => {
     await expect(page.locator('[data-station="afr-381"]')).toContainText("6.25 km");
   });
 
+  test("3-12 沒有官方里程的路線：累計里程標示「約」，說明為依 OSM 線型估算", async ({ page }) => {
+    await page.goto("/lines/thsr/main");
+    await expect(page.locator('[data-station="thsr-nangang"]')).toContainText("約 0 km");
+    await expect(page.locator('[data-station="thsr-zuoying"]')).toContainText(/約 [\d,.]+ km/);
+    const note = page.getByTestId("line-km-note");
+    await expect(note).toContainText(/主線全長約 [\d,.]+ km（估算）/);
+    await expect(note).toContainText("OpenStreetMap 軌道線型估算");
+  });
+
+  test("有官方里程的路線不混入估算", async ({ page }) => {
+    await page.goto("/lines/afr/zhushan");
+    await expect(page.getByTestId("line-km-note")).toContainText("里程為官方資料的累計里程。");
+    await expect(page.locator('[data-station="afr-381"]')).not.toContainText("約");
+  });
+
   test("車站連到車站頁", async ({ page }) => {
     await page.goto("/lines/thsr/main");
     await page.locator('[data-station="thsr-banqiao"]').getByRole("link").click();

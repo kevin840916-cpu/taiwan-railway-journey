@@ -1,18 +1,23 @@
 // 鐵道主資料靜態匯出（D-53）：容器內資料庫 → src/data/rail/generated/（進版控，網站直接讀取）。
 //
-//   npm run export:rail            重新產生 rail-network.json 與 manifest.json
+//   npm run export:rail            重新產生 rail-network.json、manifest.json 與路段線型檔
 //   npm run export:rail -- --check 只比對，不寫檔；內容與資料庫不同時以非 0 結束（CI 或提交前檢查用）
+//
+// 路段線型（D-60）另存 public/data/rail-geometry-<sha256 前 8 碼>.json，由地圖在瀏覽器載入後再取得，
+// 不放進 rail-network.json，避免地圖頁 HTML 變大（D-59）。檔名含雜湊，內容變了檔名就變。
 //
 // 輸出穩定排序、座標 6 位小數、每筆資料一行，可重現也方便看差異。
 // 只匯出公開的鐵道主資料；不含任何私人紀錄（私人資料表在 Phase 4 才建立）。
 import { createHash } from "node:crypto";
-import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import type pg from "pg";
 import { connect } from "../db/connection.mts";
 
 export const OUT_DIR = "src/data/rail/generated";
+export const GEOMETRY_DIR = "public/data";
+const GEOMETRY_FILE = /^rail-geometry-[0-9a-f]{8}\.json$/;
 
 const round6 = (n: number | null) => (n === null ? null : Math.round(n * 1e6) / 1e6);
 
@@ -204,7 +209,69 @@ export function serializeNetwork(network: RailNetworkExport): string {
   return `{\n${parts.join(",\n")}\n}\n`;
 }
 
-async function collectManifest(client: pg.ClientBase, network: RailNetworkExport, sha256: string) {
+export type SegmentGeometryExport = {
+  system: string;
+  a: string;
+  b: string;
+  coordinates: [number, number][];
+};
+
+/**
+ * 有線型的路段；排序與 rail-network.json 的 segments 相同。
+ * 資料庫的 station_a／b 依 uuid 排序，與線型存放方向無關；匯出時一律轉成從 a 站到 b 站，
+ * 前端依站序組裝時才不必再判斷方向。
+ */
+export async function collectSegmentGeometries(
+  client: pg.ClientBase,
+  network: RailNetworkExport,
+): Promise<SegmentGeometryExport[]> {
+  const position = new Map<string, [number, number]>();
+  for (const st of network.stations) {
+    const site = st.sites.find((x) => x.key === "current") ?? st.sites[0];
+    if (site && site.lon !== null && site.lat !== null) position.set(st.code, [site.lon, site.lat]);
+  }
+  const d2 = (p: [number, number], q: [number, number] | undefined) =>
+    q ? (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 : 0;
+  const { rows } = await client.query<{ system: string; a: string; b: string; geojson: string }>(
+    `select y.code as system, sa.code as a, sb.code as b,
+            extensions.st_asgeojson(sg.geom::extensions.geometry, 6) as geojson
+       from rail.segments sg
+       join rail.systems y on y.id = sg.system_id
+       join rail.stations sa on sa.id = sg.station_a_id
+       join rail.stations sb on sb.id = sg.station_b_id
+      where not sg.is_superseded and sg.geom is not null
+      order by y.sort_order, sa.code, sb.code`,
+  );
+  return rows.map((r) => {
+    let coordinates = (
+      JSON.parse(r.geojson) as { coordinates: [number, number][] }
+    ).coordinates.map(([lon, lat]) => [round6(lon)!, round6(lat)!] as [number, number]);
+    const [pa, pb] = [position.get(r.a), position.get(r.b)];
+    const start = coordinates[0];
+    if (d2(start, pa) + d2(coordinates.at(-1)!, pb) > d2(start, pb) + d2(coordinates.at(-1)!, pa))
+      coordinates = coordinates.reverse();
+    return { system: r.system, a: r.a, b: r.b, coordinates };
+  });
+}
+
+/** 每個路段一行；附 OSM 授權（線型衍生自 OpenStreetMap，ODbL） */
+export function serializeGeometries(segments: SegmentGeometryExport[]): string {
+  const rows = segments.map((s) => `    ${JSON.stringify(s)}`).join(",\n");
+  return (
+    `{\n  "license": "Open Database License (ODbL) 1.0",\n` +
+    `  "attribution": "© OpenStreetMap contributors",\n` +
+    `  "segments": [\n${rows}\n  ]\n}\n`
+  );
+}
+
+export const geometryFileName = (sha256: string) => `rail-geometry-${sha256.slice(0, 8)}.json`;
+
+async function collectManifest(
+  client: pg.ClientBase,
+  network: RailNetworkExport,
+  sha256: string,
+  geometry: { file: string; sha256: string; segments: number },
+) {
   // dry-run 的批次會隨交易回復，留在資料庫的都是實際寫入（--apply）的批次
   const runs = await client.query<{
     source: string;
@@ -229,6 +296,7 @@ async function collectManifest(client: pg.ClientBase, network: RailNetworkExport
       groups: network.groups.length,
       segments: network.segments.length,
       segmentsWithoutLength: network.segments.filter((s) => s.lengthM === null).length,
+      segmentsWithGeometry: geometry.segments,
       aliases: network.stations.reduce((n, s) => n + (s.aliases?.length ?? 0), 0),
     },
     stationsBySystem: Object.fromEntries(
@@ -237,6 +305,7 @@ async function collectManifest(client: pg.ClientBase, network: RailNetworkExport
         network.stations.filter((s) => s.system === y.code).length,
       ]),
     ),
+    geometry,
     latestAppliedImports: runs.rows.map((r) => ({
       ...r,
       finishedAt: r.finishedAt?.toISOString() ?? null,
@@ -253,24 +322,48 @@ async function main() {
     const sha256 = createHash("sha256").update(body).digest("hex");
     const target = join(OUT_DIR, "rail-network.json");
     const current = await readFile(target, "utf8").catch(() => null);
+
+    const geometries = await collectSegmentGeometries(client, network);
+    const geoBody = serializeGeometries(geometries);
+    const geoSha256 = createHash("sha256").update(geoBody).digest("hex");
+    const geoTarget = join(GEOMETRY_DIR, geometryFileName(geoSha256));
+    const geoCurrent = await readFile(geoTarget, "utf8").catch(() => null);
+    const staleGeometry = (await readdir(GEOMETRY_DIR).catch(() => [] as string[])).filter(
+      (f) => GEOMETRY_FILE.test(f) && join(GEOMETRY_DIR, f) !== geoTarget,
+    );
+    const unchanged = current === body && geoCurrent === geoBody && staleGeometry.length === 0;
+
     if (values.check) {
-      if (current !== body) {
-        console.error(`${target} 與資料庫不一致，請執行 npm run export:rail`);
+      if (!unchanged) {
+        console.error(`${target} 或 ${geoTarget} 與資料庫不一致，請執行 npm run export:rail`);
         process.exitCode = 1;
-      } else console.log(`${target} 與資料庫一致（sha256 ${sha256.slice(0, 12)}）`);
+      } else
+        console.log(
+          `${target} 與 ${geoTarget} 與資料庫一致（sha256 ${sha256.slice(0, 12)}／${geoSha256.slice(0, 12)}）`,
+        );
       return;
     }
-    if (current === body) {
-      console.log(`沒有變更（sha256 ${sha256.slice(0, 12)}）`);
+    if (unchanged) {
+      console.log(`沒有變更（sha256 ${sha256.slice(0, 12)}／${geoSha256.slice(0, 12)}）`);
       return;
     }
     await mkdir(OUT_DIR, { recursive: true });
+    await mkdir(GEOMETRY_DIR, { recursive: true });
     await writeFile(target, body);
-    const manifest = await collectManifest(client, network, sha256);
+    await writeFile(geoTarget, geoBody);
+    for (const f of staleGeometry) await rm(join(GEOMETRY_DIR, f));
+    const manifest = await collectManifest(client, network, sha256, {
+      file: geometryFileName(geoSha256),
+      sha256: geoSha256,
+      segments: geometries.length,
+    });
     await writeFile(join(OUT_DIR, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
     console.log(
       `已匯出 ${target}：系統 ${manifest.counts.systems}、路線 ${manifest.counts.lines}、車站 ${manifest.counts.stations}、` +
         `群組 ${manifest.counts.groups}、路段 ${manifest.counts.segments}（${(body.length / 1024).toFixed(0)} KB）`,
+    );
+    console.log(
+      `已匯出 ${geoTarget}：有線型的路段 ${geometries.length}（${(geoBody.length / 1024).toFixed(0)} KB）`,
     );
   } finally {
     await client.end();

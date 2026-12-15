@@ -33,8 +33,12 @@ export function labelOf(map: Record<string, string>, value: string): string {
   return map[value] ?? "未確認";
 }
 
-/** 里程（公里）顯示文字；null 表示沒有官方里程，不估算 */
-export function formatKm(km: number | null | undefined): string | null {
+/** 里程（公里）顯示文字；null 表示沒有里程。估算值（依 OSM 線型，D-60）前面加「約」、只取一位小數 */
+export function formatKm(
+  km: number | null | undefined,
+  { estimated = false }: { estimated?: boolean } = {},
+): string | null {
   if (km == null) return null;
+  if (estimated) return `約 ${km.toLocaleString("zh-TW", { maximumFractionDigits: 1 })} km`;
   return `${km.toLocaleString("zh-TW", { maximumFractionDigits: 2 })} km`;
 }

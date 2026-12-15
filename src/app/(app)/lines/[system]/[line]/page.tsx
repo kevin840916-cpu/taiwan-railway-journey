@@ -5,6 +5,8 @@ import { ChevronLeft, Info, MapIcon } from "lucide-react";
 import { Page, PageHeader } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
 import { findLine, getRailNetwork, LINE_KIND_LABELS } from "@/data/rail/network";
+import { lineLengthKm, segmentLengthLookup, variantKm } from "@/domain/rail/line-km";
+import { formatKm } from "@/features/rail/labels";
 import { LineDiagramView } from "@/features/rail/line-diagram-view";
 
 export function generateStaticParams() {
@@ -27,7 +29,12 @@ export default async function LinePage({ params }: PageProps<"/lines/[system]/[l
   const system = net.systemByCode.get(systemCode);
   const line = findLine(systemCode, lineCode);
   if (!system || !line) notFound();
-  const hasKm = line.variants.some((v) => v.km?.some((k) => k !== null));
+  const lengthOf = segmentLengthLookup(net.segments);
+  const mainVariant = line.variants.find((v) => v.id === "main") ?? line.variants[0];
+  const mainKm = mainVariant ? variantKm(mainVariant, lengthOf) : null;
+  const total = mainKm ? lineLengthKm(line, mainKm, lengthOf) : null;
+  const estimated = line.variants.some((v) => variantKm(v, lengthOf).estimated);
+  const hasKm = line.variants.some((v) => variantKm(v, lengthOf).km.some((k) => k !== null));
   return (
     <Page mode="explore">
       <div className="px-4 pt-4 md:px-8">
@@ -63,9 +70,25 @@ export default async function LinePage({ params }: PageProps<"/lines/[system]/[l
               4）提供。
             </span>
           </p>
-          <p className="rounded-md bg-card p-3 text-muted-foreground ring-1 ring-foreground/10">
-            {hasKm ? "里程為官方資料的累計里程。" : "此路線目前沒有官方里程，不顯示估算值。"}
-          </p>
+          <div
+            className="flex flex-col gap-1 rounded-md bg-card p-3 text-muted-foreground ring-1 ring-foreground/10"
+            data-testid="line-km-note"
+          >
+            {total !== null && (
+              <p className="text-foreground">
+                {line.isLoop ? "一圈" : "主線全長"}
+                {formatKm(total, { estimated })}
+                {estimated && "（估算）"}
+              </p>
+            )}
+            <p>
+              {!hasKm
+                ? "此路線目前沒有里程資料。"
+                : estimated
+                  ? "此路線沒有官方里程；標示「約」的累計里程依 OpenStreetMap 軌道線型估算，僅供參考。"
+                  : "里程為官方資料的累計里程。"}
+            </p>
+          </div>
           <Button asChild variant="outline" className="sm:hidden">
             <Link href={`/map?system=${system.code}`}>
               <MapIcon aria-hidden="true" />

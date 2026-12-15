@@ -14,3 +14,5 @@ data/sources/
 # 鐵道主資料靜態匯出（npm run export:rail 產生，一筆一行，D-53）
 src/data/rail/generated/
 public/vendor/
+# 路段線型靜態檔（npm run export:rail 產生，檔名含雜湊，重新排版會改變雜湊，D-60）
+public/data/

@@ -127,10 +127,16 @@ flowchart TD
 | Zod 驗證、正規化 | `tdx/schemas.mts`、`tdx/normalize.mts`（依 Swagger 規格；缺值不補、列入問題清單） | 以虛構回應測試 |
 | 合併規則 | `review.mts`：同系統同名列候選，依 `data/review/<system>.yaml` 審核結果合併（D-42） | 以虛構路網測試 |
 | 建立路段與里程 | `apply.mts`：相鄰站；S2SDistance 優先、其次累積里程差、都沒有為 `none` | 以虛構路網測試 |
-| 線型切分 | 未實作（Shape 匯入與切分列入 2B／Phase 3） | ⏳ |
+| 線型切分 | Phase 3B 不用 TDX Shape，改以 OSM 軌道路網最短路徑求各路段線型（`scripts/import/geometry/`，D-60） | ✅ |
 | dry-run 差異報告 | `report.mts`（Markdown，`data/reports/`） | 已實測 |
 | 人工審核 → 寫入 | `--apply`；有未審核合併候選時拒絕 | 已實測 |
 | 人工考證 | `manual.mts` + `data/manual/_template.yaml`（每筆需可信度 C／D 與來源說明） | 範本已建立，尚無資料 |
+
+**Phase 3B 線型（OpenStreetMap，D-60，2026-12-15）**：
+- 來源：OSM 軌道（Overpass，maps.mail.ru 鏡像）；擷取條件在 `data/review/geometry-queries.yaml`，精簡後的路段線型存 `data/sources/osm-geometry/<系統>/segments.geojson`，OSM 原始擷取檔不進版控。
+- 結果：11 個系統 549 段全部有線型。臺鐵 244 段與官方里程比對誤差中位數 1.14%、合計差 0.19%；林鐵合計差 -0.78%。
+- 里程：287 段原本沒有長度（高鐵、捷運、輕軌與林鐵神木線 1 段），補上線型長度 `length_source = geometry`，畫面標示「約／估算」；官方里程 262 段不覆寫（BR-13）。
+- 網站：`npm run export:rail` 另產生 `public/data/rail-geometry-<雜湊>.json`（約 180 KB，傳輸壓縮後約 50 KB），依 ODbL 標示「© OpenStreetMap contributors」。
 
 **Phase 2B 臺鐵（data.gov.tw，D-48，2026-12-15）**：
 | 項目 | 內容 |
@@ -213,7 +219,7 @@ flowchart TD
 2. **TRTC 與 NTMC 共用車站**：TDX ODDistance 將台北捷運合併為 `TRTC_NTMC`，顯示兩系統在距離計算上有交集；兩系統車站是否共用同一身分需依 BR-20（不同系統各自獨立）處理並建立群組。
 3. **StationID 穩定性**：規格未說明 StationID 跨版本是否不變 → 以內部 `code` 為永久識別碼（D-09），StationID 只存在 `source_records.external_id`。
 4. **高鐵無 Line 端點**：由 StationOfLine 建立單一路線。
-5. **線型切分**：Shape 為整條路線 WKT，需依車站投影點切分為路段線型；失敗時路段 `geom` 可為 NULL，不影響完乘計算。
+5. **線型切分**：Shape 為整條路線 WKT，需依車站投影點切分為路段線型；失敗時路段 `geom` 可為 NULL，不影響完乘計算。（D-48 後不用 TDX；Phase 3B 改用 OSM 軌道路網，見下方「Phase 3B 線型」與 D-60）
 6. **里程**：優先使用 S2SDistance 或 LineNetwork 的站間距離（`length_source = official`），否則由線型計算（`geometry`），都沒有則 `none`（BR-13）。
 7. **行政區**：TDX 車站有地址欄位，但行政區代碼需另以內政部行政區界（待確認資料集）進行空間比對。
 8. **營運狀態**：TDX 無明確營運狀態欄位 → 從來源消失、官方公告、人工確認三者判斷，一律走待審。

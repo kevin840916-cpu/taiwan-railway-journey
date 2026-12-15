@@ -196,10 +196,11 @@ export type OsmManifest = {
   attribution: string;
 };
 
-export async function fetchOsm(system: string, now = new Date()): Promise<string> {
-  const scope = await loadOsmScope(system);
+/** 送出 Overpass 查詢；公用鏡像忙碌時常回 429／502／503／504：最多重試 3 次，間隔 15、30、60 秒 */
+export async function postOverpass(
+  query: string,
+): Promise<{ endpoint: string; body: { osm3s?: { timestamp_osm_base?: string } } }> {
   const endpoint = process.env.OVERPASS_URL ?? DEFAULT_OVERPASS_URL;
-  // 公用鏡像忙碌時常回 429／502／503／504：最多重試 3 次，間隔 15、30、60 秒
   const retryable = new Set([429, 502, 503, 504]);
   let res: Response | undefined;
   for (let attempt = 0; attempt <= 3; attempt++) {
@@ -207,13 +208,18 @@ export async function fetchOsm(system: string, now = new Date()): Promise<string
     res = await fetch(endpoint, {
       method: "POST",
       headers: { "content-type": "application/x-www-form-urlencoded" },
-      body: new URLSearchParams({ data: scope.overpassQuery }).toString(),
+      body: new URLSearchParams({ data: query }).toString(),
     });
     if (res.ok || !retryable.has(res.status)) break;
     console.warn(`Overpass 回應 HTTP ${res.status}，稍後重試（第 ${attempt + 1} 次）`);
   }
   if (!res?.ok) throw new Error(`Overpass 擷取失敗：HTTP ${res?.status}（${endpoint}）`);
-  const body = (await res.json()) as { osm3s?: { timestamp_osm_base?: string } };
+  return { endpoint, body: (await res.json()) as { osm3s?: { timestamp_osm_base?: string } } };
+}
+
+export async function fetchOsm(system: string, now = new Date()): Promise<string> {
+  const scope = await loadOsmScope(system);
+  const { endpoint, body } = await postOverpass(scope.overpassQuery);
   const elements = trimOverpass(body);
   if (elements.length === 0) throw new Error("Overpass 沒有回傳任何元素，請檢查查詢或鏡像狀態");
   const text = `${JSON.stringify(elements, null, 1)}\n`;

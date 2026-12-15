@@ -34,10 +34,15 @@ for (const p of PROFILES) {
     const search = Date.now() - t0;
     // 地圖 load 事件：底圖、鐵道圖層第一次完整繪製
     await page.locator('[data-map-ready="true"]').waitFor({ timeout: 60_000 });
-    rows.push({ search, map: Date.now() - t0 });
+    const map = Date.now() - t0;
+    // 路段線型（D-60）載入並替換直線：地圖已可操作，線型是之後才補上的
+    await page.locator('[data-geometry="loaded"]').waitFor({ timeout: 60_000 });
+    rows.push({ search, map, geometry: Date.now() - t0 });
     await ctx.close();
   }
   const fmt = (k) => rows.map((r) => (r[k] / 1000).toFixed(1)).join("／");
-  console.log(`${p.name}：搜尋列可用 ${fmt("search")} 秒；地圖完整繪製 ${fmt("map")} 秒`);
+  console.log(
+    `${p.name}：搜尋列可用 ${fmt("search")} 秒；地圖完整繪製 ${fmt("map")} 秒；線型替換完成 ${fmt("geometry")} 秒`,
+  );
 }
 await browser.close();

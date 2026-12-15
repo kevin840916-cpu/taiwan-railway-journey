@@ -1,0 +1,694 @@
+[
+ {
+  "type": "node",
+  "id": 4576225717,
+  "lat": 22.5995092,
+  "lon": 120.3197512,
+  "tags": {
+   "name": "凱旋瑞田",
+   "name:zh": "凱旋瑞田",
+   "name:en": "Kaisyuan Rueitian",
+   "operator": "高雄捷運股份有限公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C2",
+   "wikidata": "Q15928257"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4576225718,
+  "lat": 22.604578,
+  "lon": 120.3246121,
+  "tags": {
+   "name": "籬仔內",
+   "name:zh": "籬仔內",
+   "name:en": "Lizihnei",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C1",
+   "wikidata": "Q10863929"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4576225719,
+  "lat": 22.5954952,
+  "lon": 120.3153928,
+  "tags": {
+   "name": "前鎮之星",
+   "name:zh": "前鎮之星",
+   "name:en": "Cianjhen Star",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C3",
+   "wikidata": "Q10875194"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4579273014,
+  "lat": 22.6056852,
+  "lon": 120.3008011,
+  "tags": {
+   "name": "軟體園區",
+   "name:zh": "軟體園區",
+   "name:en": "Software Technology Park",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C7",
+   "wikidata": "Q15928184"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4579273015,
+  "lat": 22.5936154,
+  "lon": 120.3105357,
+  "tags": {
+   "name": "凱旋中華",
+   "name:zh": "凱旋中華",
+   "name:en": "Kaisyuan Jhonghua",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C4",
+   "wikidata": "Q10876033"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4579273016,
+  "lat": 22.6100962,
+  "lon": 120.2980099,
+  "tags": {
+   "name": "高雄展覽館",
+   "name:zh": "高雄展覽館",
+   "name:en": "Kaohsiung Exhibition Center",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C8",
+   "wikidata": "Q11081115"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4579273017,
+  "lat": 22.6008963,
+  "lon": 120.3026381,
+  "tags": {
+   "name": "經貿園區",
+   "name:zh": "經貿園區",
+   "name:en": "Commerce and Trade Park",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C6",
+   "wikidata": "Q11123328"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4579273018,
+  "lat": 22.595005,
+  "lon": 120.3049144,
+  "tags": {
+   "name": "夢時代",
+   "name:zh": "夢時代",
+   "name:en": "Dream Mall",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C5",
+   "wikidata": "Q10933315"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4801892825,
+  "lat": 22.6115895,
+  "lon": 120.293397,
+  "tags": {
+   "name": "旅運中心",
+   "name:zh": "旅運中心",
+   "name:en": "Cruise Terminal",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C9",
+   "wikidata": "Q18112053"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4804112949,
+  "lat": 22.6192654,
+  "lon": 120.2894256,
+  "tags": {
+   "name": "真愛碼頭",
+   "name:zh": "真愛碼頭",
+   "name:en": "Love Pier",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C11",
+   "wikidata": "Q11151471"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4804112980,
+  "lat": 22.6167333,
+  "lon": 120.293176,
+  "tags": {
+   "name": "光榮碼頭",
+   "name:zh": "光榮碼頭",
+   "name:en": "Glory Pier",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C10",
+   "wikidata": "Q18654299"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4934237745,
+  "lat": 22.621589,
+  "lon": 120.2758281,
+  "tags": {
+   "name": "哈瑪星",
+   "name:zh": "哈瑪星",
+   "name:en": "Hamasen",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C14",
+   "wikidata": "Q10922186"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4934237746,
+  "lat": 22.6204568,
+  "lon": 120.2798991,
+  "tags": {
+   "name": "駁二蓬萊",
+   "name:zh": "駁二蓬萊",
+   "name:en": "Penglai Pier-2",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C13",
+   "wikidata": "Q18118774"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4934237755,
+  "lat": 22.6185185,
+  "lon": 120.2841742,
+  "tags": {
+   "name": "駁二大義",
+   "name:zh": "駁二大義",
+   "name:en": "Dayi Pier-2",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C12",
+   "wikidata": "Q15941556"
+  }
+ },
+ {
+  "type": "node",
+  "id": 5963967382,
+  "lat": 22.6359442,
+  "lon": 120.2825895,
+  "tags": {
+   "name": "鼓山區公所",
+   "name:zh": "鼓山區公所",
+   "name:en": "Gushan District Office",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C17",
+   "wikidata": "Q30945495"
+  }
+ },
+ {
+  "type": "node",
+  "id": 5963969989,
+  "lat": 22.6295585,
+  "lon": 120.2806821,
+  "tags": {
+   "name": "文武聖殿",
+   "name:zh": "文武聖殿",
+   "name:en": "Wenwu Temple",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C16",
+   "wikidata": "Q30945492"
+  }
+ },
+ {
+  "type": "node",
+  "id": 5963969990,
+  "lat": 22.6265013,
+  "lon": 120.2786571,
+  "tags": {
+   "name": "壽山公園",
+   "name:zh": "壽山公園",
+   "name:en": "Shoushan Park",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C15",
+   "wikidata": "Q30945489"
+  }
+ },
+ {
+  "type": "node",
+  "id": 8057987300,
+  "lat": 22.6521144,
+  "lon": 120.2817491,
+  "tags": {
+   "name": "臺鐵美術館",
+   "name:zh": "臺鐵美術館",
+   "name:en": "TRA Museum of Fine Arts Station",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C20",
+   "wikidata": "Q15908624",
+   "start_date": "2021-12-16 17:00"
+  }
+ },
+ {
+  "type": "node",
+  "id": 8057987301,
+  "lat": 22.6470564,
+  "lon": 120.2814412,
+  "tags": {
+   "name": "馬卡道",
+   "name:zh": "馬卡道",
+   "name:en": "Makatao",
+   "operator": "高雄捷運股份有限公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C19",
+   "wikidata": "Q30057405",
+   "start_date": "2021-12-16 17:00"
+  }
+ },
+ {
+  "type": "node",
+  "id": 8057987302,
+  "lat": 22.6420117,
+  "lon": 120.281081,
+  "tags": {
+   "name": "輕軌鼓山站",
+   "name:zh": "鼓山",
+   "name:en": "Gushan",
+   "operator": "高雄捷運股份有限公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C18",
+   "wikidata": "Q11179996",
+   "start_date": "2021-12-16 17:00"
+  }
+ },
+ {
+  "type": "node",
+  "id": 8057987303,
+  "lat": 22.6084757,
+  "lon": 120.3260515,
+  "tags": {
+   "name": "輕軌機廠",
+   "name:zh": "輕軌機廠",
+   "name:en": "LRT Depot",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C37",
+   "wikidata": "Q19852905"
+  }
+ },
+ {
+  "type": "node",
+  "id": 8057987304,
+  "lat": 22.6125106,
+  "lon": 120.3271484,
+  "tags": {
+   "name": "凱旋二聖",
+   "name:zh": "凱旋二聖",
+   "name:en": "Kaisyuan Ersheng",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C36",
+   "wikidata": "Q10880337"
+  }
+ },
+ {
+  "type": "node",
+  "id": 8057987305,
+  "lat": 22.6168915,
+  "lon": 120.3268268,
+  "tags": {
+   "name": "凱旋武昌",
+   "name:zh": "凱旋武昌",
+   "name:en": "Kaisyuan Wuchang",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C35",
+   "wikidata": "Q30487779"
+  }
+ },
+ {
+  "type": "node",
+  "id": 8057987306,
+  "lat": 22.6211709,
+  "lon": 120.32518,
+  "tags": {
+   "name": "五權國小",
+   "name:zh": "五權國小",
+   "name:en": "Wucyuan Elementary School",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C34",
+   "wikidata": "Q10927384"
+  }
+ },
+ {
+  "type": "node",
+  "id": 8057987307,
+  "lat": 22.625171,
+  "lon": 120.3236535,
+  "tags": {
+   "name": "衛生局",
+   "name:zh": "衛生局",
+   "name:en": "Department of Health",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C33",
+   "wikidata": "Q11129218"
+  }
+ },
+ {
+  "type": "node",
+  "id": 8057987308,
+  "lat": 22.6294128,
+  "lon": 120.322824,
+  "tags": {
+   "name": "凱旋公園",
+   "name:zh": "凱旋公園",
+   "name:en": "Kaisyuan Park",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C32",
+   "wikidata": "Q11069614"
+  }
+ },
+ {
+  "type": "node",
+  "id": 9776227774,
+  "lat": 22.6561709,
+  "lon": 120.303253,
+  "tags": {
+   "name": "愛河之心",
+   "name:zh": "愛河之心",
+   "name:en": "Heart of Love River",
+   "operator": "高雄捷運股份有限公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C24",
+   "wikidata": "Q11082521"
+  }
+ },
+ {
+  "type": "node",
+  "id": 9776227775,
+  "lat": 22.6544819,
+  "lon": 120.2950847,
+  "tags": {
+   "name": "龍華國小",
+   "name:zh": "龍華國小",
+   "name:en": "Longhua Elementary School",
+   "operator": "高雄捷運股份有限公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C23",
+   "wikidata": "Q11180530"
+  }
+ },
+ {
+  "type": "node",
+  "id": 9776227776,
+  "lat": 22.654805,
+  "lon": 120.2910873,
+  "tags": {
+   "name": "聯合醫院",
+   "name:zh": "聯合醫院",
+   "name:en": "Kaohsiung Municipal United Hospital",
+   "operator": "高雄捷運股份有限公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C22",
+   "wikidata": "Q15934111"
+  }
+ },
+ {
+  "type": "node",
+  "id": 9776227777,
+  "lat": 22.6549882,
+  "lon": 120.2872544,
+  "tags": {
+   "name": "美術館",
+   "name:zh": "美術館",
+   "name:en": "Museum of Fine Arts",
+   "operator": "高雄捷運股份有限公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C21",
+   "wikidata": "Q15928150"
+  }
+ },
+ {
+  "type": "node",
+  "id": 9776227778,
+  "lat": 22.6549695,
+  "lon": 120.2828409,
+  "tags": {
+   "name": "內惟藝術中心",
+   "name:zh": "內惟藝術中心",
+   "name:en": "Neiwei Arts Center",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C21A",
+   "wikidata": "Q97191109"
+  }
+ },
+ {
+  "type": "node",
+  "id": 11466206728,
+  "lat": 22.6327993,
+  "lon": 120.3256124,
+  "tags": {
+   "name": "聖功醫院",
+   "name:zh": "聖功醫院",
+   "name:en": "Saint Joseph Hospital",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C31",
+   "wikidata": "Q15931688"
+  }
+ },
+ {
+  "type": "node",
+  "id": 11466206737,
+  "lat": 22.6369232,
+  "lon": 120.3271428,
+  "tags": {
+   "name": "科工館",
+   "name:zh": "科工館",
+   "name:en": "Science and Technology Museum",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C30",
+   "wikidata": "Q10938511"
+  }
+ },
+ {
+  "type": "node",
+  "id": 11466206748,
+  "lat": 22.6438161,
+  "lon": 120.3263305,
+  "tags": {
+   "name": "樹德家商",
+   "name:zh": "樹德家商",
+   "name:en": "Shu-Te Home-Economics & Commercial High School",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C29",
+   "wikidata": "Q11065514",
+   "start_date": "2024-01-01"
+  }
+ },
+ {
+  "type": "node",
+  "id": 11466206751,
+  "lat": 22.6497954,
+  "lon": 120.3241552,
+  "tags": {
+   "name": "高雄高工",
+   "name:zh": "高雄高工",
+   "name:en": "Kaohsiung Industrial High School",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C28",
+   "wikidata": "Q15927687",
+   "start_date": "2024-01-01"
+  }
+ },
+ {
+  "type": "node",
+  "id": 11466206762,
+  "lat": 22.653543,
+  "lon": 120.31888,
+  "tags": {
+   "name": "灣仔內",
+   "name:zh": "灣仔內",
+   "name:en": "Wanzihnei",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C27",
+   "wikidata": "Q11179948",
+   "start_date": "2024-01-01"
+  }
+ },
+ {
+  "type": "node",
+  "id": 11466218769,
+  "lat": 22.6554849,
+  "lon": 120.3154233,
+  "tags": {
+   "name": "大順民族",
+   "name:zh": "大順民族",
+   "name:en": "Dashun Minzu",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C26",
+   "wikidata": "Q10937272",
+   "start_date": "2024-01-01"
+  }
+ },
+ {
+  "type": "node",
+  "id": 11466218770,
+  "lat": 22.6566418,
+  "lon": 120.3088043,
+  "tags": {
+   "name": "新上國小",
+   "name:zh": "新上國小",
+   "name:en": "Sinshang Elementary School",
+   "operator": "高雄捷運股份有限公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "C25",
+   "wikidata": "Q11180637",
+   "start_date": "2024-01-01"
+  }
+ }
+]

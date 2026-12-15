@@ -111,6 +111,7 @@ erDiagram
         text status }
     source_records { uuid id PK
         uuid source_id FK
+        uuid system_id FK
         text entity_type
         text external_id
         uuid entity_id }
@@ -435,6 +436,7 @@ erDiagram
 |---|---|
 | id | PK |
 | source_id | FK data_sources |
+| system_id | FK `rail.systems`（D-51）；業者（`operator`）以外必填 |
 | entity_type | `station`、`line`、`line_station`、`segment`、`shape`… |
 | external_id | 來源系統中的識別碼（例如官方站碼） |
 | entity_id | 對應的 `rail` 內部 uuid |
@@ -443,7 +445,7 @@ erDiagram
 | first_seen_run_id / last_seen_run_id | FK import_runs |
 | missing_since_run_id | 來源中消失時記錄，不刪除主資料 |
 
-唯一：`UNIQUE (source_id, entity_type, external_id)`。
+唯一：`UNIQUE NULLS NOT DISTINCT (source_id, system_id, entity_type, external_id)`（D-51，`20261215000100_source_records_system.sql`）。同一來源底下不同系統可以使用相同的外部代碼（例如 OSM 範圍檔中台中綠線 `g` 與台北捷運松山新店線 `g`、高雄捷運與台北捷運的 `R10`），各自是不同的來源紀錄；匯入程式一律以「來源＋系統＋類型＋代碼」查找。
 
 ### 5.4 `ops.data_revisions`（修訂與人工審核）
 `id`、`run_id` FK NULL（人工修訂為 NULL）、`entity_table`、`entity_id`、`change_type`（`insert`、`update`、`status_change`、`rename`、`relocate`、`merge`）、`before jsonb`、`after jsonb`、`reason`、`source_ref`、`review_status`、`reviewed_by`、`reviewed_at`、`created_at`。
@@ -451,7 +453,7 @@ erDiagram
 ### 5.5 匯入冪等流程
 ```mermaid
 flowchart TD
-    A[讀取來源資料] --> B{source_records 有<br/>source+type+external_id?}
+    A[讀取來源資料] --> B{source_records 有<br/>source+system+type+external_id?}
     B -- 否 --> C[建立 data_revision insert<br/>依規則自動套用或待審]
     B -- 是 --> D{payload_hash 相同?}
     D -- 是 --> E[只更新 last_seen_run_id]
@@ -739,7 +741,7 @@ WHERE v.workspace_id = $1 AND v.deleted_at IS NULL
 |---|---|
 | 地圖範圍、附近車站 | `GIST(rail.station_sites.geom)`、`GIST(rail.segments.geom)`、`GIST(journal.places.geom)` |
 | 站名、歷史站名搜尋 | `GIN(name_zh gin_trgm_ops)`、`GIN(station_aliases.name gin_trgm_ops)` |
-| 冪等匯入 | `UNIQUE(ops.source_records(source_id, entity_type, external_id))` |
+| 冪等匯入 | `UNIQUE NULLS NOT DISTINCT(ops.source_records(source_id, system_id, entity_type, external_id))`（D-51） |
 | 狀態計算 | `journal.station_visits(workspace_id, station_id)`、`journal.visit_participants(workspace_id, user_id)` |
 | 時間軸 | `(workspace_id, visited_on)`、`(workspace_id, occurred_on)`、`(workspace_id, ride_on)`、`(workspace_id, encountered_on)` |
 | 貓咪 | `cat_encounters(workspace_id, cat_id) WHERE deleted_at IS NULL`、`cat_encounters(workspace_id, station_id)`、`GIN(cats.coat_colors)`、`UNIQUE(cats(workspace_id, collection_no))` |

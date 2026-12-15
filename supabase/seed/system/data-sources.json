@@ -9,7 +9,7 @@
       "licenseUrl": "https://tdx.transportdata.tw/term",
       "attributionText": null,
       "defaultConfidence": "A",
-      "accessNotes": "現行路網主要來源（臺鐵、高鐵、捷運、輕軌、阿里山林鐵）。需註冊會員取得 API 金鑰（OAuth2 client credentials），金鑰只存在雲端環境秘密，不進 Git。",
+      "accessNotes": "2026-12-15 使用者決定暫不使用（D-48）；匯入程式保留。需註冊會員取得 API 金鑰（OAuth2 client credentials），金鑰不進 Git。",
       "lastCheckedOn": "2026-12-14",
       "sortOrder": 10
     },
@@ -19,11 +19,11 @@
       "url": "https://data.gov.tw/",
       "license": "政府資料開放授權條款第 1 版",
       "licenseUrl": "https://data.gov.tw/license",
-      "attributionText": "依政府資料開放授權條款第 1 版顯名：「提供機關／單位 年份 資料名稱與版本號」。實際使用的資料集於匯入時逐一列出。",
+      "attributionText": "國營臺灣鐵路公司 2024 臺鐵車站基本資料集、臺鐵鐵路里程；農業部林業及自然保育署阿里山林業鐵路及文化資產管理處 林鐵處_林鐵車站基本資料、林鐵處_路線車站基本資料（政府資料開放授權條款第 1 版）。",
       "defaultConfidence": "A",
-      "accessNotes": "交叉比對用（臺鐵車站、臺鐵鐵路里程、林鐵車站等資料集）。免費、無需金鑰。",
-      "lastCheckedOn": "2026-12-14",
-      "sortOrder": 20
+      "accessNotes": "臺鐵主要來源（D-48）：臺鐵車站基本資料集（33425）、臺鐵鐵路里程（6999）。阿里山林鐵（D-49）：林鐵處_林鐵車站基本資料（136446）、林鐵處_路線車站基本資料（139579），雲端環境無法連線 data.moa.gov.tw，由使用者下載後提供。免費、無需金鑰。",
+      "lastCheckedOn": "2026-12-15",
+      "sortOrder": 5
     },
     {
       "code": "osm",
@@ -33,8 +33,8 @@
       "licenseUrl": "https://www.openstreetmap.org/copyright",
       "attributionText": "© OpenStreetMap contributors，依 ODbL 1.0 提供。",
       "defaultConfidence": "B",
-      "accessNotes": "補線型與缺漏座標。以 Geofabrik 區域檔離線擷取，網站執行期間不呼叫 Overpass。OSM 衍生資料與官方資料分開標示來源。",
-      "lastCheckedOn": "2026-12-14",
+      "accessNotes": "高鐵、捷運、輕軌的車站座標與英文名（D-50）。雲端環境連不到 Geofabrik 與 overpass-api.de（B-8），經 maps.mail.ru 的 Overpass 鏡像擷取；精簡後的擷取檔依 ODbL 放在版控 data/sources/osm-<系統>/。站名、站序依各業者官方資料。網站執行期間不呼叫 Overpass。",
+      "lastCheckedOn": "2026-12-15",
       "sortOrder": 30
     },
     {
@@ -57,9 +57,81 @@
       "licenseUrl": null,
       "attributionText": "資料來源：阿里山林業鐵路及文化資產管理處。",
       "defaultConfidence": "A",
-      "accessNotes": "路線圖站名、營業里程、營運公告，與 TDX 交叉比對。",
-      "lastCheckedOn": "2026-12-14",
+      "accessNotes": "林鐵本線站序依「林鐵本線」時刻表（/0000115，2025-01-10 起適用）與「票價資訊」票價矩陣（/0000119）整理，里程依各車站頁「里程」欄（D-49）；支線名稱依「林鐵支線」頁（/0000300）；祝山線站序與里程依車站頁（/0000097、/0000098、/0000100、/0000101）。原營業里程頁（/0000120）已不存在。以雲端瀏覽器開啟時會被網站防火牆阻擋。",
+      "lastCheckedOn": "2026-12-15",
       "sortOrder": 50
+    },
+    {
+      "code": "thsr-official",
+      "name": "台灣高鐵官網",
+      "url": "https://www.thsrc.com.tw/",
+      "license": "未確認：官網未查到開放授權條款；只引用車站名稱與順序等事實資料。",
+      "licenseUrl": null,
+      "attributionText": "車站名稱與順序參考：台灣高鐵官網。",
+      "defaultConfidence": "A",
+      "accessNotes": "高鐵車站代碼、站名、站序依官網訂票區車站選單（D-50）。",
+      "lastCheckedOn": "2026-12-15",
+      "sortOrder": 51
+    },
+    {
+      "code": "trtc-official",
+      "name": "台北捷運官網",
+      "url": "https://www.metro.taipei/",
+      "license": "未確認：官網未查到開放授權條款；只引用車站代碼、名稱與順序等事實資料。",
+      "licenseUrl": null,
+      "attributionText": "車站代碼、名稱與順序參考：臺北大眾捷運股份有限公司官網。",
+      "defaultConfidence": "A",
+      "accessNotes": "台北捷運車站代碼、站名、站序依官網首頁票價查詢的車站選單；廣慈/奉天宮站通車日依官網公告（D-50）。",
+      "lastCheckedOn": "2026-12-15",
+      "sortOrder": 52
+    },
+    {
+      "code": "ntmc-official",
+      "name": "新北捷運官網",
+      "url": "https://www.ntmetro.com.tw/",
+      "license": "未確認：官網未查到開放授權條款；只引用車站代碼、名稱與順序等事實資料。",
+      "licenseUrl": null,
+      "attributionText": "車站代碼、名稱與順序參考：新北大眾捷運股份有限公司官網。",
+      "defaultConfidence": "A",
+      "accessNotes": "環狀線、三鶯線、淡海輕軌、安坑輕軌的車站代碼與站名依官網各線「車站站名及位置一覽表」；淡海輕軌分岔依官網營運路線圖（D-50）。",
+      "lastCheckedOn": "2026-12-15",
+      "sortOrder": 53
+    },
+    {
+      "code": "tymc-official",
+      "name": "桃園捷運官網",
+      "url": "https://www.tymetro.com.tw/",
+      "license": "未確認：官網未查到開放授權條款；只引用車站代碼、名稱與順序等事實資料。",
+      "licenseUrl": null,
+      "attributionText": "車站代碼、名稱與順序參考：桃園大眾捷運股份有限公司官網。",
+      "defaultConfidence": "A",
+      "accessNotes": "機場捷運車站代碼、站名、站序依官網「車站資訊」選單（A1–A22）；A23 與綠線未列入車站資訊，不收錄（D-50）。",
+      "lastCheckedOn": "2026-12-15",
+      "sortOrder": 54
+    },
+    {
+      "code": "tmrt-official",
+      "name": "台中捷運官網",
+      "url": "https://www.tmrt.com.tw/",
+      "license": "未確認：官網未查到開放授權條款；只引用車站代碼、名稱與順序等事實資料。",
+      "licenseUrl": null,
+      "attributionText": "車站代碼、名稱與順序參考：臺中捷運股份有限公司官網。",
+      "defaultConfidence": "A",
+      "accessNotes": "綠線車站代碼、站名、站序依官網「車站資訊」頁的車站資料（SequenceNo，103a–119 共 18 站）與「綠線路線圖完整說明」；藍線尚未營運、未列入車站資訊，不收錄（D-50）。",
+      "lastCheckedOn": "2026-12-15",
+      "sortOrder": 55
+    },
+    {
+      "code": "krtc-official",
+      "name": "高雄捷運官網",
+      "url": "https://www.krtc.com.tw/",
+      "license": "未確認：官網未查到開放授權條款；只引用車站代碼、名稱與順序等事實資料。",
+      "licenseUrl": null,
+      "attributionText": "車站代碼、名稱與順序參考：高雄捷運股份有限公司官網。",
+      "defaultConfidence": "A",
+      "accessNotes": "紅線、橘線、環狀輕軌車站代碼與站名依官網首頁「捷運站點」「輕軌站點」選單；輕軌站序依官方代碼並以 OSM 路線核對（C21A 位於 C20 與 C21 之間）。官網子頁面在雲端環境逾時（D-50）。",
+      "lastCheckedOn": "2026-12-15",
+      "sortOrder": 56
     },
     {
       "code": "taisugar-official",

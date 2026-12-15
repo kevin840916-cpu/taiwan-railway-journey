@@ -1,0 +1,684 @@
+[
+ {
+  "type": "node",
+  "id": 4579346758,
+  "lat": 22.5701158,
+  "lon": 120.3416274,
+  "tags": {
+   "name": "高雄國際機場",
+   "name:zh": "高雄國際機場",
+   "name:en": "Kaohsiung International Airport",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R4",
+   "wikidata": "Q11673235"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4579346759,
+  "lat": 22.5805475,
+  "lon": 120.3287686,
+  "tags": {
+   "name": "草衙",
+   "name:zh": "草衙",
+   "name:en": "Caoya",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R4A",
+   "wikidata": "Q5034397"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4579346760,
+  "lat": 22.5645135,
+  "lon": 120.3538755,
+  "tags": {
+   "name": "小港",
+   "name:zh": "小港",
+   "name:en": "Siaogang",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R3",
+   "wikidata": "Q7506833"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4579352784,
+  "lat": 22.5970181,
+  "lon": 120.3151134,
+  "tags": {
+   "name": "凱旋",
+   "name:zh": "凱旋",
+   "name:en": "Kaisyuan",
+   "operator": "高雄捷運股份有限公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R6",
+   "wikidata": "Q6125756"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4579352785,
+  "lat": 22.5884118,
+  "lon": 120.3217412,
+  "tags": {
+   "name": "前鎮高中",
+   "name:zh": "前鎮高中",
+   "name:en": "Cianjhen Senior High School",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R5",
+   "wikidata": "Q5119086"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4579353571,
+  "lat": 22.6061802,
+  "lon": 120.3078782,
+  "tags": {
+   "name": "獅甲",
+   "name:zh": "獅甲",
+   "name:en": "Shihjia",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R7",
+   "wikidata": "Q5977599"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4579363124,
+  "lat": 22.6141528,
+  "lon": 120.3044216,
+  "tags": {
+   "name": "三多商圈",
+   "name:zh": "三多商圈",
+   "name:en": "Sanduo Shopping District",
+   "operator": "高雄捷運股份有限公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R8",
+   "wikidata": "Q6126437"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4579367648,
+  "lat": 22.6248724,
+  "lon": 120.3011177,
+  "tags": {
+   "name": "中央公園",
+   "name:zh": "中央公園",
+   "name:en": "Central Park",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R9",
+   "wikidata": "Q700763"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4580663523,
+  "lat": 22.621369,
+  "lon": 120.2748048,
+  "tags": {
+   "name": "哈瑪星",
+   "name:zh": "哈瑪星",
+   "name:en": "Hamasen",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O1",
+   "wikidata": "Q6124768"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4580663524,
+  "lat": 22.6571226,
+  "lon": 120.3030787,
+  "tags": {
+   "name": "凹子底",
+   "name:zh": "凹子底",
+   "name:en": "Aozihdi",
+   "operator": "高雄捷運股份有限公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R13",
+   "wikidata": "Q4778843"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4580663525,
+  "lat": 22.6241553,
+  "lon": 120.2840775,
+  "tags": {
+   "name": "鹽埕埔",
+   "name:zh": "鹽埕埔",
+   "name:en": "Yanchengpu",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O2",
+   "wikidata": "Q6125625"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4580663526,
+  "lat": 22.6313941,
+  "lon": 120.3018602,
+  "tags": {
+   "name": "美麗島",
+   "name:zh": "美麗島",
+   "name:en": "Formosa Boulevard",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O5/R10",
+   "wikidata": "Q5470226"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4580663527,
+  "lat": 22.6477388,
+  "lon": 120.3032208,
+  "tags": {
+   "name": "後驛",
+   "name:zh": "後驛",
+   "name:en": "Houyi",
+   "operator": "高雄捷運股份有限公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R12",
+   "wikidata": "Q5972184"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4580663528,
+  "lat": 22.6289683,
+  "lon": 120.2946284,
+  "tags": {
+   "name": "前金",
+   "name:zh": "前金",
+   "name:en": "Cianjin",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O4",
+   "wikidata": "Q5123136"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4580663529,
+  "lat": 22.6764628,
+  "lon": 120.3063428,
+  "tags": {
+   "name": "生態園區",
+   "name:zh": "生態園區",
+   "name:en": "Ecological District",
+   "operator": "高雄捷運股份有限公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R15",
+   "wikidata": "Q5333214"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4580663530,
+  "lat": 22.6656214,
+  "lon": 120.3032563,
+  "tags": {
+   "name": "巨蛋",
+   "name:zh": "巨蛋",
+   "name:en": "Kaohsiung Arena",
+   "operator": "高雄捷運股份有限公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R14",
+   "wikidata": "Q5976604"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4580663531,
+  "lat": 22.6881662,
+  "lon": 120.309019,
+  "tags": {
+   "name": "左營",
+   "name:zh": "左營",
+   "name:en": "Zuoying",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R16",
+   "wikidata": "Q46606019"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4580663532,
+  "lat": 22.6393352,
+  "lon": 120.3026522,
+  "tags": {
+   "name": "高雄車站",
+   "name:zh": "高雄車站",
+   "name:en": "Kaohsiung Main Station",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R11",
+   "wikidata": "Q709900"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4580827632,
+  "lat": 22.7017541,
+  "lon": 120.3025096,
+  "tags": {
+   "name": "世運",
+   "name:zh": "世運",
+   "name:en": "World Games",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R17",
+   "wikidata": "Q8035766"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4580834623,
+  "lat": 22.7087537,
+  "lon": 120.3023063,
+  "tags": {
+   "name": "油廠國小",
+   "name:zh": "油廠國小",
+   "name:en": "Oil Refinery Elementary School",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R18",
+   "wikidata": "Q5977628"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4580837515,
+  "lat": 22.7187124,
+  "lon": 120.3071682,
+  "tags": {
+   "name": "楠梓科技園區",
+   "name:zh": "楠梓科技園區",
+   "name:en": "Nanzih Technology Industrial Park",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R19",
+   "wikidata": "Q5976522"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4580840208,
+  "lat": 22.7296101,
+  "lon": 120.3209273,
+  "tags": {
+   "name": "都會公園",
+   "name:zh": "都會公園",
+   "name:en": "Metropolitan Park",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R21",
+   "wikidata": "Q5976856"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4580845736,
+  "lat": 22.7223496,
+  "lon": 120.3162548,
+  "tags": {
+   "name": "後勁",
+   "name:zh": "後勁",
+   "name:en": "Houjing",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R20",
+   "wikidata": "Q5913054"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4580850452,
+  "lat": 22.7444067,
+  "lon": 120.3177237,
+  "tags": {
+   "name": "青埔",
+   "name:zh": "青埔",
+   "name:en": "Cingpu",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R22",
+   "wikidata": "Q5120916"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4580876598,
+  "lat": 22.7535555,
+  "lon": 120.3145546,
+  "tags": {
+   "name": "橋頭糖廠",
+   "name:zh": "橋頭糖廠",
+   "name:en": "Ciaotou Sugar Refinery",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R22A",
+   "wikidata": "Q5119106"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4580928832,
+  "lat": 22.7609322,
+  "lon": 120.3106932,
+  "tags": {
+   "name": "橋頭火車站",
+   "name:zh": "橋頭火車站",
+   "name:en": "Ciaotou Station",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R23",
+   "wikidata": "Q5119107"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4580928833,
+  "lat": 22.7807473,
+  "lon": 120.3017302,
+  "tags": {
+   "name": "岡山高醫",
+   "name:zh": "岡山高醫",
+   "name:en": "Kaohsiung Medical University Gangshan Hospital",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R24",
+   "wikidata": "Q5521209"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4581486083,
+  "lat": 22.6307269,
+  "lon": 120.3114522,
+  "tags": {
+   "name": "信義國小",
+   "name:zh": "信義國小",
+   "name:en": "Sinyi Elementary School",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O6",
+   "wikidata": "Q6126157"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4581486084,
+  "lat": 22.6302695,
+  "lon": 120.3176229,
+  "tags": {
+   "name": "文化中心",
+   "name:zh": "文化中心",
+   "name:en": "Cultural Center",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O7",
+   "wikidata": "Q5193202"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4581491487,
+  "lat": 22.6294745,
+  "lon": 120.3276476,
+  "tags": {
+   "name": "五塊厝",
+   "name:zh": "五塊厝",
+   "name:en": "Wukuaicuo",
+   "operator": "高雄捷運股份有限公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O8",
+   "wikidata": "Q269223"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4581492319,
+  "lat": 22.6272511,
+  "lon": 120.3346396,
+  "tags": {
+   "name": "苓雅運動園區",
+   "name:zh": "苓雅運動園區",
+   "name:en": "Lingya Sports Park",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O9",
+   "wikidata": "Q5972166"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4581495519,
+  "lat": 22.6251886,
+  "lon": 120.3407993,
+  "tags": {
+   "name": "衛武營",
+   "name:zh": "衛武營",
+   "name:en": "Weiwuying",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O10",
+   "wikidata": "Q5972414"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4581502018,
+  "lat": 22.6253627,
+  "lon": 120.3480491,
+  "tags": {
+   "name": "鳳山西站",
+   "name:zh": "鳳山西站",
+   "name:en": "Fongshan West",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O11",
+   "wikidata": "Q5465037"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4581503591,
+  "lat": 22.6259919,
+  "lon": 120.3552091,
+  "tags": {
+   "name": "鳳山",
+   "name:zh": "鳳山",
+   "name:en": "Fongshan",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O12",
+   "wikidata": "Q5465038"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4582336214,
+  "lat": 22.6251921,
+  "lon": 120.3633605,
+  "tags": {
+   "name": "大東",
+   "name:zh": "大東",
+   "name:en": "Dadong",
+   "operator": "高雄捷運股份有限公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O13",
+   "wikidata": "Q378252"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4582339822,
+  "lat": 22.6246291,
+  "lon": 120.3718273,
+  "tags": {
+   "name": "鳳山國中",
+   "name:zh": "鳳山國中",
+   "name:en": "Fongshan Junior High School",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O14",
+   "wikidata": "Q5465036"
+  }
+ },
+ {
+  "type": "node",
+  "id": 5731893016,
+  "lat": 22.7926035,
+  "lon": 120.2990592,
+  "tags": {
+   "name": "岡山車站",
+   "name:zh": "岡山車站",
+   "name:en": "Gangshan Station",
+   "operator": "高雄捷運公司",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "RK1"
+  }
+ },
+ {
+  "type": "node",
+  "id": 5792157308,
+  "lat": 22.6221173,
+  "lon": 120.3905893,
+  "tags": {
+   "name": "大寮",
+   "name:zh": "大寮",
+   "name:en": "Daliao",
+   "operator": "高雄捷運公司",
+   "network": "高雄捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "OT1",
+   "wikidata": "Q5210951"
+  }
+ }
+]

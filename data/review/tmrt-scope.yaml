@@ -1,0 +1,63 @@
+# 台中捷運收錄範圍（D-50）：座標與英文名取自 OpenStreetMap，車站代碼、站名、站序依台中捷運官網。
+# 擷取：npm run import -- osm-fetch tmrt（結果存 data/sources/osm-tmrt/，ODbL）
+# 匯入：npm run import -- osm tmrt [--apply]
+# 範圍：目前只有綠線營運；藍線官網沒有車站資訊，不收。
+# 高鐵臺中站與高鐵台中站、臺鐵新烏日在各系統各為獨立車站（BR-20）。
+system: tmrt
+
+overpassQuery: |
+  [out:json][timeout:60];
+  node["railway"="station"]["operator"~"臺中捷運"]["ref"~"^1[0-9]{2}a?$"](24.0,120.5,24.4,120.8);
+  out tags center;
+
+# 來源：台中捷運官網「車站資訊」頁（https://www.tmrt.com.tw/metro-life/station-information ）內嵌的車站資料
+#   （SequenceNo、SiteCode、SiteName，2026-12-15 取得）。
+# id：官方 SiteCode 轉小寫，寫入後不要改；加引號，避免 YAML 把 103 讀成數字。北屯總站是 103a、舊社是 103（站序以 SequenceNo 為準，不依代碼大小）。
+# nameZh：官方 SiteName 去掉前後空白；「北屯總站」「高鐵臺中站」官方站名本身含「站」，照原樣保留。
+# OSM 英文名的括號（例如 Wenxin Zhongqing (Tianjin Shopping District)）對應官方中文副站名，不覆寫。
+stations:
+  - { id: "103a", osm: node/4428739725, nameZh: 北屯總站 }
+  - { id: "103", osm: node/5730723098, nameZh: 舊社 }
+  - { id: "104", osm: node/5731645678, nameZh: 松竹 }
+  - { id: "105", osm: node/5730724512, nameZh: 四維國小 }
+  - { id: "106", osm: node/4639688385, nameZh: 文心崇德 }
+  - { id: "107", osm: node/1264707112, nameZh: 文心中清 }
+  - { id: "108", osm: node/4428067702, nameZh: 文華高中 }
+  - { id: "109", osm: node/4428051659, nameZh: 文心櫻花 }
+  - { id: "110", osm: node/5730723096, nameZh: 市政府 }
+  - { id: "111", osm: node/8037404256, nameZh: 水安宮 }
+  - { id: "112", osm: node/5730723095, nameZh: 文心森林公園 }
+  - { id: "113", osm: node/5730724451, nameZh: 南屯 }
+  - { id: "114", osm: node/5730724445, nameZh: 豐樂公園 }
+  - { id: "115", osm: node/5730724422, nameZh: 大慶 }
+  - { id: "116", osm: node/4678587258, nameZh: 九張犁 }
+  - { id: "117", osm: node/2347023682, nameZh: 九德 }
+  - { id: "118", osm: node/5730723106, nameZh: 烏日 }
+  - { id: "119", osm: node/5528191582, nameZh: 高鐵臺中站 }
+
+lines:
+  - id: g # 路線外部代碼，寫入後不要改
+    nameZh: 綠線
+    kind: main
+    stations:
+      [
+        "103a",
+        "103",
+        "104",
+        "105",
+        "106",
+        "107",
+        "108",
+        "109",
+        "110",
+        "111",
+        "112",
+        "113",
+        "114",
+        "115",
+        "116",
+        "117",
+        "118",
+        "119",
+      ]
+    evidence: 台中捷運官網車站資訊的 SequenceNo（2026-12-15）：北屯總站（103a）→ 高鐵臺中站（119）；官網「臺中捷運綠線路線圖完整說明」寫「綠線路線圖共有18站，由北至南」，順序相同

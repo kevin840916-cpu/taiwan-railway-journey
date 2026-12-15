@@ -1,0 +1,11 @@
+{
+  "system": "klrt",
+  "fetchedAt": "2026-12-15T05:30:01.116Z",
+  "endpoint": "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+  "osmBaseTimestamp": "2026-12-15T05:27:50Z",
+  "query": "[out:json][timeout:60];\nnode[\"railway\"=\"station\"][\"operator\"~\"高雄捷運\"][\"ref\"~\"^C[0-9]+A?$\"](22.45,120.15,22.90,120.50);\nout tags center;\n",
+  "elementCount": 38,
+  "sha256": "e6eaf34daf0627c122b0ba3c3bf18f4dfae64cc74fd9712127d27c33b7e3678a",
+  "license": "Open Database License (ODbL) 1.0 — https://www.openstreetmap.org/copyright",
+  "attribution": "© OpenStreetMap contributors"
+}

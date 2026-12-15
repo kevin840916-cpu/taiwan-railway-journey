@@ -1,0 +1,56 @@
+# 新北捷運（環狀線、三鶯線）收錄範圍（D-50）：座標與英文名取自 OpenStreetMap，車站代碼、站名、站序依新北捷運官網。
+# 擷取：npm run import -- osm-fetch ntmc（結果存 data/sources/osm-ntmc/，ODbL）
+# 匯入：npm run import -- osm ntmc [--apply]
+# 系統劃分依 D-25：環狀線與三鶯線都是新北捷運營運的捷運路線，歸 ntmc；淡海輕軌、安坑輕軌另為 ntdlrt、ntalrt。
+# 與其他系統共站的大坪林、景安、板橋、新埔民生、頭前庄、十四張、頂埔，在各系統各為獨立車站（BR-20）。
+system: ntmc
+
+overpassQuery: |
+  [out:json][timeout:60];
+  node["railway"="station"]["network"="新北捷運"]["ref"~"^(Y|LB)[0-9]+$"](24.85,121.30,25.22,121.60);
+  out tags center;
+
+# 來源：新北捷運官網「環狀線車站」（https://www.ntmetro.com.tw/basic/?node=10138）與「三鶯線車站」（https://www.ntmetro.com.tw/basic/?node=10164）
+#   的「車站站名及位置一覽表」（2026-12-15 取得），每列有站名與官方車站代碼。
+# id：官方車站代碼轉小寫，寫入後不要改。
+# nameZh：一覽表的站名。三鶯線一覽表的站名都帶「站」字（例如「頂埔站」），這裡去掉「站」；
+#   LB08 一覽表寫「鶯歌車站」，保留「鶯歌車站」（與 OSM 相同）。
+stations:
+  - { id: y07, osm: node/11556627094, nameZh: 大坪林 }
+  - { id: y08, osm: node/2866571173, nameZh: 十四張 }
+  - { id: y09, osm: node/2083320436, nameZh: 秀朗橋 }
+  - { id: y10, osm: node/2866571176, nameZh: 景平 }
+  - { id: y11, osm: node/4571424110, nameZh: 景安 }
+  - { id: y12, osm: node/5444300912, nameZh: 中和 }
+  - { id: y13, osm: node/5444300911, nameZh: 橋和 }
+  - { id: y14, osm: node/2083320640, nameZh: 中原 }
+  - { id: y15, osm: node/2866590585, nameZh: 板新 }
+  - { id: y16, osm: node/2866570655, nameZh: 板橋 }
+  - { id: y17, osm: node/2866559962, nameZh: 新埔民生 }
+  - { id: y18, osm: node/2083320835, nameZh: 頭前庄 }
+  - { id: y19, osm: node/2410061384, nameZh: 幸福 }
+  - { id: y20, osm: node/2083320848, nameZh: 新北產業園區 }
+  - { id: lb01, osm: node/4990733850, nameZh: 頂埔 }
+  - { id: lb02, osm: node/4990733849, nameZh: 媽祖田 }
+  - { id: lb03, osm: node/4990733848, nameZh: 長壽山 }
+  - { id: lb04, osm: node/4990733845, nameZh: 橫溪 }
+  - { id: lb05, osm: node/4990733844, nameZh: 龍埔 }
+  - { id: lb06, osm: node/13976613665, nameZh: 三峽 }
+  - { id: lb07, osm: node/4990733842, nameZh: 臺北大學 }
+  - { id: lb08, osm: node/4990733841, nameZh: 鶯歌車站 } # 一覽表寫法「鶯歌車站」
+  - { id: lb09, osm: node/4990733840, nameZh: 陶瓷老街 }
+  - { id: lb10, osm: node/4990733839, nameZh: 國華 }
+  - { id: lb11, osm: node/4990733838, nameZh: 永吉公園 }
+  - { id: lb12, osm: node/4990733837, nameZh: 鶯桃福德 }
+
+lines:
+  - id: y # 路線外部代碼，寫入後不要改
+    nameZh: 環狀線
+    kind: main
+    stations: [y07, y08, y09, y10, y11, y12, y13, y14, y15, y16, y17, y18, y19, y20]
+    evidence: 新北捷運官網環狀線車站一覽表（2026-12-15）：Y07 大坪林 → Y20 新北產業園區；目前通車段不成環，isLoop 為 false
+  - id: lb
+    nameZh: 三鶯線
+    kind: main
+    stations: [lb01, lb02, lb03, lb04, lb05, lb06, lb07, lb08, lb09, lb10, lb11, lb12]
+    evidence: 新北捷運官網三鶯線車站一覽表（2026-12-15）：LB01 頂埔 → LB12 鶯桃福德；官網首頁三鶯線標示「全線正常運作」；與 OSM 路線 relation 21066080 站序一致

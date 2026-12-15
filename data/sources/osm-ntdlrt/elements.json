@@ -1,0 +1,265 @@
+[
+ {
+  "type": "node",
+  "id": 4014822910,
+  "lat": 25.15544,
+  "lon": 121.4589125,
+  "tags": {
+   "name": "紅樹林",
+   "name:zh": "紅樹林",
+   "name:en": "Hongshulin",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "V01",
+   "wikidata": "Q698637",
+   "start_date": "2018-12-23"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4014856069,
+  "lat": 25.1911611,
+  "lon": 121.426285,
+  "tags": {
+   "name": "臺北海洋大學",
+   "name:zh": "臺北海洋大學",
+   "name:en": "Taipei University of Marine Technology",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "V28",
+   "wikidata": "Q86730088"
+  }
+ },
+ {
+  "type": "node",
+  "id": 6155745368,
+  "lat": 25.1904655,
+  "lon": 121.4316345,
+  "tags": {
+   "name": "濱海沙崙",
+   "name:zh": "濱海沙崙",
+   "name:en": "Binhai Shalun",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "V09",
+   "wikidata": "Q59348453",
+   "start_date": "2018-12-23"
+  }
+ },
+ {
+  "type": "node",
+  "id": 6155745369,
+  "lat": 25.1956548,
+  "lon": 121.4324753,
+  "tags": {
+   "name": "淡海新市鎮",
+   "name:zh": "淡海新市鎮",
+   "name:en": "Danhai New Town",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "V10",
+   "wikidata": "Q59348458",
+   "start_date": "2018-12-23"
+  }
+ },
+ {
+  "type": "node",
+  "id": 6155745370,
+  "lat": 25.2009501,
+  "lon": 121.434621,
+  "tags": {
+   "name": "崁頂",
+   "name:zh": "崁頂",
+   "name:en": "Kanding",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "V11",
+   "wikidata": "Q59326193",
+   "start_date": "2018-12-23"
+  }
+ },
+ {
+  "type": "node",
+  "id": 6155745371,
+  "lat": 25.1889533,
+  "lon": 121.4445041,
+  "tags": {
+   "name": "淡水行政中心",
+   "name:zh": "淡水行政中心",
+   "name:en": "Tamsui District Office",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "V07",
+   "wikidata": "Q59317635",
+   "start_date": "2018-12-23"
+  }
+ },
+ {
+  "type": "node",
+  "id": 6155745372,
+  "lat": 25.1897184,
+  "lon": 121.4373723,
+  "tags": {
+   "name": "濱海義山",
+   "name:zh": "濱海義山",
+   "name:en": "Binhai Yishan",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "V08",
+   "wikidata": "Q59348449",
+   "start_date": "2018-12-23"
+  }
+ },
+ {
+  "type": "node",
+  "id": 6155745375,
+  "lat": 25.1621824,
+  "lon": 121.456225,
+  "tags": {
+   "name": "竿蓁林",
+   "name:zh": "竿蓁林",
+   "name:en": "Ganzhenlin",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "V02",
+   "wikidata": "Q40095032",
+   "start_date": "2018-12-23"
+  }
+ },
+ {
+  "type": "node",
+  "id": 6155745376,
+  "lat": 25.1693035,
+  "lon": 121.4608263,
+  "tags": {
+   "name": "淡金鄧公",
+   "name:zh": "淡金鄧公",
+   "name:en": "Danjin Denggong",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "V03",
+   "wikidata": "Q59326196",
+   "start_date": "2018-12-23"
+  }
+ },
+ {
+  "type": "node",
+  "id": 6155745377,
+  "lat": 25.1770757,
+  "lon": 121.4559765,
+  "tags": {
+   "name": "淡江大學",
+   "name:zh": "淡江大學",
+   "name:en": "Tamkang University",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "V04",
+   "wikidata": "Q20063787",
+   "start_date": "2018-12-23"
+  }
+ },
+ {
+  "type": "node",
+  "id": 6155745378,
+  "lat": 25.1812144,
+  "lon": 121.452165,
+  "tags": {
+   "name": "淡金北新",
+   "name:zh": "淡金北新",
+   "name:en": "Danjin Beixin",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "V05",
+   "wikidata": "Q26856895",
+   "start_date": "2018-12-23"
+  }
+ },
+ {
+  "type": "node",
+  "id": 6155745379,
+  "lat": 25.1838978,
+  "lon": 121.4481232,
+  "tags": {
+   "name": "新市一路",
+   "name:zh": "新市一路",
+   "name:en": "Xinshi 1st Rd.",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "V06",
+   "wikidata": "Q59326201",
+   "start_date": "2018-12-23"
+  }
+ },
+ {
+  "type": "node",
+  "id": 8043755931,
+  "lat": 25.1820049,
+  "lon": 121.4186124,
+  "tags": {
+   "name": "淡水漁人碼頭",
+   "name:zh": "淡水漁人碼頭",
+   "name:en": "Tamsui Fisherman's Wharf",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "V26",
+   "wikidata": "Q4708464"
+  }
+ },
+ {
+  "type": "node",
+  "id": 8043755932,
+  "lat": 25.18745,
+  "lon": 121.41719,
+  "tags": {
+   "name": "沙崙",
+   "name:zh": "沙崙",
+   "name:en": "Shalun Station",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "V27",
+   "wikidata": "Q86725565"
+  }
+ }
+]

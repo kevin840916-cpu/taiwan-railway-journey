@@ -1,0 +1,11 @@
+{
+  "system": "thsr",
+  "fetchedAt": "2026-12-15T02:04:00.643Z",
+  "endpoint": "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+  "osmBaseTimestamp": "2026-12-15T02:02:36Z",
+  "query": "[out:json][timeout:60];\nnwr[\"railway\"=\"station\"][\"operator\"=\"台灣高速鐵路股份有限公司\"](21.8,119.9,25.4,122.1);\nout tags center;\n",
+  "elementCount": 12,
+  "sha256": "5e86d191ed9301089f0da7941f95eecb42ab3dce15022af54369366f1b7e12ad",
+  "license": "Open Database License (ODbL) 1.0 — https://www.openstreetmap.org/copyright",
+  "attribution": "© OpenStreetMap contributors"
+}

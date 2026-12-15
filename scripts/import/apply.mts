@@ -112,13 +112,37 @@ type SourceRecordRow = {
 
 type EntityType = "station" | "station_site" | "line" | "segment";
 
+/**
+ * 依站序取相鄰兩站。環狀線（BR-14）的 main 型態另加「最後一站 → 第一站」，
+ * 範圍檔不必把起點站重複寫在最後；若已重複寫出（首尾同站）則不再補。
+ */
+export function adjacentPairs<T extends { stationExternalId: string }>(
+  ordered: T[],
+  closeLoop: boolean,
+): [T, T][] {
+  const pairs: [T, T][] = [];
+  for (let i = 0; i + 1 < ordered.length; i++) pairs.push([ordered[i], ordered[i + 1]]);
+  const first = ordered[0];
+  const last = ordered[ordered.length - 1];
+  if (closeLoop && ordered.length > 2 && first.stationExternalId !== last.stationExternalId) {
+    pairs.push([last, first]);
+  }
+  return pairs;
+}
+
+const loopLineIds = (snapshot: NormalizedSnapshot) =>
+  new Set(snapshot.lines.filter((l) => l.isLoop).map((l) => l.externalId));
+
 // ---------- 共用：來源紀錄與修訂 ----------
+// 來源紀錄依「來源＋系統＋類型＋外部代碼」查找（D-51）：同一來源下不同系統可能共用代碼，
+// 例如 osm 的台中綠線 g 與台北捷運松山新店線 g。
 
 async function findRecord(ctx: Ctx, type: EntityType, externalId: string) {
   const { rows } = await ctx.client.query<SourceRecordRow>(
     `select id, entity_id, payload, payload_hash, missing_since_run_id
-       from ops.source_records where source_id = $1 and entity_type = $2 and external_id = $3`,
-    [ctx.sourceId, type, externalId],
+       from ops.source_records
+      where source_id = $1 and system_id = $2 and entity_type = $3 and external_id = $4`,
+    [ctx.sourceId, ctx.systemId, type, externalId],
   );
   return rows[0] ?? null;
 }
@@ -132,9 +156,19 @@ async function insertRecord(
 ) {
   await ctx.client.query(
     `insert into ops.source_records
-       (source_id, entity_type, external_id, entity_id, payload, payload_hash, first_seen_run_id, last_seen_run_id)
-     values ($1, $2, $3, $4, $5, $6, $7, $7)`,
-    [ctx.sourceId, type, externalId, entityId, JSON.stringify(payload), sha256(payload), ctx.runId],
+       (source_id, system_id, entity_type, external_id, entity_id, payload, payload_hash,
+        first_seen_run_id, last_seen_run_id)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $8)`,
+    [
+      ctx.sourceId,
+      ctx.systemId,
+      type,
+      externalId,
+      entityId,
+      JSON.stringify(payload),
+      sha256(payload),
+      ctx.runId,
+    ],
   );
 }
 
@@ -432,7 +466,9 @@ async function upsertStations(
 
   for (const [primaryExt, members] of groups) {
     const primary = members[0];
-    const records = await Promise.all(members.map((m) => findRecord(ctx, "station", m.externalId)));
+    // 同一條連線不可並行查詢（pg 9 將移除），依序執行
+    const records: Awaited<ReturnType<typeof findRecord>>[] = [];
+    for (const m of members) records.push(await findRecord(ctx, "station", m.externalId));
     const entityIds = [...new Set(records.flatMap((r) => (r?.entity_id ? [r.entity_id] : [])))];
 
     let stationId: string;
@@ -629,6 +665,7 @@ async function upsertSequencesAndSegments(
     return codeOf.get(id)!;
   };
 
+  const loops = loopLineIds(snapshot);
   for (const [key, list] of byLine) {
     const [lineExt, variant] = key.split("\u0000");
     const lineId = lineIdOf.get(lineExt)!;
@@ -671,14 +708,13 @@ async function upsertSequencesAndSegments(
           [lineId, variant, d.seq, d.stationId, d.km],
         );
       }
-      const describe = async (rows: typeof desired) =>
-        Promise.all(
-          rows.map(async (r) => ({
-            seq: r.seq,
-            station: await stationCode(r.stationId),
-            km: r.km,
-          })),
-        );
+      // 同一條連線不可並行查詢（pg 9 將移除），依序執行
+      const describe = async (rows: typeof desired) => {
+        const out = [];
+        for (const r of rows)
+          out.push({ seq: r.seq, station: await stationCode(r.stationId), km: r.km });
+        return out;
+      };
       await recordRevision(ctx, {
         externalId: `${lineExt}/${variant}`,
         entityTable: "rail.line_stations",
@@ -693,9 +729,7 @@ async function upsertSequencesAndSegments(
 
     // 相鄰兩站組成路段
     const segExts: string[] = [];
-    for (let i = 0; i + 1 < ordered.length; i++) {
-      const from = ordered[i];
-      const to = ordered[i + 1];
+    for (const [from, to] of adjacentPairs(ordered, loops.has(lineExt) && variant === "main")) {
       const aExt = primary(from.stationExternalId);
       const bExt = primary(to.stationExternalId);
       const aId = stationIdOf.get(from.stationExternalId)!;
@@ -828,7 +862,7 @@ async function markMissing(ctx: Ctx, type: "station" | "line" | "segment", prese
     `select sr.id, sr.external_id, sr.entity_id
        from ops.source_records sr
        join ${ENTITY_SYSTEM_JOIN[type]} e on e.id = sr.entity_id
-      where sr.source_id = $1 and sr.entity_type = $2 and e.system_id = $3
+      where sr.source_id = $1 and sr.entity_type = $2 and sr.system_id = $3 and e.system_id = $3
         and sr.missing_since_run_id is null
       order by sr.external_id`,
     [ctx.sourceId, type, ctx.systemId],
@@ -842,8 +876,9 @@ async function markMissing(ctx: Ctx, type: "station" | "line" | "segment", prese
     if (type === "station") {
       await ctx.client.query(
         `update ops.source_records set missing_since_run_id = $3
-          where source_id = $1 and entity_type = 'station_site' and external_id = $2 and missing_since_run_id is null`,
-        [ctx.sourceId, r.external_id, ctx.runId],
+          where source_id = $1 and system_id = $4 and entity_type = 'station_site' and external_id = $2
+            and missing_since_run_id is null`,
+        [ctx.sourceId, r.external_id, ctx.runId, ctx.systemId],
       );
     }
     ctx.stats.missing += 1;
@@ -931,14 +966,13 @@ export async function runImport(
     const key = `${ls.lineExternalId}\u0000${ls.variant}`;
     byLine.set(key, [...(byLine.get(key) ?? []), ls]);
   }
-  for (const list of byLine.values()) {
+  const loops = loopLineIds(snapshot);
+  for (const [key, list] of byLine) {
+    const [lineExt, variant] = key.split("\u0000");
     const ordered = [...list].sort((a, b) => a.seq - b.seq);
-    for (let i = 0; i + 1 < ordered.length; i++) {
+    for (const [a, b] of adjacentPairs(ordered, loops.has(lineExt) && variant === "main")) {
       presentSegments.add(
-        segmentExternalId(
-          primary(ordered[i].stationExternalId),
-          primary(ordered[i + 1].stationExternalId),
-        ),
+        segmentExternalId(primary(a.stationExternalId), primary(b.stationExternalId)),
       );
     }
   }

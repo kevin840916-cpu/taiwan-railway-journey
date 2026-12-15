@@ -1,5 +1,10 @@
 // 鐵道主資料匯入指令。預設為 dry-run：在交易中執行後回復，只產生差異報告；加 --apply 才寫入。
 //
+//   npm run import -- datagov-fetch tra                  下載 data.gov.tw 臺鐵資料到 data/raw/（不需金鑰，D-48）
+//   npm run import -- datagov tra [--raw <dir>] [--apply] 依 data/review/tra-scope.yaml 匯入臺鐵
+//   npm run import -- datagov afr [--raw <dir>] [--apply] 依 data/review/afr-scope.yaml 匯入林鐵（原始檔在版控，D-49）
+//   npm run import -- osm-fetch <system>                 以範圍檔的 Overpass 查詢擷取 OSM，存 data/sources/osm-<system>/（D-50）
+//   npm run import -- osm <system> [--apply]             依 data/review/<system>-scope.yaml 匯入 OSM 車站與站序
 //   npm run import -- tdx-fetch <system>                 下載 TDX 原始資料到 data/raw/（需金鑰）
 //   npm run import -- tdx <system> [--raw <dir>] [--apply]
 //   npm run import -- manual <file.yaml> [--apply]
@@ -12,7 +17,28 @@ import { join } from "node:path";
 import { parseArgs } from "node:util";
 import type pg from "pg";
 import { connect } from "../db/connection.mts";
+import {
+  fetchTra,
+  loadTraScope,
+  normalizeTra,
+  readTraRaw,
+  renderTraAppendix,
+} from "./datagov/tra.mts";
+import {
+  AFR_SOURCE_DIR,
+  loadAfrScope,
+  normalizeAfr,
+  readAfrRaw,
+  renderAfrAppendix,
+} from "./datagov/afr.mts";
 import { runImport, type ImportResult } from "./apply.mts";
+import {
+  fetchOsm,
+  loadOsmScope,
+  normalizeOsm,
+  readOsmSource,
+  renderOsmAppendix,
+} from "./osm/osm.mts";
 import { loadManualFile } from "./manual.mts";
 import type { NormalizedSnapshotInput } from "./model.mts";
 import { collectQuality, renderImportReport, renderQualityReport } from "./report.mts";
@@ -38,10 +64,11 @@ async function writeReport(name: string, body: string) {
   return file;
 }
 
-async function latestRawDir(system: string) {
-  const base = join("data/raw/tdx", system);
+async function latestRawDir(system: string, root = "data/raw/tdx", fetchCommand = "tdx-fetch") {
+  const base = join(root, system);
   const dirs = (await readdir(base).catch(() => [])).sort();
-  if (dirs.length === 0) throw new Error(`找不到 ${base} 的原始資料，請先執行 tdx-fetch ${system}`);
+  if (dirs.length === 0)
+    throw new Error(`找不到 ${base} 的原始資料，請先執行 ${fetchCommand} ${system}`);
   return join(base, dirs[dirs.length - 1]);
 }
 
@@ -49,6 +76,7 @@ async function importSnapshot(
   snapshot: NormalizedSnapshotInput,
   apply: boolean,
   extraIssues: string[] = [],
+  appendix = "",
 ): Promise<void> {
   const decisions = await loadDecisions(
     join("data/review", `${snapshot.systemCode}.yaml`),
@@ -74,7 +102,7 @@ async function importSnapshot(
   const mode = apply ? "apply" : "dry-run";
   const file = await writeReport(
     `${snapshot.systemCode}-${mode}`,
-    renderImportReport(result, mode),
+    renderImportReport(result, mode) + appendix,
   );
   const s = result.stats;
   console.log(
@@ -91,6 +119,60 @@ async function main() {
   const [command, target] = positionals;
 
   switch (command) {
+    case "datagov-fetch": {
+      if (target !== "tra") throw new Error("用法：datagov-fetch tra（目前只支援臺鐵）");
+      console.log(`已下載：${await fetchTra()}`);
+      return;
+    }
+    case "datagov": {
+      if (target === "afr") {
+        const dir = values.raw ?? AFR_SOURCE_DIR;
+        const raw = await readAfrRaw(dir);
+        const { snapshot, issues, summary } = normalizeAfr(raw, await loadAfrScope(), {
+          sourceDir: dir,
+          manifest: raw.manifest,
+        });
+        await importSnapshot(
+          snapshot,
+          values.apply,
+          issues,
+          renderAfrAppendix(summary, raw.manifest),
+        );
+        return;
+      }
+      if (target !== "tra") throw new Error("用法：datagov <tra|afr> [--raw <dir>] [--apply]");
+      const dir = values.raw ?? (await latestRawDir("tra", "data/raw/datagov", "datagov-fetch"));
+      const raw = await readTraRaw(dir);
+      const { snapshot, issues, summary } = normalizeTra(raw, await loadTraScope(), {
+        rawDir: dir,
+        manifest: raw.manifest,
+      });
+      await importSnapshot(
+        snapshot,
+        values.apply,
+        issues,
+        renderTraAppendix(summary, raw.manifest),
+      );
+      return;
+    }
+    case "osm-fetch": {
+      if (!target) throw new Error("用法：osm-fetch <system>");
+      console.log(`已擷取：${await fetchOsm(target)}`);
+      return;
+    }
+    case "osm": {
+      if (!target) throw new Error("用法：osm <system> [--raw <dir>] [--apply]");
+      const scope = await loadOsmScope(target);
+      const { elements, manifest } = await readOsmSource(target, values.raw);
+      const { snapshot, issues, summary } = normalizeOsm(elements, scope, { manifest });
+      await importSnapshot(
+        snapshot,
+        values.apply,
+        issues,
+        renderOsmAppendix(scope, summary, manifest),
+      );
+      return;
+    }
     case "tdx-fetch": {
       if (!target) throw new Error("用法：tdx-fetch <system>");
       console.log(`已下載：${await fetchSystem(target)}`);
@@ -126,7 +208,7 @@ async function main() {
     }
     default:
       throw new Error(
-        "用法：npm run import -- <tdx-fetch|tdx|manual|quality> …（說明見 scripts/import/cli.mts）",
+        "用法：npm run import -- <datagov-fetch|datagov|osm-fetch|osm|tdx-fetch|tdx|manual|quality> …（說明見 scripts/import/cli.mts）",
       );
   }
 }

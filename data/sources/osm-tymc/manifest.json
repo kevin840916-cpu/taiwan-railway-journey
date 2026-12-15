@@ -1,0 +1,11 @@
+{
+  "system": "tymc",
+  "fetchedAt": "2026-12-15T03:15:27.995Z",
+  "endpoint": "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+  "osmBaseTimestamp": "2026-12-15T03:14:03Z",
+  "query": "[out:json][timeout:60];\nnode[\"railway\"=\"station\"][\"operator\"~\"桃園大眾捷運\"][\"ref\"~\"^A[0-9]+a?$\"](24.85,121.10,25.15,121.55);\nout tags center;\n",
+  "elementCount": 22,
+  "sha256": "aeb0521adc3c92e28ff8113553dd3fb2bc11d85159e90e9d47c3e61dfc6dd3ff",
+  "license": "Open Database License (ODbL) 1.0 — https://www.openstreetmap.org/copyright",
+  "attribution": "© OpenStreetMap contributors"
+}

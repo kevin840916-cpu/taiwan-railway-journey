@@ -1,0 +1,95 @@
+# 高雄捷運（紅線、橘線）收錄範圍（D-50）：座標與英文名取自 OpenStreetMap，車站代碼、站名、站序依高雄捷運官網。
+# 擷取：npm run import -- osm-fetch krtc（結果存 data/sources/osm-krtc/，ODbL）
+# 匯入：npm run import -- osm krtc [--apply]
+# 系統劃分依 D-25：環狀輕軌屬高雄輕軌（klrt），不在本檔。
+# 與其他系統共站的高雄車站、左營、岡山車站、哈瑪星（輕軌 C14）等，在各系統各為獨立車站（BR-20）。
+system: krtc
+
+overpassQuery: |
+  [out:json][timeout:60];
+  node["railway"="station"]["operator"~"高雄捷運"]["ref"~"^(R|RK|O|OT)[0-9]"](22.45,120.15,22.90,120.50);
+  out tags center;
+
+# 來源：高雄捷運官網（https://www.krtc.com.tw/ ）首頁的「捷運站點」選單（2026-12-15 取得），
+#   每個選項顯示「官方代碼 站名」，例如「R4A 草衙」；選項 value 有些仍是舊站名（註解中標示）。
+#   官網首頁同時標示「捷運全線正常營運」。橘線沒有 O3。
+# id：官方代碼轉小寫，寫入後不要改。轉乘站美麗島（R10/O5）只建一筆，取選單第一次出現的 R10。
+# nameZh：選單顯示的站名；括號內的副站名不收進站名（寫在註解）。
+stations:
+  - { id: r3, osm: node/4579346760, nameZh: 小港 }
+  - { id: r4, osm: node/4579346758, nameZh: 高雄國際機場 }
+  - { id: r4a, osm: node/4579346759, nameZh: 草衙 }
+  - { id: r5, osm: node/4579352785, nameZh: 前鎮高中 }
+  - { id: r6, osm: node/4579352784, nameZh: 凱旋 }
+  - { id: r7, osm: node/4579353571, nameZh: 獅甲 }
+  - { id: r8, osm: node/4579363124, nameZh: 三多商圈 }
+  - { id: r9, osm: node/4579367648, nameZh: 中央公園 }
+  - { id: r10, osm: node/4580663526, nameZh: 美麗島 } # R10/O5 轉乘站只建一筆（BR-22）；OSM 同一節點 ref 為「O5/R10」
+  - { id: r11, osm: node/4580663532, nameZh: 高雄車站 }
+  - { id: r12, osm: node/4580663527, nameZh: 後驛 }
+  - { id: r13, osm: node/4580663524, nameZh: 凹子底 }
+  - { id: r14, osm: node/4580663530, nameZh: 巨蛋 }
+  - { id: r15, osm: node/4580663529, nameZh: 生態園區 }
+  - { id: r16, osm: node/4580663531, nameZh: 左營 }
+  - { id: r17, osm: node/4580827632, nameZh: 世運 }
+  - { id: r18, osm: node/4580834623, nameZh: 油廠國小 }
+  - { id: r19, osm: node/4580837515, nameZh: 楠梓科技園區 } # 官網選單 value 仍為舊名「楠梓加工區站」，顯示名稱為「楠梓科技園區」
+  - { id: r20, osm: node/4580845736, nameZh: 後勁 }
+  - { id: r21, osm: node/4580840208, nameZh: 都會公園 }
+  - { id: r22, osm: node/4580850452, nameZh: 青埔 }
+  - { id: r22a, osm: node/4580876598, nameZh: 橋頭糖廠 }
+  - { id: r23, osm: node/4580928832, nameZh: 橋頭火車站 }
+  - { id: r24, osm: node/4580928833, nameZh: 岡山高醫 } # 官網選單 value 仍為舊名「南岡山站」，顯示名稱為「岡山高醫」
+  - { id: rk1, osm: node/5731893016, nameZh: 岡山車站 } # 紅線延伸段；OSM 節點沒有 network 標籤，查詢以 operator 過濾
+  - { id: o1, osm: node/4580663523, nameZh: 哈瑪星 } # 官網選單 value 為舊名「西子灣站」
+  - { id: o2, osm: node/4580663525, nameZh: 鹽埕埔 }
+  - { id: o4, osm: node/4580663528, nameZh: 前金 } # 官網選單 value 為舊名「市議會站」
+  - { id: o6, osm: node/4581486083, nameZh: 信義國小 }
+  - { id: o7, osm: node/4581486084, nameZh: 文化中心 }
+  - { id: o8, osm: node/4581491487, nameZh: 五塊厝 }
+  - { id: o9, osm: node/4581492319, nameZh: 苓雅運動園區 } # 官網選單 value 為舊名「技擊館站」
+  - { id: o10, osm: node/4581495519, nameZh: 衛武營 }
+  - { id: o11, osm: node/4581502018, nameZh: 鳳山西站 } # 官網顯示「鳳山西站(高雄市議會)」：括號內副站名不收進站名；「站」是站名的一部分（同 OSM），保留
+  - { id: o12, osm: node/4581503591, nameZh: 鳳山 }
+  - { id: o13, osm: node/4582336214, nameZh: 大東 }
+  - { id: o14, osm: node/4582339822, nameZh: 鳳山國中 }
+  - { id: ot1, osm: node/5792157308, nameZh: 大寮 } # 官網顯示「大寮(前庄)」：括號內副站名不收進站名
+
+lines:
+  - id: r # 路線外部代碼，寫入後不要改
+    nameZh: 紅線
+    kind: main
+    stations:
+      [
+        r3,
+        r4,
+        r4a,
+        r5,
+        r6,
+        r7,
+        r8,
+        r9,
+        r10,
+        r11,
+        r12,
+        r13,
+        r14,
+        r15,
+        r16,
+        r17,
+        r18,
+        r19,
+        r20,
+        r21,
+        r22,
+        r22a,
+        r23,
+        r24,
+        rk1,
+      ]
+    evidence: 高雄捷運官網首頁捷運站點選單的官方代碼順序（2026-12-15）：R3 小港 → R24 岡山高醫 → RK1 岡山車站，R4A 在 R4 與 R5 之間、R22A 在 R22 與 R23 之間；OSM 路線 relation 4174828（小港—岡山車站）中可對應到車站節點的停靠點順序相同；相鄰站距 0.7～2.4 公里；官網首頁稱「紅線」
+  - id: o
+    nameZh: 橘線
+    kind: main
+    stations: [o1, o2, o4, r10, o6, o7, o8, o9, o10, o11, o12, o13, o14, ot1]
+    evidence: 高雄捷運官網首頁捷運站點選單的官方代碼順序（2026-12-15）：O1 哈瑪星 → O14 鳳山國中 → OT1 大寮，沒有 O3，O5 美麗島與紅線 R10 共站；OSM 路線 relation 4174827（哈瑪星—大寮）中可對應到車站節點的停靠點順序相同；相鄰站距 0.6～1.9 公里；官網首頁稱「橘線」

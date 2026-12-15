@@ -1,0 +1,301 @@
+# 台北捷運收錄範圍（D-50）：座標與英文名取自 OpenStreetMap，車站代碼、站名、站序依台北捷運官網。
+# 擷取：npm run import -- osm-fetch trtc（結果存 data/sources/osm-trtc/，ODbL）
+# 匯入：npm run import -- osm trtc [--apply]
+# 系統劃分依 D-25：環狀線（Y）屬新北捷運（ntmc），不在本檔；與環狀線共站的大坪林、景安、頭前庄、板橋、新埔在兩系統各為獨立車站（BR-20）。
+system: trtc
+
+overpassQuery: |
+  [out:json][timeout:60];
+  (
+    node["railway"="station"]["station"="subway"]["network"="臺北捷運"](24.90,121.35,25.20,121.65);
+    node["railway"="station"]["station"="subway"]["operator"="台北捷運"](24.90,121.35,25.20,121.65);
+  );
+  out tags center;
+
+# 來源：台北捷運官網（https://www.metro.taipei/ ）首頁票價查詢的車站選單（2026-12-15 取得），
+#   每個選項是「官方車站代碼 站名」，依 BR → R → G → O → BL 排列。
+# id：該站在選單中第一次出現的官方代碼轉小寫；轉乘站（同一系統多線共用）只建一筆（BR-22），
+#   其他路線的代碼寫在行尾註解。寫入後不要改。
+# nameZh：選單的站名。
+stations:
+  - { id: br01, osm: node/689422202, nameZh: 動物園 }
+  - { id: br02, osm: node/689420115, nameZh: 木柵 }
+  - { id: br03, osm: node/689418701, nameZh: 萬芳社區 }
+  - { id: br04, osm: node/689354512, nameZh: 萬芳醫院 }
+  - { id: br05, osm: node/689295008, nameZh: 辛亥 }
+  - { id: br06, osm: node/689442955, nameZh: 麟光 }
+  - { id: br07, osm: node/3497302603, nameZh: 六張犁 }
+  - { id: br08, osm: node/3497302604, nameZh: 科技大樓 }
+  - { id: br09, osm: node/3494960748, nameZh: 大安 } # BR09/R05
+  - { id: br10, osm: node/3497302605, nameZh: 忠孝復興 } # BR10/BL15
+  - { id: br11, osm: node/3497302606, nameZh: 南京復興 } # BR11/G16
+  - { id: br12, osm: node/3497302607, nameZh: 中山國中 }
+  - { id: br13, osm: node/3497302608, nameZh: 松山機場 }
+  - { id: br14, osm: node/1681745146, nameZh: 大直 }
+  - { id: br15, osm: node/3497302610, nameZh: 劍南路 }
+  - { id: br16, osm: node/373400459, nameZh: 西湖 }
+  - { id: br17, osm: node/3501186374, nameZh: 港墘 }
+  - { id: br18, osm: node/3501186375, nameZh: 文德 }
+  - { id: br19, osm: node/2971714589, nameZh: 內湖 }
+  - { id: br20, osm: node/3501186376, nameZh: 大湖公園 }
+  - { id: br21, osm: node/3501186377, nameZh: 葫洲 }
+  - { id: br22, osm: node/3501186378, nameZh: 東湖 }
+  - { id: br23, osm: node/3501186379, nameZh: 南港軟體園區 }
+  - { id: br24, osm: node/3501186380, nameZh: 南港展覽館 } # BR24/BL23
+  - { id: r01, osm: node/4498833449, nameZh: 廣慈/奉天宮, nameEn: null } # OSM 英文名仍標「Under construction」，但官網公告 2026-09-02（115-09-02）通車；查無官方英文寫法，先不顯示英文名
+  - { id: r02, osm: node/3494960745, nameZh: 象山 }
+  - { id: r03, osm: node/9974435156, nameZh: 台北101/世貿 }
+  - { id: r04, osm: node/3494960747, nameZh: 信義安和 }
+  - { id: r06, osm: node/3494960749, nameZh: 大安森林公園 }
+  - { id: r07, osm: node/1940469232, nameZh: 東門 } # R07/O06
+  - { id: r08, osm: node/3494960750, nameZh: 中正紀念堂 } # R08/G10
+  - { id: r09, osm: node/2973163775, nameZh: 台大醫院 }
+  - { id: r10, osm: node/3495094870, nameZh: 台北車站, nameEn: Taipei Main Station } # R10/BL12；OSM 英文為小寫 main station，依官網英文新聞（2026-11-02）寫法
+  - { id: r11, osm: node/3495094871, nameZh: 中山 } # R11/G14
+  - { id: r12, osm: node/3495094872, nameZh: 雙連 }
+  - { id: r13, osm: node/3495094873, nameZh: 民權西路 } # R13/O11
+  - { id: r14, osm: node/3495094874, nameZh: 圓山 }
+  - { id: r15, osm: node/3495094875, nameZh: 劍潭 }
+  - { id: r16, osm: node/3495094876, nameZh: 士林 }
+  - { id: r17, osm: node/3495094877, nameZh: 芝山 }
+  - { id: r18, osm: node/3495094878, nameZh: 明德 }
+  - { id: r19, osm: node/3495094879, nameZh: 石牌 }
+  - { id: r20, osm: node/3495094880, nameZh: 唭哩岸 }
+  - { id: r21, osm: node/3495094881, nameZh: 奇岩 }
+  - { id: r22, osm: node/3495094882, nameZh: 北投 }
+  - { id: r22a, osm: node/269820830, nameZh: 新北投 }
+  - { id: r23, osm: node/3495094883, nameZh: 復興崗 }
+  - { id: r24, osm: node/3495094884, nameZh: 忠義 }
+  - { id: r25, osm: node/3495094885, nameZh: 關渡 }
+  - { id: r26, osm: node/3495094886, nameZh: 竹圍 }
+  - { id: r27, osm: node/3495094887, nameZh: 紅樹林 }
+  - { id: r28, osm: node/3495094888, nameZh: 淡水 }
+  - { id: g01, osm: node/3461854239, nameZh: 新店 }
+  - { id: g02, osm: node/3502209233, nameZh: 新店區公所 }
+  - { id: g03, osm: node/3502209234, nameZh: 七張 }
+  - { id: g03a, osm: node/3800658231, nameZh: 小碧潭 }
+  - { id: g04, osm: node/3502209235, nameZh: 大坪林 }
+  - { id: g05, osm: node/3530915061, nameZh: 景美 }
+  - { id: g06, osm: node/3530915062, nameZh: 萬隆 }
+  - { id: g07, osm: node/3530915063, nameZh: 公館 }
+  - { id: g08, osm: node/253559357, nameZh: 台電大樓 }
+  - { id: g09, osm: node/3812564396, nameZh: 古亭 } # G09/O05
+  - { id: g11, osm: node/3812564399, nameZh: 小南門 }
+  - { id: g12, osm: node/3639530979, nameZh: 西門 } # G12/BL11
+  - { id: g13, osm: node/3263840809, nameZh: 北門 }
+  - { id: g15, osm: node/1493007755, nameZh: 松江南京 } # G15/O08
+  - { id: g17, osm: node/3812564397, nameZh: 台北小巨蛋 }
+  - { id: g18, osm: node/3812564394, nameZh: 南京三民 }
+  - { id: g19, osm: node/3812564404, nameZh: 松山 }
+  - { id: o01, osm: node/3812564395, nameZh: 南勢角 }
+  - { id: o02, osm: node/3812564403, nameZh: 景安 }
+  - { id: o03, osm: node/3800717745, nameZh: 永安市場 }
+  - { id: o04, osm: node/3812564426, nameZh: 頂溪 }
+  - { id: o07, osm: node/3812564401, nameZh: 忠孝新生 } # O07/BL14
+  - { id: o09, osm: node/1493007672, nameZh: 行天宮 }
+  - { id: o10, osm: node/3812564391, nameZh: 中山國小 }
+  - { id: o12, osm: node/3812564398, nameZh: 大橋頭 }
+  - { id: o13, osm: node/3779252951, nameZh: 台北橋 }
+  - { id: o14, osm: node/3812564422, nameZh: 菜寮 }
+  - { id: o15, osm: node/3812564389, nameZh: 三重 }
+  - { id: o16, osm: node/3812564393, nameZh: 先嗇宮 }
+  - { id: o17, osm: node/3812564427, nameZh: 頭前庄 }
+  - { id: o18, osm: node/3812564402, nameZh: 新莊 }
+  - { id: o19, osm: node/3812564424, nameZh: 輔大 }
+  - { id: o20, osm: node/3812564392, nameZh: 丹鳳 }
+  - { id: o21, osm: node/3812564425, nameZh: 迴龍 }
+  - { id: o50, osm: node/3812564390, nameZh: 三重國小 }
+  - { id: o51, osm: node/3812564387, nameZh: 三和國中 }
+  - { id: o52, osm: node/3812564400, nameZh: 徐匯中學 }
+  - { id: o53, osm: node/3812564388, nameZh: 三民高中 }
+  - { id: o54, osm: node/3812564423, nameZh: 蘆洲 }
+  - { id: bl01, osm: node/3639530980, nameZh: 頂埔 }
+  - { id: bl02, osm: node/373399546, nameZh: 永寧 }
+  - { id: bl03, osm: node/373399553, nameZh: 土城 }
+  - { id: bl04, osm: node/3639530951, nameZh: 海山 }
+  - { id: bl05, osm: node/3639530940, nameZh: 亞東醫院 }
+  - { id: bl06, osm: node/3639530943, nameZh: 府中 }
+  - { id: bl07, osm: node/3639530948, nameZh: 板橋 }
+  - { id: bl08, osm: node/3639530946, nameZh: 新埔 }
+  - { id: bl09, osm: node/3639530950, nameZh: 江子翠 }
+  - { id: bl10, osm: node/3639530981, nameZh: 龍山寺 }
+  - { id: bl13, osm: node/3578751641, nameZh: 善導寺 }
+  - { id: bl16, osm: node/3639530945, nameZh: 忠孝敦化 }
+  - { id: bl17, osm: node/3639530942, nameZh: 國父紀念館 }
+  - { id: bl18, osm: node/3512275767, nameZh: 市政府 }
+  - { id: bl19, osm: node/3639530949, nameZh: 永春 }
+  - { id: bl20, osm: node/3639530944, nameZh: 後山埤 }
+  - { id: bl21, osm: node/3639530947, nameZh: 昆陽 }
+  - { id: bl22, osm: node/3639530941, nameZh: 南港 }
+
+lines:
+  - id: br # 路線外部代碼，寫入後不要改
+    nameZh: 文湖線
+    kind: main
+    stations:
+      [
+        br01,
+        br02,
+        br03,
+        br04,
+        br05,
+        br06,
+        br07,
+        br08,
+        br09,
+        br10,
+        br11,
+        br12,
+        br13,
+        br14,
+        br15,
+        br16,
+        br17,
+        br18,
+        br19,
+        br20,
+        br21,
+        br22,
+        br23,
+        br24,
+      ]
+    evidence: 台北捷運官網車站選單的官方代碼順序（2026-12-15）：BR01 動物園 → BR24 南港展覽館
+  - id: r
+    nameZh: 淡水信義線
+    kind: main
+    stations:
+      [
+        r01,
+        r02,
+        r03,
+        r04,
+        br09,
+        r06,
+        r07,
+        r08,
+        r09,
+        r10,
+        r11,
+        r12,
+        r13,
+        r14,
+        r15,
+        r16,
+        r17,
+        r18,
+        r19,
+        r20,
+        r21,
+        r22,
+        r23,
+        r24,
+        r25,
+        r26,
+        r27,
+        r28,
+      ]
+    evidence: 台北捷運官網車站選單的官方代碼順序（2026-12-15）：R01 廣慈/奉天宮 → R28 淡水（R22A 新北投屬新北投支線）；R01 依官網公告 2026-09-02 通車
+  - id: xinbeitou
+    nameZh: 新北投支線
+    kind: branch
+    stations: [r22, r22a]
+    evidence: 台北捷運官網車站選單的官方代碼順序（2026-12-15）：R22 北投、R22A 新北投；分歧站北投與 OSM 路線 relation 2665129（北投 → 新北投）一致
+  - id: g
+    nameZh: 松山新店線
+    kind: main
+    stations:
+      [
+        g01,
+        g02,
+        g03,
+        g04,
+        g05,
+        g06,
+        g07,
+        g08,
+        g09,
+        r08,
+        g11,
+        g12,
+        g13,
+        r11,
+        g15,
+        br11,
+        g17,
+        g18,
+        g19,
+      ]
+    evidence: 台北捷運官網車站選單的官方代碼順序（2026-12-15）：G01 新店 → G19 松山（G03A 小碧潭屬小碧潭支線）
+  - id: xiaobitan
+    nameZh: 小碧潭支線
+    kind: branch
+    stations: [g03, g03a]
+    evidence: 台北捷運官網車站選單的官方代碼順序（2026-12-15）：G03 七張、G03A 小碧潭；分歧站七張與 OSM 路線 relation 4250381（七張 → 小碧潭）一致
+  - id: o
+    nameZh: 中和新蘆線
+    kind: main
+    stations:
+      [
+        o01,
+        o02,
+        o03,
+        o04,
+        g09,
+        r07,
+        o07,
+        g15,
+        o09,
+        o10,
+        r13,
+        o12,
+        o13,
+        o14,
+        o15,
+        o16,
+        o17,
+        o18,
+        o19,
+        o20,
+        o21,
+      ]
+    variants: # BR-14：同一路線兩個末端，各自從南勢角起連續編號
+      - {
+          id: luzhou,
+          stations:
+            [o01, o02, o03, o04, g09, r07, o07, g15, o09, o10, r13, o12, o50, o51, o52, o53, o54],
+        }
+    evidence: 台北捷運官網車站選單的官方代碼順序（2026-12-15）：O01 南勢角 → O21 迴龍；蘆洲端 O50 三重國小 → O54 蘆洲，於 O12 大橋頭分岔，與 OSM 路線 relation 4250354（蘆洲 → 大橋頭 → 南勢角）一致
+  - id: bl
+    nameZh: 板南線
+    kind: main
+    stations:
+      [
+        bl01,
+        bl02,
+        bl03,
+        bl04,
+        bl05,
+        bl06,
+        bl07,
+        bl08,
+        bl09,
+        bl10,
+        g12,
+        r10,
+        bl13,
+        o07,
+        br10,
+        bl16,
+        bl17,
+        bl18,
+        bl19,
+        bl20,
+        bl21,
+        bl22,
+        br24,
+      ]
+    evidence: 台北捷運官網車站選單的官方代碼順序（2026-12-15）：BL01 頂埔 → BL23 南港展覽館
+
+ignoredOsm:
+  - osm: node/1945578205
+    reason: 南港展覽館的板南線月台節點（ref BL23）；與文湖線（BR24）為同一車站，座標採 node/3501186380

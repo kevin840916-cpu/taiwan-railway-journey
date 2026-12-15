@@ -1,0 +1,212 @@
+[
+ {
+  "type": "node",
+  "id": 3738855069,
+  "lat": 23.8741536,
+  "lon": 120.5751947,
+  "tags": {
+   "name": "彰化",
+   "name:zh": "彰化",
+   "name:en": "Changhua",
+   "operator": "台灣高速鐵路股份有限公司",
+   "network": "台灣高鐵",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "train",
+   "wikidata": "Q2790448",
+   "start_date": "2015-12-01"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3833813273,
+  "lat": 24.112099,
+  "lon": 120.6159381,
+  "tags": {
+   "name": "台中",
+   "name:zh": "台中",
+   "name:en": "Taichung",
+   "operator": "台灣高速鐵路股份有限公司",
+   "network": "台灣高鐵",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "train",
+   "wikidata": "Q6142478"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3870631861,
+  "lat": 23.7365203,
+  "lon": 120.4161577,
+  "tags": {
+   "name": "雲林",
+   "name:zh": "雲林",
+   "name:en": "Yunlin",
+   "operator": "台灣高速鐵路股份有限公司",
+   "network": "台灣高鐵",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "train",
+   "wikidata": "Q84032",
+   "start_date": "2015-12-01"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3870833272,
+  "lat": 24.6055644,
+  "lon": 120.8256849,
+  "tags": {
+   "name": "苗栗",
+   "name:zh": "苗栗",
+   "name:en": "Miaoli",
+   "operator": "台灣高速鐵路股份有限公司",
+   "network": "台灣高鐵",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "train",
+   "wikidata": "Q891815",
+   "start_date": "2015-12-01"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3933501987,
+  "lat": 25.047554,
+  "lon": 121.5170503,
+  "tags": {
+   "name": "台北",
+   "name:zh": "台北",
+   "name:en": "Taipei",
+   "operator": "台灣高速鐵路股份有限公司",
+   "network": "台灣高鐵",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "train",
+   "wikidata": "Q700588",
+   "start_date": "2007-03-02"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3933501988,
+  "lat": 22.6872433,
+  "lon": 120.3076744,
+  "tags": {
+   "name": "左營",
+   "name:zh": "左營",
+   "name:en": "Zuoying",
+   "operator": "台灣高速鐵路股份有限公司",
+   "network": "台灣高鐵",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "train",
+   "wikidata": "Q46606019"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3933501989,
+  "lat": 24.8082959,
+  "lon": 121.0402055,
+  "tags": {
+   "name": "新竹",
+   "name:zh": "新竹",
+   "name:en": "Hsinchu",
+   "operator": "台灣高速鐵路股份有限公司",
+   "network": "台灣高鐵",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "train",
+   "wikidata": "Q6148073"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3933530679,
+  "lat": 22.924673,
+  "lon": 120.2864152,
+  "tags": {
+   "name": "台南",
+   "name:zh": "台南",
+   "name:en": "Tainan",
+   "operator": "台灣高速鐵路股份有限公司",
+   "network": "台灣高鐵",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "train",
+   "wikidata": "Q700372"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3933530680,
+  "lat": 23.4592368,
+  "lon": 120.3237915,
+  "tags": {
+   "name": "嘉義",
+   "name:zh": "嘉義",
+   "name:en": "Chiayi",
+   "operator": "台灣高速鐵路股份有限公司",
+   "network": "台灣高鐵",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "train",
+   "wikidata": "Q6141052"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3933530681,
+  "lat": 25.0137054,
+  "lon": 121.4642616,
+  "tags": {
+   "name": "板橋",
+   "name:zh": "板橋",
+   "name:en": "Banqiao",
+   "operator": "台灣高速鐵路股份有限公司",
+   "network": "台灣高鐵",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "train",
+   "wikidata": "Q698107"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4275358087,
+  "lat": 25.0532701,
+  "lon": 121.6073029,
+  "tags": {
+   "name": "南港",
+   "name:zh": "南港",
+   "name:en": "Nangang",
+   "operator": "台灣高速鐵路股份有限公司",
+   "network": "台灣高鐵",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "train",
+   "wikidata": "Q698337",
+   "start_date": "2016-07-01"
+  }
+ },
+ {
+  "type": "node",
+  "id": 6073153485,
+  "lat": 25.0130247,
+  "lon": 121.2148277,
+  "tags": {
+   "name": "桃園",
+   "name:zh": "桃園",
+   "name:en": "Taoyuan",
+   "operator": "台灣高速鐵路股份有限公司",
+   "network": "台灣高鐵",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "train",
+   "wikidata": "Q6146504",
+   "start_date": "2007-01-05"
+  }
+ }
+]

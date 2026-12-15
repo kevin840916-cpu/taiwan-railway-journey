@@ -1,0 +1,40 @@
+# 臺鐵收錄範圍（D-48）：data.gov.tw「臺鐵鐵路里程」資料集的路線名稱 → 是否收錄。
+# 里程資料出現本檔沒有的路線時，匯入會停下，必須先在這裡決定收錄或排除。
+# 只放官方路線名稱、本專案自訂的路線代碼與人工判斷，不含任何私人資料。
+# 2026-12-15 使用者同意：先只收客運路線；貨運、港口、基地側線不收；舊線依 B-6 先不收。
+system: tra
+
+lines:
+  # id 為本專案自訂的路線外部代碼（決定路線 code，寫入後不要改）
+  - { source: 西部幹線, id: western-trunk, kind: main }
+  - { source: 西部幹線 (海線), id: western-trunk-coast, kind: main }
+  - { source: 東部幹線, id: eastern-trunk, kind: main }
+  - { source: 南迴線, id: south-link, kind: main }
+  - { source: 平溪線, id: pingxi, kind: branch }
+  - { source: 深澳線, id: shenao, kind: branch }
+  - { source: 內灣線, id: neiwan, kind: branch }
+  - { source: 六家線, id: liujia, kind: branch }
+  - { source: 集集線, id: jiji, kind: branch }
+  - { source: 沙崙線, id: shalun, kind: branch }
+  - { source: 成追線, id: chengzhui, kind: branch }
+  - { source: 蘇澳新-蘇澳, id: suaoxin-suao, kind: branch }
+
+excludedLines:
+  - { source: 中興一號特種支線, reason: 非客運路線（特種支線） }
+  - { source: 中興二號特種支線, reason: 非客運路線（特種支線） }
+  - { source: 富岡基地側線, reason: 非客運路線（基地側線） }
+  - {
+      source: 潮州基地側線,
+      reason: 非客運路線（基地側線）；其上的「南方小站」是否可一般造訪待使用者確認,
+    }
+  - { source: 樹林調車場出入庫線, reason: 非客運路線（調車場出入庫線） }
+  - { source: 臺中港線, reason: 非客運路線（港口線） }
+  - { source: 高雄港線, reason: 非客運路線（港口線） }
+  - { source: 鼓山-高雄港, reason: 非客運路線（港口線） }
+  - { source: 高雄-高雄港, reason: 非客運路線（港口線） }
+  - { source: 花蓮港線, reason: 非客運路線（港口線） }
+  - { source: 舊山線, reason: 舊線；觀光鐵道先不收錄（B-6） }
+  - { source: 舊臺東線, reason: 舊線；觀光鐵道先不收錄（B-6） }
+
+excludedStations:
+  - { code: "1001", reason: 「臺北-環島」與臺北站座標、里程完全相同，判斷為票務代碼而非實體車站 }

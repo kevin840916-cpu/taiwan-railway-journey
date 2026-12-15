@@ -1,0 +1,11 @@
+{
+  "system": "ntdlrt",
+  "fetchedAt": "2026-12-15T02:28:14.481Z",
+  "endpoint": "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+  "osmBaseTimestamp": "2026-12-15T02:29:16Z",
+  "query": "[out:json][timeout:60];\nnode[\"railway\"=\"station\"][\"network\"=\"新北捷運\"][\"ref\"~\"^V[0-9]+$\"](24.85,121.30,25.22,121.60);\nout tags center;\n",
+  "elementCount": 14,
+  "sha256": "ae1d0dd3e5ad2f8aa93952bae485f8a223a052a52d418eb86173a4cfdfa78e60",
+  "license": "Open Database License (ODbL) 1.0 — https://www.openstreetmap.org/copyright",
+  "attribution": "© OpenStreetMap contributors"
+}

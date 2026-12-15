@@ -175,6 +175,83 @@ describe("2-6 跨系統同名站（BR-20、BR-21）", () => {
   });
 });
 
+describe("2-6 同一來源下不同系統使用相同外部代碼（D-51）", () => {
+  // 例：osm 來源的台中綠線 g 與台北捷運松山新店線 g；高雄捷運 R10 與台北捷運 R10
+  const otherSystemSnapshot = (): NormalizedSnapshotInput => ({
+    sourceCode: TEST_SOURCE,
+    systemCode: TEST_SYSTEM_2,
+    stations: [
+      { externalId: "A01", nameZh: "虛構鐵路甲站", position: { lon: 121.1, lat: 24.1 } },
+      { externalId: "A02", nameZh: "虛構鐵路乙站", position: { lon: 121.11, lat: 24.1 } },
+    ],
+    lines: [{ externalId: "LA", nameZh: "虛構鐵路 A 線" }],
+    lineStations: [
+      { lineExternalId: "LA", seq: 1, stationExternalId: "A01" },
+      { lineExternalId: "LA", seq: 2, stationExternalId: "A02" },
+    ],
+  });
+
+  it("另一系統的同代碼車站與路線各自新增，不改動既有系統", async () => {
+    await withRollback(async (c) => {
+      await insertTestFixtures(c);
+      await runImport(c, fictionalSnapshot(), { decisions });
+
+      const other = await runImport(c, otherSystemSnapshot());
+      // 2 站、1 線、1 組站序、1 路段，全部是新增
+      expect(other.stats).toMatchObject({ inserted: 5, updated: 0, pending: 0, missing: 0 });
+
+      const names = await c.query<{ system: string; station: string; line: string }>(
+        `select sy.code as system, st.name_zh as station, l.name_zh as line
+           from rail.systems sy
+           join rail.stations st on st.system_id = sy.id and st.code = sy.code || '-a01'
+           join rail.lines l on l.system_id = sy.id and l.code = 'la'
+          where sy.code in ($1, $2) order by sy.code`,
+        [TEST_SYSTEM, TEST_SYSTEM_2],
+      );
+      expect(names.rows).toEqual(
+        [
+          { system: TEST_SYSTEM, station: "虛構甲站", line: "虛構 A 線" },
+          { system: TEST_SYSTEM_2, station: "虛構鐵路甲站", line: "虛構鐵路 A 線" },
+        ].sort((a, b) => a.system.localeCompare(b.system)),
+      );
+      expect(
+        await count(
+          c,
+          `select count(*) from ops.source_records where entity_type = 'station' and external_id = 'A01'`,
+        ),
+      ).toBe(2);
+    });
+  });
+
+  it("兩個系統輪流重跑都是 0 新增、0 變更、0 消失", async () => {
+    await withRollback(async (c) => {
+      await insertTestFixtures(c);
+      await runImport(c, fictionalSnapshot(), { decisions });
+      await runImport(c, otherSystemSnapshot());
+      const again1 = await runImport(c, fictionalSnapshot(), { decisions });
+      const again2 = await runImport(c, otherSystemSnapshot());
+      for (const r of [again1, again2]) {
+        expect(r.stats).toMatchObject({ inserted: 0, updated: 0, pending: 0, missing: 0 });
+      }
+    });
+  });
+
+  it("來源紀錄必須帶系統（業者除外）", async () => {
+    await withRollback(async (c) => {
+      await insertTestFixtures(c);
+      await c.query("savepoint no_system");
+      await expect(
+        c.query(
+          `insert into ops.source_records (source_id, entity_type, external_id, payload, payload_hash)
+           select id, 'station', 'Z01', '{}', repeat('0', 64) from ops.data_sources where code = $1`,
+          [TEST_SOURCE],
+        ),
+      ).rejects.toThrow(/source_records_system_required/);
+      await c.query("rollback to savepoint no_system");
+    });
+  });
+});
+
 describe("2-7 來源改名", () => {
   it("舊名進入 station_aliases，code 不變，修訂待審", async () => {
     await withRollback(async (c) => {
@@ -316,8 +393,11 @@ describe("座標變動與可信度", () => {
       const station = await stationByExt(c, "A01");
       // 以低可信度來源（B）登記同一座車站，再嘗試改名
       await c.query(
-        `insert into ops.source_records (source_id, entity_type, external_id, entity_id, payload, payload_hash)
-         select id, 'station', 'X01', $1, $2, repeat('0', 64) from ops.data_sources where code = $3`,
+        `insert into ops.source_records
+           (source_id, system_id, entity_type, external_id, entity_id, payload, payload_hash)
+         select d.id, s.system_id, 'station', 'X01', s.id, $2, repeat('0', 64)
+           from ops.data_sources d, rail.stations s
+          where d.code = $3 and s.id = $1`,
         [station.id, JSON.stringify({ externalId: "X01", nameZh: "虛構甲站" }), TEST_SOURCE_LOW],
       );
       const result = await runImport(c, {
@@ -395,6 +475,59 @@ describe("2-10 資料品質報告", () => {
         stations: 0,
         segments: 0,
       });
+    });
+  });
+});
+
+describe("BR-14 環狀線：最後一站與第一站之間有路段", () => {
+  const loopSnapshot = (): NormalizedSnapshotInput => ({
+    sourceCode: TEST_SOURCE,
+    systemCode: TEST_SYSTEM_2,
+    stations: [
+      { externalId: "L1", nameZh: "虛構環一站", position: { lon: 121.2, lat: 24.2 } },
+      { externalId: "L2", nameZh: "虛構環二站", position: { lon: 121.21, lat: 24.2 } },
+      { externalId: "L3", nameZh: "虛構環三站", position: { lon: 121.21, lat: 24.21 } },
+      { externalId: "L4", nameZh: "虛構環四站", position: { lon: 121.2, lat: 24.21 } },
+    ],
+    lines: [{ externalId: "LOOP", nameZh: "虛構環狀線", lineKind: "loop", isLoop: true }],
+    lineStations: ["L1", "L2", "L3", "L4"].map((ext, i) => ({
+      lineExternalId: "LOOP",
+      seq: i + 1,
+      stationExternalId: ext,
+    })),
+  });
+
+  it("4 站環狀線建立 4 段路段（含 L4→L1），重跑 0 變更", async () => {
+    await withRollback(async (c) => {
+      await insertTestFixtures(c);
+      const first = await runImport(c, loopSnapshot());
+      // 4 站、1 線、1 組站序、4 路段
+      expect(first.stats.inserted).toBe(4 + 1 + 1 + 4);
+      const segs = await c.query<{ a: string; b: string }>(
+        `select sa.name_zh as a, sb.name_zh as b
+           from rail.line_segments ls
+           join rail.lines l on l.id = ls.line_id
+           join rail.segments s on s.id = ls.segment_id
+           join rail.stations sa on sa.id = s.station_a_id
+           join rail.stations sb on sb.id = s.station_b_id
+          where l.code = 'loop' order by ls.seq`,
+      );
+      expect(segs.rows).toHaveLength(4);
+      const last = segs.rows[3];
+      expect([last.a, last.b].sort()).toEqual(["虛構環一站", "虛構環四站"]);
+
+      const again = await runImport(c, loopSnapshot());
+      expect(again.stats).toMatchObject({ inserted: 0, updated: 0, pending: 0, missing: 0 });
+    });
+  });
+
+  it("非環狀線不補首尾路段", async () => {
+    await withRollback(async (c) => {
+      await insertTestFixtures(c);
+      const snap = loopSnapshot();
+      snap.lines = [{ externalId: "LOOP", nameZh: "虛構非環狀線" }];
+      const first = await runImport(c, snap);
+      expect(first.stats.inserted).toBe(4 + 1 + 1 + 3);
     });
   });
 });

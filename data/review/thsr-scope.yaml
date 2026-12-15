@@ -1,0 +1,53 @@
+# 台灣高鐵收錄範圍（D-50）：座標與英文名取自 OpenStreetMap，車站代碼、站名、站序依高鐵官網。
+# 擷取：npm run import -- osm-fetch thsr（結果存 data/sources/osm-thsr/，ODbL）
+# 匯入：npm run import -- osm thsr [--apply]
+# OSM 名稱與 name 不同、OSM 出現範圍檔沒有的元素時，匯入會停下或列入報告，必須先在這裡決定。
+system: thsr
+
+overpassQuery: |
+  [out:json][timeout:60];
+  nwr["railway"="station"]["operator"="台灣高速鐵路股份有限公司"](21.8,119.9,25.4,122.1);
+  out tags center;
+
+# id：高鐵官網（https://www.thsrc.com.tw/ ）訂票區車站選單的 value 轉小寫（例如 NanGang → nangang），寫入後不要改。
+# nameZh：同一選單的顯示文字（2026-12-15 取得）。
+stations:
+  - { id: nangang, osm: node/4275358087, nameZh: 南港 }
+  - { id: taipei, osm: node/3933501987, nameZh: 台北 }
+  - { id: banqiao, osm: node/3933530681, nameZh: 板橋 }
+  - { id: taoyuan, osm: node/6073153485, nameZh: 桃園 }
+  - { id: xinzhu, osm: node/3933501989, nameZh: 新竹 }
+  - { id: miaoli, osm: node/3870833272, nameZh: 苗栗 }
+  - { id: taizhong, osm: node/3833813273, nameZh: 台中 }
+  - { id: zhanghua, osm: node/3738855069, nameZh: 彰化 }
+  - { id: yunlin, osm: node/3870631861, nameZh: 雲林 }
+  - { id: jiayi, osm: node/3933530680, nameZh: 嘉義 }
+  - { id: tainan, osm: node/3933530679, nameZh: 台南 }
+  - { id: zuoying, osm: node/3933501988, nameZh: 左營 }
+
+lines:
+  - id: main # 本專案自訂的路線外部代碼（寫入後不要改）
+    nameZh: 台灣高鐵
+    kind: main
+    stations:
+      [
+        nangang,
+        taipei,
+        banqiao,
+        taoyuan,
+        xinzhu,
+        miaoli,
+        taizhong,
+        zhanghua,
+        yunlin,
+        jiayi,
+        tainan,
+        zuoying,
+      ]
+    evidence: >-
+      2026-12-15 取得高鐵官網首頁（https://www.thsrc.com.tw/ ），訂票區「起程站／到達站」選單（select_location01、select_location02）
+      依序列出 12 站：南港、台北、板橋、桃園、新竹、苗栗、台中、彰化、雲林、嘉義、台南、左營，與 OSM 中業者為
+      「台灣高速鐵路股份有限公司」的 12 個車站一一對應、名稱相同，且由北到南排列。高鐵只有一條路線，官網沒有另外的路線名稱，
+      暫以網站標題「台灣高鐵」命名。
+
+ignoredOsm: []

@@ -33,8 +33,8 @@
       "licenseUrl": "https://www.openstreetmap.org/copyright",
       "attributionText": "© OpenStreetMap contributors，依 ODbL 1.0 提供。",
       "defaultConfidence": "B",
-      "accessNotes": "補線型與缺漏座標。以 Geofabrik 區域檔離線擷取，網站執行期間不呼叫 Overpass。OSM 衍生資料與官方資料分開標示來源。",
-      "lastCheckedOn": "2026-12-14",
+      "accessNotes": "高鐵、捷運、輕軌的車站座標與英文名（D-50）。雲端環境連不到 Geofabrik 與 overpass-api.de（B-8），經 maps.mail.ru 的 Overpass 鏡像擷取；精簡後的擷取檔依 ODbL 放在版控 data/sources/osm-<系統>/。站名、站序依各業者官方資料。網站執行期間不呼叫 Overpass。",
+      "lastCheckedOn": "2026-12-15",
       "sortOrder": 30
     },
     {
@@ -60,6 +60,18 @@
       "accessNotes": "林鐵本線站序依「林鐵本線」時刻表（/0000115，2025-01-10 起適用）與「票價資訊」票價矩陣（/0000119）整理，里程依各車站頁「里程」欄（D-49）；支線名稱依「林鐵支線」頁（/0000300）；祝山線站序與里程依車站頁（/0000097、/0000098、/0000100、/0000101）。原營業里程頁（/0000120）已不存在。以雲端瀏覽器開啟時會被網站防火牆阻擋。",
       "lastCheckedOn": "2026-12-15",
       "sortOrder": 50
+    },
+    {
+      "code": "thsr-official",
+      "name": "台灣高鐵官網",
+      "url": "https://www.thsrc.com.tw/",
+      "license": "未確認：官網未查到開放授權條款；只引用車站名稱與順序等事實資料。",
+      "licenseUrl": null,
+      "attributionText": "車站名稱與順序參考：台灣高鐵官網。",
+      "defaultConfidence": "A",
+      "accessNotes": "高鐵車站代碼、站名、站序依官網訂票區車站選單（D-50）。",
+      "lastCheckedOn": "2026-12-15",
+      "sortOrder": 51
     },
     {
       "code": "taisugar-official",

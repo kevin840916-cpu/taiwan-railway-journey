@@ -3,6 +3,8 @@
 //   npm run import -- datagov-fetch tra                  下載 data.gov.tw 臺鐵資料到 data/raw/（不需金鑰，D-48）
 //   npm run import -- datagov tra [--raw <dir>] [--apply] 依 data/review/tra-scope.yaml 匯入臺鐵
 //   npm run import -- datagov afr [--raw <dir>] [--apply] 依 data/review/afr-scope.yaml 匯入林鐵（原始檔在版控，D-49）
+//   npm run import -- osm-fetch <system>                 以範圍檔的 Overpass 查詢擷取 OSM，存 data/sources/osm-<system>/（D-50）
+//   npm run import -- osm <system> [--apply]             依 data/review/<system>-scope.yaml 匯入 OSM 車站與站序
 //   npm run import -- tdx-fetch <system>                 下載 TDX 原始資料到 data/raw/（需金鑰）
 //   npm run import -- tdx <system> [--raw <dir>] [--apply]
 //   npm run import -- manual <file.yaml> [--apply]
@@ -30,6 +32,13 @@ import {
   renderAfrAppendix,
 } from "./datagov/afr.mts";
 import { runImport, type ImportResult } from "./apply.mts";
+import {
+  fetchOsm,
+  loadOsmScope,
+  normalizeOsm,
+  readOsmSource,
+  renderOsmAppendix,
+} from "./osm/osm.mts";
 import { loadManualFile } from "./manual.mts";
 import type { NormalizedSnapshotInput } from "./model.mts";
 import { collectQuality, renderImportReport, renderQualityReport } from "./report.mts";
@@ -146,6 +155,24 @@ async function main() {
       );
       return;
     }
+    case "osm-fetch": {
+      if (!target) throw new Error("用法：osm-fetch <system>");
+      console.log(`已擷取：${await fetchOsm(target)}`);
+      return;
+    }
+    case "osm": {
+      if (!target) throw new Error("用法：osm <system> [--raw <dir>] [--apply]");
+      const scope = await loadOsmScope(target);
+      const { elements, manifest } = await readOsmSource(target, values.raw);
+      const { snapshot, issues, summary } = normalizeOsm(elements, scope, { manifest });
+      await importSnapshot(
+        snapshot,
+        values.apply,
+        issues,
+        renderOsmAppendix(scope, summary, manifest),
+      );
+      return;
+    }
     case "tdx-fetch": {
       if (!target) throw new Error("用法：tdx-fetch <system>");
       console.log(`已下載：${await fetchSystem(target)}`);
@@ -181,7 +208,7 @@ async function main() {
     }
     default:
       throw new Error(
-        "用法：npm run import -- <datagov-fetch|datagov|tdx-fetch|tdx|manual|quality> …（說明見 scripts/import/cli.mts）",
+        "用法：npm run import -- <datagov-fetch|datagov|osm-fetch|osm|tdx-fetch|tdx|manual|quality> …（說明見 scripts/import/cli.mts）",
       );
   }
 }

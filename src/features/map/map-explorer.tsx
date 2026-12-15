@@ -1,11 +1,12 @@
 "use client";
 
-// 探索地圖（UI_SPEC §1，Phase 3A）：搜尋（含舊站名）、附近車站、圖層、列表檢視、車站面板。
-// 不顯示造訪狀態與統計（Phase 4）；貓咪圖層只有開關與空白狀態（Phase 5 串接）。
+// 探索地圖（UI_SPEC §1）：搜尋（含舊站名）、附近車站、圖層、列表檢視、車站面板。
+// Phase 4：地圖畫好後才取得目前視角的車站狀態（不影響第一次繪製，NFR-01），面板可快速登記造訪。
+// 貓咪圖層只有開關與空白狀態（Phase 5 串接）。
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useId, useMemo, useRef, useState } from "react";
 import {
   Cat,
   Layers,
@@ -19,13 +20,26 @@ import {
   X,
 } from "lucide-react";
 import { UserMenu } from "@/components/layout/user-menu";
+import {
+  STATION_STATUS_LABEL,
+  StationStatusBadge,
+  StationStatusIcon,
+  type StationStatus,
+} from "@/components/station/station-status-badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
+import { saveDefaultView } from "@/data/journal/record-actions";
+import { formatFuzzyDate } from "@/domain/journal/dates";
+import { parseView, type ViewKey } from "@/domain/journal/view";
 import { ALIAS_TYPE_LABELS, searchStations } from "@/domain/rail/search";
+import { useViewer } from "@/features/auth/viewer-context";
+import { QuickVisitForm } from "@/features/records/quick-visit-form";
+import type { MemberOption } from "@/features/records/record-fields";
+import { ViewSwitcher } from "@/features/records/view-switcher";
 import { formatDistance, nearby, type NearbyResult } from "@/domain/rail/nearby";
 import { cn } from "@/lib/utils";
-import type { FocusTarget, GeometryStatus } from "./map-canvas";
+import type { FocusTarget, GeometryStatus, StatusMap } from "./map-canvas";
 import type { MapData, MapGroup, MapStation } from "./map-data";
 
 const MapCanvas = dynamic(() => import("./map-canvas"), {
@@ -50,9 +64,74 @@ type Panel =
 
 const NEARBY_RADIUS_M = 3000;
 
+/** 車站狀態摘要（/api/me/station-status 的一列） */
+export type StatusEntry = {
+  status: StationStatus;
+  visitCount: number;
+  firstOn: string | null;
+  firstPrecision: string | null;
+  lastOn: string | null;
+  lastPrecision: string | null;
+};
+type StatusState =
+  | { state: "loading" }
+  | { state: "error" }
+  | { state: "loaded"; view: ViewKey; byCode: Map<string, StatusEntry>; fallback: boolean };
+
+type StatusTuple = [
+  string,
+  StationStatus,
+  number,
+  string | null,
+  string | null,
+  string | null,
+  string | null,
+];
+
+/** view 為 null 時由伺服器使用者偏好決定（BR-53），回應會帶回實際使用的視角 */
+async function fetchStatuses(view: ViewKey | null, signal: AbortSignal): Promise<StatusState> {
+  try {
+    const qs = view ? `?view=${view}` : "";
+    const res = await fetch(`/api/me/station-status${qs}`, { signal, cache: "no-store" });
+    if (!res.ok) return { state: "error" };
+    const json = (await res.json()) as {
+      view: ViewKey;
+      fallback: boolean;
+      stations: StatusTuple[];
+    };
+    return {
+      state: "loaded",
+      view: json.view,
+      fallback: json.fallback,
+      byCode: new Map(
+        json.stations.map(([code, status, visitCount, firstOn, firstP, lastOn, lastP]) => [
+          code,
+          {
+            status,
+            visitCount,
+            firstOn,
+            firstPrecision: firstP,
+            lastOn,
+            lastPrecision: lastP,
+          },
+        ]),
+      ),
+    };
+  } catch (error) {
+    if ((error as Error).name === "AbortError") throw error;
+    return { state: "error" };
+  }
+}
+
 export function MapExplorer({ data }: { data: MapData }) {
   const searchParams = useSearchParams();
   const pathname = usePathname();
+  // 使用者明確選擇（或網址指定）的視角；null 表示沿用偏好設定。
+  // 不在這裡讀取登入者資料，地圖第一次繪製不必等待（NFR-01）。
+  const [view, setView] = useState<ViewKey | null>(() => parseView(searchParams.get("view")));
+  const [statusState, setStatusState] = useState<StatusState>({ state: "loading" });
+  const [statusKey, setStatusKey] = useState(0);
+  const refreshStatuses = useCallback(() => setStatusKey((k) => k + 1), []);
   const stationByCode = useMemo(() => new Map(data.stations.map((s) => [s.code, s])), [data]);
   const groupByCode = useMemo(() => new Map(data.groups.map((g) => [g.code, g])), [data]);
 
@@ -77,6 +156,28 @@ export function MapExplorer({ data }: { data: MapData }) {
   const [basemapError, setBasemapError] = useState(false);
   const [geometry, setGeometry] = useState<GeometryStatus | null>(null);
   const [ready, setReady] = useState(false);
+
+  // 地圖第一次畫好後才取得狀態；切換視角或登記、復原後重新取得
+  useEffect(() => {
+    if (!ready) return;
+    const ctrl = new AbortController();
+    fetchStatuses(view, ctrl.signal).then(setStatusState, () => {});
+    return () => ctrl.abort();
+  }, [ready, view, statusKey]);
+
+  const statuses: StatusMap | null = useMemo(
+    () =>
+      statusState.state === "loaded"
+        ? new Map([...statusState.byCode].map(([code, e]) => [code, e.status]))
+        : null,
+    [statusState],
+  );
+
+  const changeView = (v: ViewKey) => {
+    setView(v);
+    setStatusState({ state: "loading" });
+    void saveDefaultView(v).catch(() => {});
+  };
   const [focus, setFocus] = useState<FocusTarget | null>(() => {
     const code = searchParams.get("station");
     const st = code ? stationByCode.get(code) : undefined;
@@ -95,9 +196,10 @@ export function MapExplorer({ data }: { data: MapData }) {
     if (visible.length === 1 && hiddenSystems.size > 0) params.set("system", visible[0].code);
     if (catLayer) params.set("layer", "cats");
     else if (historyLayer) params.set("layer", "history");
+    if (view) params.set("view", view);
     const qs = params.toString();
     window.history.replaceState(null, "", qs ? `${pathname}?${qs}` : pathname);
-  }, [selected, hiddenSystems, catLayer, historyLayer, pathname, data.systems, groupByCode]);
+  }, [selected, hiddenSystems, catLayer, historyLayer, pathname, data.systems, groupByCode, view]);
 
   const select = useCallback(
     (sel: Selection, fly = false) => {
@@ -164,6 +266,7 @@ export function MapExplorer({ data }: { data: MapData }) {
       data-basemap-error={basemapError}
       data-geometry={geometry?.state ?? "pending"}
       data-hidden-systems={[...hiddenSystems].sort().join(",")}
+      data-status={statusState.state}
     >
       <h1 className="sr-only">探索地圖</h1>
 
@@ -175,6 +278,7 @@ export function MapExplorer({ data }: { data: MapData }) {
       >
         <MapCanvas
           data={data}
+          statuses={statuses}
           hiddenSystems={hiddenSystems}
           selected={selected}
           focus={focus}
@@ -236,6 +340,33 @@ export function MapExplorer({ data }: { data: MapData }) {
             <UserMenu variant="header" />
           </div>
         </div>
+        {
+          <div className="pointer-events-auto flex flex-wrap items-center gap-2 self-start">
+            <Suspense fallback={null}>
+              <MapViewSwitcher
+                value={view ?? (statusState.state === "loaded" ? statusState.view : null)}
+                onChange={changeView}
+              />
+            </Suspense>
+            {statusState.state === "error" && (
+              <p
+                role="status"
+                className="flex items-center gap-2 rounded-md border bg-card px-3 py-2 text-sm shadow-sm"
+              >
+                <TriangleAlert className="size-4 shrink-0 text-destructive" aria-hidden="true" />
+                造訪狀態暫時無法載入
+                <Button variant="outline" size="sm" className="h-9" onClick={refreshStatuses}>
+                  重試
+                </Button>
+              </p>
+            )}
+            {statusState.state === "loaded" && statusState.fallback && (
+              <p className="rounded-md bg-card/90 px-2 py-1 text-xs text-muted-foreground shadow-sm">
+                另一半加入前，只顯示你的足跡
+              </p>
+            )}
+          </div>
+        }
         {/* 線型檔載入前或失敗時整張圖都是直線；載入後只剩沒有線型的路段以虛線示意 */}
         {!listView && geometry?.state !== "loaded" && (
           <p className="pointer-events-auto self-start rounded-md bg-card/90 px-2 py-1 text-xs text-muted-foreground shadow-sm">
@@ -309,6 +440,8 @@ export function MapExplorer({ data }: { data: MapData }) {
               stationByCode={stationByCode}
               groupByCode={groupByCode}
               catLayer={catLayer}
+              statusState={statusState}
+              onRecorded={refreshStatuses}
             />
           )}
         </SidePanel>
@@ -461,6 +594,20 @@ function LayersPanel(props: {
   const systems = props.data.systems.filter((s) => s.stationCount > 0);
   return (
     <div className="flex flex-col gap-4 text-sm">
+      <div>
+        <p className="mb-1 font-medium">車站狀態（依目前視角）</p>
+        <ul className="grid grid-cols-2 gap-1">
+          {(["unvisited", "passed", "unlocked"] as const).map((st) => (
+            <li key={st} className="flex items-center gap-2">
+              <StationStatusIcon status={st} className="size-4" />
+              {STATION_STATUS_LABEL[st]}
+            </li>
+          ))}
+        </ul>
+        <p className="mt-1 text-xs text-muted-foreground">
+          轉乘群組以膠囊顯示，各站狀態請點開查看。深度探索於 Phase 5 開放。
+        </p>
+      </div>
       <fieldset>
         <legend className="mb-1 font-medium">鐵道系統</legend>
         <ul>
@@ -611,26 +758,28 @@ function SelectionPanel({
   stationByCode,
   groupByCode,
   catLayer,
+  statusState,
+  onRecorded,
 }: {
   selection: Selection;
   stationByCode: Map<string, MapStation>;
   groupByCode: Map<string, MapGroup>;
   catLayer: boolean;
+  statusState: StatusState;
+  onRecorded: () => void;
 }) {
   const group = selection.kind === "group" ? groupByCode.get(selection.code) : undefined;
   const station = selection.kind === "station" ? stationByCode.get(selection.code) : undefined;
-  const footer = (
-    <>
-      <p className="mt-4 rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
-        登入後才會記錄造訪與顯示狀態（Phase 4）。
-      </p>
-      {catLayer && (
-        <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
-          <PawPrint className="size-4" aria-hidden="true" />
-          這裡還沒有貓咪相遇紀錄。
-        </p>
-      )}
-    </>
+  const footer = catLayer && (
+    <p className="mt-3 flex items-center gap-2 text-sm text-muted-foreground">
+      <PawPrint className="size-4" aria-hidden="true" />
+      這裡還沒有貓咪相遇紀錄。
+    </p>
+  );
+  const record = (s: MapStation) => (
+    <Suspense key={s.code} fallback={null}>
+      <StationRecord station={s} statusState={statusState} onRecorded={onRecorded} />
+    </Suspense>
   );
 
   if (group) {
@@ -647,7 +796,8 @@ function SelectionPanel({
             return (
               <li key={code} className="rounded-md border p-3">
                 <StationSummary station={s} />
-                <Button asChild variant="outline" size="sm" className="mt-2">
+                {record(s)}
+                <Button asChild variant="outline" size="sm" className="mt-2 h-11">
                   <Link href={`/stations/${s.code}`}>
                     查看{s.nameZh}（{s.systemName}）車站頁
                   </Link>
@@ -664,10 +814,93 @@ function SelectionPanel({
   return (
     <div>
       <StationSummary station={station} />
-      <Button asChild className="mt-3">
+      {record(station)}
+      <Button asChild variant="outline" className="mt-2 h-11">
         <Link href={`/stations/${station.code}`}>查看車站頁</Link>
       </Button>
       {footer}
+    </div>
+  );
+}
+
+/** 視角切換：需要成員名單（顯示另一半的名字），放在自己的 Suspense 內，不阻擋地圖繪製 */
+function MapViewSwitcher({
+  value,
+  onChange,
+}: {
+  value: ViewKey | null;
+  onChange: (v: ViewKey) => void;
+}) {
+  const viewer = useViewer();
+  if (!viewer) return null;
+  return (
+    <ViewSwitcher
+      value={value ?? viewer.defaultView}
+      onChange={onChange}
+      me={viewer.userId}
+      members={viewer.members}
+    />
+  );
+}
+
+/** 車站在目前視角的狀態、首次／最近造訪與「登記造訪」（UI_SPEC §1 車站 Bottom Sheet 摘要） */
+function StationRecord({
+  station,
+  statusState,
+  onRecorded,
+}: {
+  station: MapStation;
+  statusState: StatusState;
+  onRecorded: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const viewer = useViewer();
+  if (!viewer) return null;
+  const me = viewer.userId;
+  const members: MemberOption[] = viewer.members;
+  const entry = statusState.state === "loaded" ? statusState.byCode.get(station.code) : undefined;
+  const status: StationStatus = entry?.status ?? "unvisited";
+  return (
+    <div className="mt-3 space-y-2" data-testid={`station-record-${station.code}`}>
+      {statusState.state === "loading" && (
+        <p className="text-sm text-muted-foreground">正在載入造訪狀態…</p>
+      )}
+      {statusState.state === "loaded" && (
+        <div className="space-y-1">
+          <StationStatusBadge status={status} />
+          {entry && entry.visitCount > 0 && (
+            <p className="text-sm text-muted-foreground">
+              造訪 {entry.visitCount} 次
+              {entry.firstOn &&
+                `｜首次 ${formatFuzzyDate(entry.firstOn, entry.firstPrecision ?? "day")}`}
+              {entry.lastOn &&
+                entry.visitCount > 1 &&
+                `｜最近 ${formatFuzzyDate(entry.lastOn, entry.lastPrecision ?? "day")}`}
+            </p>
+          )}
+        </div>
+      )}
+      {open ? (
+        <QuickVisitForm
+          station={{
+            code: station.code,
+            nameZh: station.nameZh,
+            systemName: station.systemName,
+            sites: station.sites,
+          }}
+          members={members}
+          me={me}
+          onDone={() => {
+            setOpen(false);
+            onRecorded();
+          }}
+          onCancel={() => setOpen(false)}
+        />
+      ) : (
+        <Button className="h-11" onClick={() => setOpen(true)}>
+          登記造訪
+        </Button>
+      )}
     </div>
   );
 }

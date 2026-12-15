@@ -192,6 +192,29 @@ describe("record_ride", () => {
     });
   });
 
+  it("ride_path 依搭乘順序還原車站（含反向路段）；非成員看不到", async () => {
+    await withRollback(async (c) => {
+      const f = await createJournalFixture(c);
+      const ride = await mustAsUser(c, USER_A, () =>
+        recordRide(c, f, ["m3", "m2", "m1"], [USER_A]),
+      );
+      const path = await mustAsUser(c, USER_B, async () => {
+        const { rows } = await c.query(`select system_code, stations from journal.ride_path($1)`, [
+          ride,
+        ]);
+        return rows;
+      });
+      expect(path).toEqual([
+        { system_code: "test-metro", stations: ["test-m3", "test-m2", "test-m1"] },
+      ]);
+      const byC = await mustAsUser(c, USER_C, async () => {
+        const { rows } = await c.query(`select * from journal.ride_path($1)`, [ride]);
+        return rows;
+      });
+      expect(byC).toEqual([]);
+    });
+  });
+
   it("不勾選同時登記時，上下車站只算曾經過", async () => {
     await withRollback(async (c) => {
       const f = await createJournalFixture(c);

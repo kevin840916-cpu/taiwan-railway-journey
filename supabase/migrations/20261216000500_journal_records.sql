@@ -69,6 +69,36 @@ begin
 end;
 $$;
 
+create or replace function journal.station_code_by_id(p_id uuid)
+returns text
+language sql
+stable
+set search_path = ''
+as $$
+  select code from rail.stations where id = p_id;
+$$;
+
+-- 乘車的車站順序（上車站＋每個路段的下一站）。以呼叫者身分執行，看不到的乘車回傳空結果。
+create or replace function journal.ride_path(p_ride_id uuid)
+returns table (system_code text, stations text[])
+language sql
+stable
+set search_path = ''
+as $$
+  select sy.code,
+         array[bs.code]
+           || array_agg(case when rs.direction = 'a_to_b' then stb.code else sta.code end order by rs.seq)
+    from journal.train_rides r
+    join rail.systems sy on sy.id = r.system_id
+    join rail.stations bs on bs.id = r.board_station_id
+    join journal.ride_segments rs on rs.ride_id = r.id
+    join rail.segments sg on sg.id = rs.segment_id
+    join rail.stations sta on sta.id = sg.station_a_id
+    join rail.stations stb on stb.id = sg.station_b_id
+   where r.id = p_ride_id
+   group by sy.code, bs.code;
+$$;
+
 -- 參與者：去除重複後至少一位（成員身分由複合 FK 檢查，BR-50）。
 create or replace function journal.normalize_participants(p_participants uuid[])
 returns uuid[]
@@ -308,6 +338,8 @@ revoke all on function journal.site_keys(uuid) from public;
 revoke all on function journal.resolve_site(uuid, text) from public;
 revoke all on function journal.station_id_by_code(text) from public;
 revoke all on function journal.normalize_participants(uuid[]) from public;
+revoke all on function journal.station_code_by_id(uuid) from public;
+revoke all on function journal.ride_path(uuid) from public;
 revoke all on function journal.record_visit(uuid, text, text, date, text, uuid[], text, text, text, uuid) from public;
 revoke all on function journal.update_visit(uuid, text, date, text, uuid[], text, text) from public;
 revoke all on function journal.record_ride(uuid, text, text[], date, text, uuid[], boolean, text, text, text) from public;
@@ -318,6 +350,8 @@ grant execute on function journal.site_keys(uuid) to authenticated, service_role
 grant execute on function journal.resolve_site(uuid, text) to authenticated, service_role;
 grant execute on function journal.station_id_by_code(text) to authenticated, service_role;
 grant execute on function journal.normalize_participants(uuid[]) to authenticated, service_role;
+grant execute on function journal.station_code_by_id(uuid) to authenticated, service_role;
+grant execute on function journal.ride_path(uuid) to authenticated, service_role;
 grant execute on function journal.record_visit(uuid, text, text, date, text, uuid[], text, text, text, uuid)
   to authenticated, service_role;
 grant execute on function journal.update_visit(uuid, text, date, text, uuid[], text, text)

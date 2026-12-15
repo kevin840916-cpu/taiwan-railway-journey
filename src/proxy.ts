@@ -10,6 +10,13 @@ export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   if (isPublicPath(pathname) || userId) return response;
 
+  // API 不導向登入頁（呼叫端是程式，不是瀏覽器頁面），直接回 401。
+  if (pathname.startsWith("/api/")) {
+    const res = NextResponse.json({ error: "unauthenticated" }, { status: 401 });
+    for (const cookie of response.cookies.getAll()) res.cookies.set(cookie);
+    return res;
+  }
+
   const login = new URL("/login", request.url);
   if (pathname !== "/") login.searchParams.set("next", `${pathname}${search}`);
   const redirect = NextResponse.redirect(login);

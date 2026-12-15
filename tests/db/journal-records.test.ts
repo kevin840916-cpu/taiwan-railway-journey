@@ -218,7 +218,7 @@ describe("record_ride", () => {
   it("相鄰兩站沒有路段、系統不存在或只有一站時失敗，整筆不留下", async () => {
     await withRollback(async (c) => {
       const f = await createJournalFixture(c);
-      for (const fn of [
+      const attempts: Array<() => Promise<unknown>> = [
         () => recordRide(c, f, ["m1", "m3"], [USER_A]),
         () => recordRide(c, f, ["m1"], [USER_A]),
         () =>
@@ -226,7 +226,8 @@ describe("record_ride", () => {
             `select journal.record_ride($1, 'nope', array['test-m1','test-m2'], '2026-03-01', 'day', $2::uuid[])`,
             [f.ws, [USER_A]],
           ),
-      ]) {
+      ];
+      for (const fn of attempts) {
         expect((await asUser(c, USER_A, fn)).ok).toBe(false);
       }
       const { rows } = await c.query(`select count(*)::int as n from journal.train_rides`);

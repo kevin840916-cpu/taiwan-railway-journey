@@ -284,6 +284,14 @@
       // },
 
       // Uncomment to customize email template
+      // 登入只用 6 位數驗證碼（D-20）：寄信範本只放驗證碼，不放登入連結。
+      // 正式專案在 Supabase 後台 Authentication → Email Templates 套用相同內容（SECURITY.md 清單）。
+      "template": {
+        "magic_link": {
+          "subject": "我們的鐵道日記：登入驗證碼",
+          "content_path": "./supabase/templates/otp.html",
+        },
+      },
       // "template": {
       //   "invite": {
       //     "subject": "You have been invited",

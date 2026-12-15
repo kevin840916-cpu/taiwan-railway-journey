@@ -14,7 +14,7 @@
 | 照片網址外流 | 照片外洩 | 私有 bucket + 短效簽名網址，不使用公開網址 |
 | 照片 EXIF 洩漏住家位置 | 位置外洩 | 上傳時預設移除 EXIF GPS |
 | API 金鑰提交至 Git | 金鑰濫用、費用 | `.gitignore`、環境變數、提交前檢查 |
-| service role key 外洩到瀏覽器 | 全資料庫失守 | service role 只在伺服器端與匯入腳本使用，不加 `NEXT_PUBLIC_` 前綴 |
+| 秘密金鑰（secret key，舊稱 service role key）外洩到瀏覽器 | 全資料庫失守 | 只在伺服器端與部署腳本使用，不加 `NEXT_PUBLIC_` 前綴 |
 | 邀請連結被轉傳 | 陌生人加入 | 單次使用、7 天到期、可撤銷、只存雜湊 |
 | 雲端免費方案無備份 | 資料遺失 | 自行排程匯出（§9） |
 | 帳號被盜 | 資料被刪 | 軟刪除 30 天、定期備份、重要操作二次確認 |
@@ -146,8 +146,8 @@ create policy visits_delete on journal.station_visits
 
 | 機密 | 存放位置 | 可見範圍 |
 |---|---|---|
-| Supabase URL、anon key | Vercel 環境變數（`NEXT_PUBLIC_`） | 瀏覽器（anon key 本身受 RLS 保護） |
-| Supabase service role key | Vercel 伺服器環境變數、GitHub Actions Secrets | 僅伺服器、匯入腳本 |
+| `SUPABASE_URL`、`SUPABASE_PUBLISHABLE_KEY`（舊稱 anon key） | Vercel 伺服器環境變數（不加 `NEXT_PUBLIC_`，D-61） | 僅伺服器；私人資料一律由伺服器讀寫，瀏覽器不直接連 Supabase |
+| `SUPABASE_SECRET_KEY`（舊稱 service role key） | Vercel 伺服器環境變數、GitHub Actions Secrets | 僅伺服器（邀請接受）、`bootstrap:owner` |
 | TDX client_id / client_secret | Claude Code 雲端環境秘密或 GitHub Actions Secrets | 僅匯入腳本 |
 | 資料庫連線字串 `DATABASE_URL`（Phase 2 匯入腳本） | 雲端環境秘密；本機與 CI 只用拋棄式資料庫（無密碼或測試密碼） | 僅匯入腳本與資料庫測試；網站程式不使用 |
 | R2 金鑰（若採用） | 伺服器環境變數 | 僅伺服器 |

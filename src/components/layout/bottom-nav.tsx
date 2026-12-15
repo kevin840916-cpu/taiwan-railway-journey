@@ -9,8 +9,7 @@ import { PRIMARY_NAV, isNavActive } from "@/lib/navigation";
  * 手機底部五格導覽（< 768px）。每格 ≥ 44×44px，圖示＋文字，
  * 底部加上安全區域內距（DESIGN_SYSTEM §5）。
  */
-// 動態網址（例如 /visits/[visitId]）無法預先繪製網址資料，外框以 Suspense 包住，
-// 等待期間先畫不標示目前位置的導覽（pathname = ""）。
+// 讀取目前網址的版本；Suspense 替代畫面用 pathname = ""（見 AppShell deferNav）。
 export function BottomNavLive() {
   return <BottomNav pathname={usePathname()} />;
 }

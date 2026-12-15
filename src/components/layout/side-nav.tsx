@@ -47,8 +47,7 @@ function writeCollapsed(value: boolean) {
  * - md（平板）：固定收合為 72px 圖示列。
  * - lg（桌面）：預設展開 240px，可收合為 72px。
  */
-// 動態網址（例如 /visits/[visitId]）無法預先繪製網址資料，外框以 Suspense 包住，
-// 等待期間先畫不標示目前位置的導覽（pathname = ""）。
+// 讀取目前網址的版本；Suspense 替代畫面用 pathname = ""（見 AppShell deferNav）。
 export function SideNavLive() {
   return <SideNav pathname={usePathname()} />;
 }

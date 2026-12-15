@@ -18,22 +18,24 @@ export default function SettingsPage() {
         title="設定"
         description="帳號、共享空間與資料管理。資料匯出與備份在 Phase 7 提供。"
       />
-      <ul className="mx-4 divide-y rounded-xl border bg-card md:mx-8 md:max-w-xl">
-        {ITEMS.map((item) => (
-          <li key={item.href}>
-            <Link
-              href={item.href}
-              className="flex min-h-14 items-center gap-3 px-4 py-3 hover:bg-muted/50"
-            >
-              <span className="flex-1">
-                <span className="block font-medium">{item.title}</span>
-                <span className="block text-sm text-muted-foreground">{item.description}</span>
-              </span>
-              <ChevronRightIcon aria-hidden="true" className="size-5 text-muted-foreground" />
-            </Link>
-          </li>
-        ))}
-      </ul>
+      <section aria-label="設定項目">
+        <ul className="mx-4 divide-y rounded-xl border bg-card md:mx-8 md:max-w-xl">
+          {ITEMS.map((item) => (
+            <li key={item.href}>
+              <Link
+                href={item.href}
+                className="flex min-h-14 items-center gap-3 px-4 py-3 hover:bg-muted/50"
+              >
+                <span className="flex-1">
+                  <span className="block font-medium">{item.title}</span>
+                  <span className="block text-sm text-muted-foreground">{item.description}</span>
+                </span>
+                <ChevronRightIcon aria-hidden="true" className="size-5 text-muted-foreground" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </Page>
   );
 }

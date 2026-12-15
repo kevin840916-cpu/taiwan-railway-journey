@@ -51,7 +51,7 @@ test.describe("桌面", () => {
     await box.press("Enter");
     const panel = page.getByRole("complementary", { name: "車站資訊" });
     await expect(panel).toContainText("臺東");
-    await expect(panel).toContainText("登入後才會記錄造訪");
+    await expect(panel.getByRole("button", { name: "登記造訪" })).toBeVisible();
     await expect(page).toHaveURL(/station=tra-/);
   });
 

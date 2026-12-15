@@ -7,7 +7,23 @@ import { SideNav, SideNavLive } from "./side-nav";
  * 應用程式外框：跳至主要內容連結、側邊導覽（≥ md）、主要內容、底部導覽（< md）。
  * 手機底部預留導覽列＋安全區域高度，避免內容被遮住。
  */
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ children, deferNav }: { children: ReactNode; deferNav?: boolean }) {
+  // deferNav：網址含建置時無法列出的參數時，usePathname 會暫停；只在這種頁面包 Suspense，
+  // 等待期間先畫不標示目前位置的導覽。其他頁面直接繪製，避免替換時閃爍。
+  const side = deferNav ? (
+    <Suspense fallback={<SideNav pathname="" />}>
+      <SideNavLive />
+    </Suspense>
+  ) : (
+    <SideNavLive />
+  );
+  const bottom = deferNav ? (
+    <Suspense fallback={<BottomNav pathname="" />}>
+      <BottomNavLive />
+    </Suspense>
+  ) : (
+    <BottomNavLive />
+  );
   return (
     <div className="flex min-h-dvh">
       <a
@@ -16,9 +32,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         跳至主要內容
       </a>
-      <Suspense fallback={<SideNav pathname="" />}>
-        <SideNavLive />
-      </Suspense>
+      {side}
       <main
         id="main-content"
         tabIndex={-1}
@@ -27,9 +41,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {children}
       </main>
       <RecordFab />
-      <Suspense fallback={<BottomNav pathname="" />}>
-        <BottomNavLive />
-      </Suspense>
+      {bottom}
     </div>
   );
 }

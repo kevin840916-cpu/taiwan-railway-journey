@@ -32,6 +32,8 @@ service-account*.json
 # ===== 測試輸出 =====
 coverage/
 playwright-report/
+# E2E 測試帳號的登入 Session（只對本機 Supabase 有效，仍不進版控）
+tests/e2e/.auth/
 test-results/
 blob-report/
 .vitest/
@@ -43,6 +45,8 @@ exports/
 backups/
 *.dump
 *.sql.gz
+# 唯一例外：鐵道主資料（公開資料，不含任何 journal 私人資料），供 CI 與正式專案載入（D-61）
+!supabase/data/rail-ops-data.sql.gz
 *.backup
 media-uploads/
 

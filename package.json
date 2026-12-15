@@ -52,6 +52,7 @@
     "playwright-core": "1.63.0",
     "prettier": "^3.10.3",
     "prettier-plugin-tailwindcss": "^0.8.1",
+    "supabase": "^3.6.0",
     "tailwindcss": "4.3.3",
     "typescript": "~6.0.0",
     "vitest": "^5.1.2",

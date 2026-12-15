@@ -31,7 +31,7 @@
 | `/lines/[system]` | member | 系統總覽、完成率 | ② | 3 |
 | `/lines/[system]/[line]` | member | 路線完整站序、完乘率、未造訪車站 | ② | 3 |
 | `/stations/[code]` | member | 車站專屬頁 | — | 3 主資料／4 紀錄 |
-| `/stations/[code]/sites/[siteId]` | member | 歷史站址專屬頁 | — | 3 |
+| `/stations/[code]/sites/[siteKey]` | member | 站址專屬頁（`siteKey`：`current` 或 `<角色>-<序號>`，不暴露資料庫 UUID） | — | 3 |
 | `/trips` | member | **旅行日誌**列表 | ③ | 1 殼／5 |
 | `/trips/calendar` | member | 日曆檢視 | ③ | 5 |
 | `/trips/new` | member | 新增旅行（含歷史補登） | ③ | 5 |
@@ -77,9 +77,9 @@
 | 路徑 | 方法 | 權限 | 說明 | Phase |
 |---|---|---|---|---|
 | `/api/health` | GET | public | 健康檢查，不回傳任何資料 | 1 |
-| `/api/stations/nearby` | GET | member | `?lat=&lng=&radius=`，不記錄座標 | 3 |
-| `/api/stations/search` | GET | member | 現行與歷史站名搜尋 | 3 |
-| `/api/geo/lines/[system]` | GET | member | 路線與路段 GeoJSON（可快取） | 3 |
+| ~~`/api/stations/nearby`~~ | — | — | **不建立**：改在瀏覽器以靜態資料計算，使用者座標不送出（D-56） | — |
+| ~~`/api/stations/search`~~ | — | — | **不建立**：改在瀏覽器搜尋（D-56） | — |
+| ~~`/api/geo/lines/[system]`~~ | — | — | **3A 不建立**：路線與車站隨頁面以靜態資料提供（D-53）；Phase 4 改讀 Supabase 時再評估 | — |
 | `/api/cats/by-station` | GET | member | 地圖貓咪圖層：`station_id → 貓咪數`，**不含精確相遇座標**（BR-111） | 3 介面／5 資料 |
 | `/api/media/upload-url` | POST | member | 簽發上傳 URL | 5 |
 | `/api/media/[mediaId]` | GET | member | 302 至短效簽名網址 | 5 |

@@ -189,6 +189,8 @@ flowchart TD
 - 讀取：Server Components 直接透過 `data/` 查詢（使用者 JWT，RLS 生效）。
 - 寫入：Server Actions → Zod 驗證 → 成員檢查 → `data/` 寫入 → `revalidatePath`／`revalidateTag`。
 - 地圖 GeoJSON：鐵道主資料變動頻率低，Route Handler 回傳並設定快取標頭（只含主資料，不含私人狀態）；私人狀態另以小型 JSON（station_id → status）疊加。
+- **Phase 3A 實際做法（D-53、D-56）**：`npm run export:rail` 從容器資料庫匯出 `src/data/rail/generated/rail-network.json`（進版控）→ `src/data/rail/network.ts` 以 zod 驗證並建立索引 → 路線頁、車站頁在建置時靜態產生（548 站、33 條路線）；地圖頁把精簡後的車站與路線資料交給瀏覽器，搜尋與附近車站在瀏覽器計算。沒有 API 路由、沒有資料庫連線。Phase 4 只替換 `data/rail/network.ts` 的讀取來源。
+- **MapLibre**：只在 `/map` 以 `next/dynamic`（`ssr: false`）載入；worker 由 `scripts/copy-maplibre-worker.mjs` 在 `predev`／`prebuild` 複製到 `public/vendor/`（D-58）。
 
 ---
 
@@ -213,7 +215,7 @@ flowchart TD
 | **自託管 Protomaps PMTiles** | 儲存費（台灣範圍檔案放 R2 等，可能在免費額度內） | 不需 | 可用 `pmtiles extract --bbox` 切出台灣、`--maxzoom` 控制大小；圖磚為 ODbL Produced Work，須署名 OSM | 需自行產生與更新底圖檔、準備字型檔 |
 | MapTiler Free | $0 | **需要**（前端暴露） | 限測試、個人或非商業用途；Sessions 5k／月、API requests 100k／月，超量暫停到下月；須顯示 MapTiler logo | 額度與金鑰管理 |
 
-推薦：Phase 3 先用 **OpenFreeMap**（免金鑰、條款允許），正式上線前評估改為**自託管 PMTiles** 以消除對公益服務的依賴。最終由 D-13 決定。鐵道圖層一律使用自己的資料（GeoJSON），不依賴底圖中的鐵道。繁體中文標籤顯示需於 Phase 3 實測。
+推薦：Phase 3 先用 **OpenFreeMap**（免金鑰、條款允許），正式上線前評估改為**自託管 PMTiles** 以消除對公益服務的依賴。最終由 D-13 決定。鐵道圖層一律使用自己的資料（GeoJSON），不依賴底圖中的鐵道。繁體中文標籤顯示需於 Phase 3 實測。**3A 實測**：positron 樣式改用 `name:zh-Hant` 標籤、中文字形由瀏覽器字型繪製，顯示正常（D-13、D-58）。
 
 ---
 

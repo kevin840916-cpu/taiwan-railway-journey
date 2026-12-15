@@ -65,7 +65,10 @@
 | D-53 | Phase 3 網站讀版控內的靜態鐵道資料；Supabase 延到 Phase 4 | ✅ | — |
 | D-54 | Phase 3 拆成 3A（地圖、搜尋、路線頁、車站頁，路線以直線示意）與 3B（軌道線型、里程估算） | ✅ | — |
 | D-55 | 轉乘群組：程式列候選、使用者在審核檔決定後才寫入；舊站名別名同樣經審核檔 | ✅ | — |
-| D-56 | 附近車站與搜尋在瀏覽器端計算，使用者座標不送出；取代原規劃的 API 路由 | 🟢 | Phase 3A |
+| D-56 | 附近車站與搜尋在瀏覽器端計算，使用者座標不送出；取代原規劃的 API 路由 | 🟢 | Phase 3A（已實作） |
+| D-57 | 不存在的車站／路線網址：顯示找不到畫面＋noindex，HTTP 狀態為 200（Next.js Cache Components 行為） | 🟢 | Phase 4 前可改 |
+| D-58 | 地圖實作：MapLibre worker 自行提供、OpenFreeMap positron 樣式改顯示中文、3A 路線不透明 | 🟢 | Phase 3B |
+| D-59 | NFR-01 依 3-8 量測修正（Slow 4G 下地圖完整繪製約 9 秒） | 🟡 | Phase 3B 前 |
 
 ---
 
@@ -139,6 +142,7 @@
 - **選項**：自託管 PMTiles／OpenFreeMap／MapTiler 免費層（見 [ARCHITECTURE.md §6](./ARCHITECTURE.md#6-地圖與圖磚方案)）。
 - **已查證**：OpenFreeMap 條款（2026-11-24 版）允許免費、無請求上限、可商用、免金鑰，但無 SLA；Protomaps PMTiles 可自行切出台灣範圍自託管；MapTiler Free 需金鑰且限非商業。
 - **推薦**：開發期用 OpenFreeMap，正式期評估自託管 PMTiles。需實測繁體中文字型（glyphs）顯示。
+- **3A 實測（2026-12-15）**：採用 positron 樣式（淺色、低飽和，鐵道圖層比較清楚）；地名改用 `name:zh-Hant`，沒有時退回 `name`；中文字形由瀏覽器字型繪製（`localIdeographFontFamily`），截圖確認繁體中文正常。見 D-58。
 
 ### D-14 環狀線起訖同站 🟡
 - **問題**：例如沿環狀線繞一圈回到原站，或臺鐵環島。
@@ -478,6 +482,26 @@
 - ROUTES 原規劃的 `/api/stations/nearby`、`/api/stations/search` 等 API 路由改為在瀏覽器以靜態資料計算。
 - **理由**：使用者座標不必送到伺服器（更符合 SECURITY 的位置隱私）；548 站資料量小；不需要後端服務。
 - 定位只在使用者按下「附近車站」時請求一次，不持續追蹤（BR-50）。
+- **3A 已實作**：E2E 驗證定位後沒有任何請求帶有使用者座標（驗收 3-3）。
+
+### D-57 不存在的車站／路線網址回 200＋找不到畫面 🟢
+- **現象**：Next.js 16 開啟 Cache Components 後，動態路由會先送出預先產生的外框（HTTP 200），再串流「找不到這一站」畫面，並加上 `<meta name="robots" content="noindex">`。官方文件明載此行為（`file-conventions/loading.md`「Status codes」）。
+- **決定**：接受。畫面正確、不會被索引；網站本來就禁止索引（robots.txt＋noindex），也只給兩人使用。E2E 驗證找不到畫面與 noindex，而不是狀態碼。
+- **若要改成真正的 404**：在 Proxy 比對車站代碼清單後回 404（官方建議做法）。Phase 4 加上登入保護時可一併評估。
+
+### D-58 地圖實作細節 🟢
+- **MapLibre worker**：MapLibre GL 6 的 worker 是獨立檔案。`predev`／`prebuild` 執行 `scripts/copy-maplibre-worker.mjs`，複製到 `public/vendor/maplibre-gl-worker-<版本>.mjs`（不進版控），程式以 `setWorkerUrl` 指定。不使用 CDN，避免外部依賴。
+- **底圖樣式**：OpenFreeMap positron；8 秒內取不到樣式或樣式出錯時，改用純色背景，鐵道圖層照常顯示（驗收 3-7）。
+- **3A 路線顏色**：路線用「未造訪」灰色且不透明。DESIGN_SYSTEM §8 的 60% 透明度是相對於「已搭乘」上色而言，3A 沒有搭乘紀錄，透明會讓路線難以辨識；Phase 4 有搭乘圖層時再依規格調整。
+- **轉乘群組**：地圖上以膠囊圖示取代各站點位，點開列出各系統車站與各自的車站頁連結。
+
+### D-59 NFR-01 依量測修正 🟡（需使用者決定，Phase 3B 前）
+- **量測（2026-12-15，`scripts/perf/map-tti.mjs`，iPhone 13 模擬，CPU 4 倍降速，各 3 次）**：
+  - Slow 4G（Lighthouse 行動版預設：RTT 150ms、1.6 Mbps）：搜尋列可用 3.1～3.2 秒；地圖完整繪製 8.8～9.2 秒。
+  - Fast 4G（RTT 60ms、9 Mbps）：搜尋列可用 1.0～1.1 秒；地圖完整繪製 3.5～3.9 秒。
+- **拆解（Slow 4G）**：擋掉底圖後地圖繪製約 5.5 秒，所以底圖（樣式、字型、圖磚）約佔 3.5 秒；MapLibre 程式（壓縮後約 290 KB）與 worker（約 150 KB）約佔 2～3 秒；只有 CPU 降速、網路不限速時約 3.3 秒。
+- **NFR-01 原文**：手機 4G 下地圖頁首次可互動 ≤ 4 秒（Phase 3 量測後修正）。
+- **建議修正**：改為「Fast 4G 模擬下地圖完整繪製 ≤ 4 秒；Slow 4G 模擬下搜尋與列表 ≤ 4 秒可用、地圖 ≤ 10 秒完整繪製」。若要求 Slow 4G 也在 4 秒內完整繪製，需要自託管較小的底圖（PMTiles）並延後載入底圖，屬 3B 以後的工作。
 
 ---
 

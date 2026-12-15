@@ -149,10 +149,11 @@
   --color-status-unlocked-strong: var(--status-unlocked-strong);
   --color-status-explored: var(--status-explored);
 
-  /* 字體（DESIGN_SYSTEM §3）：拉丁字母與數字用 Inter，中文落到 Noto */
+  /* 字體（DESIGN_SYSTEM §3、D-34）：拉丁字母與數字用 Inter；中文使用裝置內建黑體，
+     不下載中文網頁字型。依序：Apple、Windows、Android／Linux、通用 */
   --font-sans:
-    var(--font-inter), var(--font-noto-sans-tc), "PingFang TC", "Microsoft JhengHei", system-ui,
-    sans-serif;
+    var(--font-inter), "PingFang TC", "Heiti TC", "Microsoft JhengHei", "Noto Sans CJK TC",
+    "Noto Sans TC", "Source Han Sans TC", system-ui, sans-serif;
   --font-serif: var(--font-noto-serif-tc), "Songti TC", "PMingLiU", serif;
   --font-heading: var(--font-sans);
   --font-num: var(--font-inter), system-ui, sans-serif;

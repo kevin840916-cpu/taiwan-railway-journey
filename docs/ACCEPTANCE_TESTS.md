@@ -37,6 +37,7 @@
 | 1-8 | `prefers-reduced-motion: reduce` 時無轉場動畫 | Playwright emulateMedia |
 | 1-9 | 安全區域：iPhone 模擬下底部導覽不被 Home Indicator 遮擋 | Playwright devices |
 | 1-10 | `.env.example` 存在且無任何值；機密掃描於 CI 通過 | CI |
+| 1-11 | 首屏字型傳輸量 ≤ 300KB（手機 `/map`、`/trips`，桌面 `/map`），不下載中文黑體網頁字型（D-34） | Playwright（`tests/e2e/fonts.spec.ts`） |
 
 ### Phase 1 驗收結果（2026-12-14，雲端容器實測）
 
@@ -52,8 +53,9 @@
 | 1-8 | ✅ | E2E 模擬 `prefers-reduced-motion: reduce`，導覽連結轉場時間 ≤ 0.0001 秒 |
 | 1-9 | 🟡 部分通過 | E2E 驗證 `viewport-fit=cover` 與底部導覽 `max(12px, env(safe-area-inset-bottom))` 內距已套用。**Chromium 無法模擬 iPhone 實際的安全區域數值**，Home Indicator 是否遮擋需使用者以 iPhone Safari 實機目視確認（Phase 7 部署前或可預覽時） |
 | 1-10 | ✅ | `.env.example` 只有變數名稱、無任何值；GitHub Actions gitleaks 工作成功；本機以 gitleaks 8.30.0 掃描 Git 歷史 0 件。工作目錄另有 12 件命中，全部位於被 `.gitignore` 排除的 `.next/` 建置快取（Next.js 本機產生的預覽金鑰），不會提交 |
+| 1-11 | ✅（2026-12-14 D-34 後追加） | 手機 `/map` 約 47KB、手機 `/trips` 約 273KB、桌面 `/map` 約 268KB；頁面未宣告 Noto Sans TC；回憶模式標題為 Noto Serif TC |
 
-測試數量：Vitest 41 項、Playwright 38 項（含 axe 12 項），全部通過；Playwright 全套連續執行 3 輪（114 次）無失敗。
+測試數量：Vitest 41 項、Playwright 38 項（含 axe 12 項），全部通過；Playwright 全套連續執行 3 輪（114 次）無失敗。D-34 追加字型測試 5 項後，Playwright 共 43 項全部通過。
 
 ---
 

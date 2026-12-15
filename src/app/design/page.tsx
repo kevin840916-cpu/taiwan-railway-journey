@@ -90,7 +90,7 @@ export default function DesignPage() {
         <h2 id="sec-type" className="text-xl font-bold">
           字體
         </h2>
-        <p className="text-base">Noto Sans TC：一站一故事，一起走遍台灣。</p>
+        <p className="text-base">裝置內建黑體（介面）：一站一故事，一起走遍台灣。</p>
         <p className="font-serif text-2xl font-bold">Noto Serif TC：平溪線的午後</p>
         <p className="font-num text-stat font-bold tabular-nums">
           Inter 0123456789 km %（字樣範例，非統計）

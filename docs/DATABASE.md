@@ -764,6 +764,6 @@ WHERE v.workspace_id = $1 AND v.deleted_at IS NULL
 
 - 本機：`npm run db:local -- start`（容器內拋棄式 PostgreSQL + PostGIS）→ `npm run db:reset`（移除 `rail`／`ops` 後依序套用全部 migration 與系統種子；只接受 localhost）→ `npm run test:db`。
 - 系統種子：`npm run db:seed`（`ops.data_sources`、`rail.operators`、`rail.systems`，以 `code` upsert，可重複執行）。
-- 套用到 Supabase（Phase 2B，使用者建立專案後）：`supabase db push` 或在 SQL Editor 依序執行；Supabase 已內建 API 角色與 `extensions` schema，**不要**執行 `scripts/db/bootstrap-local.sql`。另需在 API 設定的 Exposed schemas 加入 `rail`（不加 `ops`）。
+- 套用到 Supabase（Phase 3，使用者建立專案後，D-18）：雲端開發環境無法直連資料庫（D-47），`supabase db push` 只能在可直連的環境執行；預設做法是在 SQL Editor 依序執行；Supabase 已內建 API 角色與 `extensions` schema，**不要**執行 `scripts/db/bootstrap-local.sql`。另需在 API 設定的 Exposed schemas 加入 `rail`（不加 `ops`）。
 - PostGIS 必須安裝在 `extensions` schema，且安裝後無法搬移。套用前**不要**先在 Supabase 後台把 PostGIS 啟用到 `public`；若已啟用，第一個 migration 會以中文訊息停下，需先移除再套用。CI 使用的 `postgis/postgis` 映像檔預裝在 `public`，因此 CI 會先移除再套用。
 - 之後新增 `rail` 表時，須在 migration 內自行 `enable row level security` 並建立 SELECT policy（預設權限只處理 GRANT，不會自動啟用 RLS）。

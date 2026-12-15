@@ -1,0 +1,19 @@
+# Phase 3B 路段線型（D-60）：各系統的 OSM 軌道擷取條件與品質門檻。
+# 由 `npm run import -- geometry-fetch <system>` 讀取；擷取結果存 data/cache/（不進版控），
+# 計算結果存 data/sources/osm-geometry/<system>/segments.geojson（進版控，ODbL）。
+#
+# 欄位：
+#   query       Overpass 查詢，必須輸出 way 的 nodes 與 geometry（out body geom）
+#   maxSnapM    車站到軌道的最大吸附距離（公尺），預設 300
+#   maxDetour   路徑長度上限＝直線距離 × maxDetour ＋ 500 公尺，預設 2.5
+#   toleranceM  畫面用線型的精簡容差（公尺），預設 5；長度以未精簡的路徑計算
+systems:
+  tra:
+    evidence: >-
+      臺鐵軌道：railway=rail，排除高鐵（highspeed=yes 或營運者為台灣高速鐵路）、調車場（service=yard）
+      與岔線（service=spur）。保留待避線與渡線（siding、crossover）：枋野等號誌站的正線在 OSM
+      標為 siding，排除後南迴線會斷開。範圍為臺灣本島與周邊。
+    query: |-
+      [out:json][timeout:180];
+      way["railway"="rail"]["highspeed"!="yes"]["operator"!~"高速鐵路"]["service"!~"^(yard|spur)$"](21.8,119.9,25.4,122.1);
+      out body geom qt;

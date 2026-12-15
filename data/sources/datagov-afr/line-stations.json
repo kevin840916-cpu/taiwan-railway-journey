@@ -1,0 +1,22 @@
+[
+  {"UpdateTime":"2021-05-05","UpdateInterval":-1,"AuthorityCode":"AFR","LineNo":" ","LineID":"1","Sequence":"1","StationID":"360","StationName_Zh_tw":"嘉義","StationName_En":"Chiayi","CumulativeDistance":" "},
+  {"UpdateTime":"2021-05-05","UpdateInterval":-1,"AuthorityCode":"AFR","LineNo":" ","LineID":"1","Sequence":"2","StationID":"361","StationName_Zh_tw":"北門","StationName_En":"Beimen","CumulativeDistance":" "},
+  {"UpdateTime":"2021-05-05","UpdateInterval":-1,"AuthorityCode":"AFR","LineNo":" ","LineID":"1","Sequence":"3","StationID":"362","StationName_Zh_tw":"鹿滿","StationName_En":"Lumachan","CumulativeDistance":" "},
+  {"UpdateTime":"2021-05-05","UpdateInterval":-1,"AuthorityCode":"AFR","LineNo":" ","LineID":"1","Sequence":"4","StationID":"363","StationName_Zh_tw":"竹崎","StationName_En":"Zhuqi","CumulativeDistance":" "},
+  {"UpdateTime":"2021-05-05","UpdateInterval":-1,"AuthorityCode":"AFR","LineNo":" ","LineID":"1","Sequence":"5","StationID":"364","StationName_Zh_tw":"木屐寮","StationName_En":"Mujiliao","CumulativeDistance":" "},
+  {"UpdateTime":"2021-05-05","UpdateInterval":-1,"AuthorityCode":"AFR","LineNo":" ","LineID":"1","Sequence":"6","StationID":"365","StationName_Zh_tw":"樟腦寮","StationName_En":"Zhangnaoliao","CumulativeDistance":" "},
+  {"UpdateTime":"2021-05-05","UpdateInterval":-1,"AuthorityCode":"AFR","LineNo":" ","LineID":"1","Sequence":"7","StationID":"366","StationName_Zh_tw":"獨立山","StationName_En":"Dulishan","CumulativeDistance":" "},
+  {"UpdateTime":"2021-05-05","UpdateInterval":-1,"AuthorityCode":"AFR","LineNo":" ","LineID":"1","Sequence":"8","StationID":"367","StationName_Zh_tw":"梨園寮","StationName_En":"Liyuanliao","CumulativeDistance":" "},
+  {"UpdateTime":"2021-05-05","UpdateInterval":-1,"AuthorityCode":"AFR","LineNo":" ","LineID":"1","Sequence":"9","StationID":"368","StationName_Zh_tw":"交力坪","StationName_En":"Jiaoliping","CumulativeDistance":" "},
+  {"UpdateTime":"2021-05-05","UpdateInterval":-1,"AuthorityCode":"AFR","LineNo":" ","LineID":"1","Sequence":"10","StationID":"369","StationName_Zh_tw":"水社寮","StationName_En":"Shuisheliao","CumulativeDistance":" "},
+  {"UpdateTime":"2021-05-05","UpdateInterval":-1,"AuthorityCode":"AFR","LineNo":" ","LineID":"1","Sequence":"11","StationID":"370","StationName_Zh_tw":"奮起湖","StationName_En":"Fenqihu","CumulativeDistance":" "},
+  {"UpdateTime":"2021-05-05","UpdateInterval":-1,"AuthorityCode":"AFR","LineNo":" ","LineID":"1","Sequence":"12","StationID":"371","StationName_Zh_tw":"多林","StationName_En":"Duolin","CumulativeDistance":" "},
+  {"UpdateTime":"2021-05-05","UpdateInterval":-1,"AuthorityCode":"AFR","LineNo":" ","LineID":"1","Sequence":"13","StationID":"372","StationName_Zh_tw":"十字路","StationName_En":"Shizilu","CumulativeDistance":" "},
+  {"UpdateTime":"2021-05-05","UpdateInterval":-1,"AuthorityCode":"AFR","LineNo":" ","LineID":"2","Sequence":"1","StationID":"378","StationName_Zh_tw":"阿里山","StationName_En":"Alishan","CumulativeDistance":" "},
+  {"UpdateTime":"2021-05-05","UpdateInterval":-1,"AuthorityCode":"AFR","LineNo":" ","LineID":"2","Sequence":"2","StationID":"379","StationName_Zh_tw":"沼平","StationName_En":"Zhaoping","CumulativeDistance":" "},
+  {"UpdateTime":"2021-05-05","UpdateInterval":-1,"AuthorityCode":"AFR","LineNo":" ","LineID":"2","Sequence":"3","StationID":"380","StationName_Zh_tw":"對高岳","StationName_En":"Duigaoyue","CumulativeDistance":" "},
+  {"UpdateTime":"2021-05-05","UpdateInterval":-1,"AuthorityCode":"AFR","LineNo":" ","LineID":"3","Sequence":"1","StationID":"378","StationName_Zh_tw":"阿里山","StationName_En":"Alishan","CumulativeDistance":" "},
+  {"UpdateTime":"2021-05-05","UpdateInterval":-1,"AuthorityCode":"AFR","LineNo":" ","LineID":"3","Sequence":"2","StationID":"377","StationName_Zh_tw":"神木","StationName_En":"Shenmu","CumulativeDistance":" "},
+  {"UpdateTime":"2021-05-05","UpdateInterval":-1,"AuthorityCode":"AFR","LineNo":" ","LineID":"4","Sequence":"1","StationID":"378","StationName_Zh_tw":"阿里山","StationName_En":"Alishan","CumulativeDistance":" "},
+  {"UpdateTime":"2021-05-05","UpdateInterval":-1,"AuthorityCode":"AFR","LineNo":" ","LineID":"4","Sequence":"2","StationID":"379","StationName_Zh_tw":"沼平","StationName_En":"Zhaoping","CumulativeDistance":" "}
+]

@@ -7,3 +7,6 @@ node_modules/
 playwright-report/
 test-results/
 next-env.d.ts
+
+# 官方開放資料的版控副本（雲端環境無法下載者，D-49），保持原樣、不重新排版
+data/sources/

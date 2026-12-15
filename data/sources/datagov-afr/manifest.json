@@ -1,0 +1,29 @@
+{
+  "$comment": "阿里山林業鐵路開放資料的版控副本（D-49）。雲端開發環境無法連線 data.moa.gov.tw（B-7），由使用者於 2026-12-15 以瀏覽器自 data.gov.tw 下載後提供，Claude 只整理排版（每筆一行），未改動任何欄位值。",
+  "providedBy": "user",
+  "providedOn": "2026-12-15",
+  "license": "政府資料開放授權條款第 1 版",
+  "licenseUrl": "https://data.gov.tw/license",
+  "datasets": [
+    {
+      "key": "stations",
+      "file": "stations.json",
+      "datasetId": 136446,
+      "title": "林鐵處_林鐵車站基本資料",
+      "publisher": "農業部（林鐵處）",
+      "downloadUrl": "https://data.moa.gov.tw/Service/OpenData/TransService.aspx?UnitId=uWzts6tDsfTH&IsTransData=1",
+      "datasetModified": "2025-08-28 11:11:53",
+      "recordUpdateTime": "20240510000000"
+    },
+    {
+      "key": "lineStations",
+      "file": "line-stations.json",
+      "datasetId": 139579,
+      "title": "林鐵處_路線車站基本資料",
+      "publisher": "農業部（林鐵處）",
+      "downloadUrl": "https://data.moa.gov.tw/Service/OpenData/TransService.aspx?UnitId=nt2lgeO7QEsj&IsTransData=1",
+      "datasetModified": "2024-05-14 11:31:34",
+      "recordUpdateTime": "2021-05-05"
+    }
+  ]
+}

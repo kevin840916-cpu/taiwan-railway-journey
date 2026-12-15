@@ -2,6 +2,7 @@
 //
 //   npm run import -- datagov-fetch tra                  下載 data.gov.tw 臺鐵資料到 data/raw/（不需金鑰，D-48）
 //   npm run import -- datagov tra [--raw <dir>] [--apply] 依 data/review/tra-scope.yaml 匯入臺鐵
+//   npm run import -- datagov afr [--raw <dir>] [--apply] 依 data/review/afr-scope.yaml 匯入林鐵（原始檔在版控，D-49）
 //   npm run import -- tdx-fetch <system>                 下載 TDX 原始資料到 data/raw/（需金鑰）
 //   npm run import -- tdx <system> [--raw <dir>] [--apply]
 //   npm run import -- manual <file.yaml> [--apply]
@@ -21,6 +22,13 @@ import {
   readTraRaw,
   renderTraAppendix,
 } from "./datagov/tra.mts";
+import {
+  AFR_SOURCE_DIR,
+  loadAfrScope,
+  normalizeAfr,
+  readAfrRaw,
+  renderAfrAppendix,
+} from "./datagov/afr.mts";
 import { runImport, type ImportResult } from "./apply.mts";
 import { loadManualFile } from "./manual.mts";
 import type { NormalizedSnapshotInput } from "./model.mts";
@@ -108,7 +116,22 @@ async function main() {
       return;
     }
     case "datagov": {
-      if (target !== "tra") throw new Error("用法：datagov tra [--raw <dir>] [--apply]");
+      if (target === "afr") {
+        const dir = values.raw ?? AFR_SOURCE_DIR;
+        const raw = await readAfrRaw(dir);
+        const { snapshot, issues, summary } = normalizeAfr(raw, await loadAfrScope(), {
+          sourceDir: dir,
+          manifest: raw.manifest,
+        });
+        await importSnapshot(
+          snapshot,
+          values.apply,
+          issues,
+          renderAfrAppendix(summary, raw.manifest),
+        );
+        return;
+      }
+      if (target !== "tra") throw new Error("用法：datagov <tra|afr> [--raw <dir>] [--apply]");
       const dir = values.raw ?? (await latestRawDir("tra", "data/raw/datagov", "datagov-fetch"));
       const raw = await readTraRaw(dir);
       const { snapshot, issues, summary } = normalizeTra(raw, await loadTraScope(), {

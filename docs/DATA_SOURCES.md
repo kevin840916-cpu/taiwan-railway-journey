@@ -11,12 +11,12 @@
 | 結論 | 說明 |
 |---|---|
 | ~~TDX 是現行路網的主要來源~~ | 臺鐵、高鐵、各捷運與輕軌、阿里山林鐵都有車站、站序、線型 API，含 WGS84 座標與累積里程。需註冊會員取得 API 金鑰。**2026-12-15 使用者決定不用 TDX（D-48）**。 |
-| **2026-12-15 起：不需金鑰的開放資料為主（D-48）** | 臺鐵用 data.gov.tw（已實作並以真實資料試跑）；阿里山林鐵用 data.gov.tw（下載受阻，B-7）；高鐵、捷運、輕軌預計用 OSM（下載受阻，B-8）。 |
+| **2026-12-15 起：不需金鑰的開放資料為主（D-48）** | 臺鐵用 data.gov.tw（已實作並以真實資料試跑）；阿里山林鐵用 data.gov.tw（雲端下載受阻，改由使用者下載提供，D-49）；高鐵、捷運、輕軌預計用 OSM（下載受阻，B-8）。 |
 | 政府資料開放平台可作交叉比對 | 臺鐵車站、臺鐵里程、林鐵車站等資料集，授權為政府資料開放授權條款第 1 版（需顯名）。 |
 | 糖業鐵道沒有開放車站資料 | 台糖網站只有觀光五分車景點說明，無座標、無資料集 → 人工考證（可信度 C）。 |
 | 歷史車站沒有單一來源 | TDX 規格無「廢站」欄位；文化部文資開放資料有車站類文化資產（含經緯度），OSM 有 `historic=railway_station` 等標籤 → 多來源人工考證。 |
 | 觀光鐵道需要先定義範圍 | 臺鐵觀光列車多行駛既有路線（不新增車站）；獨立觀光鐵道的官方資料來源尚未找到。 |
-| Phase 2 阻礙 | ~~需使用者註冊 TDX 會員並提供 API 金鑰~~（D-48 不再需要）；林鐵與 OSM 下載受阻（B-7、B-8）。 |
+| Phase 2 阻礙 | ~~需使用者註冊 TDX 會員並提供 API 金鑰~~（D-48 不再需要）；林鐵由使用者下載提供（D-49）；OSM 下載受阻（B-8）。 |
 
 ---
 
@@ -59,7 +59,7 @@
 | 阿里山林鐵 | TDX v3 | ✅ | ✅ | ✅ | ✅ Line、Route | ✅ StationOfLine、StationOfRoute | ✅ CumulativeDistance、S2SDistance | ✅ Shape | ❓ | ❓ |
 | 各捷運／輕軌 | TDX v2 | ✅（⚠️ 轉乘站可能依路線不同站碼，見 §5.2） | ✅ | ✅ | ✅ Line | ✅ StationOfLine | ✅ S2SDistance、CumulativeDistance | ✅ Shape（另有 EncodedPolyline） | ❓ | ⚠️ 歷史服務（Station、StationOfLine、Shape） |
 | 臺鐵 | data.gov.tw 臺鐵車站基本資料集 | ❓ | ✅ | ✅（gps 欄） | ❓ | ❌ | ⚠️ 另有「臺鐵鐵路里程」資料集 | ❌ | ❓ | ❌ |
-| 阿里山林鐵 | data.gov.tw 林鐵車站基本資料（WGS84）、路線車站基本資料 | ❓ | ✅ | ✅ | ✅ | ✅ | ✅ CumulativeDistance | ❌ | ❓ | ❌ |
+| 阿里山林鐵 | data.gov.tw 林鐵車站基本資料（WGS84）、路線車站基本資料 | ✅ StationID | ✅ | ✅ | ⚠️ 只有 LineID，無路線名稱 | ⚠️ 2021-05-05 版，本線與祝山線不完整（D-49） | ❌ CumulativeDistance 欄全空（2026-12-15 實際檔案） | ❌ | ❓ | ❌ |
 | 阿里山林鐵 | 官網 | ❌ | ✅ 路線圖站名 | ❌ | ✅ 本線、支線 | ⚠️ 圖面 | ✅ 營業里程矩陣（標示 105 年 03 月 31 日更新） | ❌ | ✅ 首頁「林鐵本線／支線 正常行駛」、眠月線停駛封閉 | ⚠️ 文字說明 |
 | 糖業鐵道 | 台糖官網景點頁 | ❌ | ⚠️ 景點文字 | ❌ | ⚠️ 文字（例如新營中興站—火燒店站） | ❌ | ⚠️ 文字（約 2.5 km） | ❌ | ⚠️ 公告文字 | ⚠️ 例如「八老爺路線已停駛」 |
 | 歷史車站 | 文化部文資開放資料 data.boch.gov.tw | ⚠️ 文資案號 | ✅ caseName | ✅ longitude／latitude | ❌ | ❌ | ❌ | ❌ | ❌ | ✅ 登錄日期、類別 |
@@ -141,6 +141,15 @@ flowchart TD
 | 2026-12-15 真實資料試跑 | 車站 242、路線 12、路段 244（全部有官方里程，400 m～23.3 km）；所有車站都有座標；同名候選 0；重複匯入第二次 0 新增 0 變更 |
 | 未建立的站碼 | 收錄路線內 32 個站碼在車站資料查不到（列於報告附錄，不猜站名） |
 
+**Phase 2B 阿里山林鐵（data.gov.tw，D-49，2026-12-15）**：
+| 項目 | 內容 |
+|---|---|
+| 原始檔 | 雲端環境連不到 data.moa.gov.tw（B-7），由使用者以瀏覽器下載後提供；例外放入版控 `data/sources/datagov-afr/`（含 manifest、sha256） |
+| 指令 | `npm run import -- datagov afr`（dry-run）→ 加 `--apply` 寫入；不需下載步驟 |
+| 收錄範圍 | `data/review/afr-scope.yaml`：神木線（LineID 3）、沼平線（LineID 4）收錄，名稱依官網支線頁核對；LineID 1（疑本線）、2（疑祝山線）資料不完整暫不建立；第一分道、第二分道（374、375）判斷為分道點不收錄（待使用者確認） |
+| 2026-12-15 真實資料試跑 | 車站 20（全部有座標）、路線 2、路段 2（無官方里程，`length_source = none`）；同名候選 0；重複匯入第二次 0 新增 0 變更；17 座車站暫不在任何收錄路線上 |
+| 待補 | 本線、祝山線站序：以 Playwright 讀官網本線頁時刻表，使用者審核後建立 |
+
 ### 5.2 已知需特別處理的問題
 1. **捷運轉乘站站碼**：TDX Metro 的 StationID 規格只寫「車站代碼」，捷運轉乘站可能依路線給不同代碼。BR-22 要求同系統同一站只有一筆身分 → 以 StationTransfer（TRTC、NTMC、TYMC 有此端點）＋站名＋距離閾值合併，產生待審清單，**不自動合併**。
 2. **TRTC 與 NTMC 共用車站**：TDX ODDistance 將台北捷運合併為 `TRTC_NTMC`，顯示兩系統在距離計算上有交集；兩系統車站是否共用同一身分需依 BR-20（不同系統各自獨立）處理並建立群組。
@@ -150,12 +159,12 @@ flowchart TD
 6. **里程**：優先使用 S2SDistance 或 LineNetwork 的站間距離（`length_source = official`），否則由線型計算（`geometry`），都沒有則 `none`（BR-13）。
 7. **行政區**：TDX 車站有地址欄位，但行政區代碼需另以內政部行政區界（待確認資料集）進行空間比對。
 8. **營運狀態**：TDX 無明確營運狀態欄位 → 從來源消失、官方公告、人工確認三者判斷，一律走待審。
-9. **阿里山林鐵**：TDX 與 data.gov.tw 皆有資料，交叉比對；官網路線圖站名（含眠月線、水山線等）與 TDX 差異列入人工審核。（D-48 後只用 data.gov.tw；下載受阻見 §6）
+9. **阿里山林鐵**：TDX 與 data.gov.tw 皆有資料，交叉比對；官網路線圖站名（含眠月線、水山線等）與 TDX 差異列入人工審核。（D-48 後只用 data.gov.tw；雲端下載受阻，改由使用者提供，D-49）
 10. **文資開放資料下載截斷**：Phase 2 改用分段下載或其他類別端點重試；仍失敗則記錄並改以國家文化資產網人工查詢。
 
 ### 5.3 匯入順序建議
 1. 臺鐵 → 2. 高鐵 → 3. 台北捷運 → 4. 其他捷運與輕軌 → 5. 阿里山林鐵 → 6. 糖鐵（人工）→ 7. 歷史車站（人工，可長期逐步補充）→ 8. 觀光鐵道（範圍確認後）。
-（2026-12-15 依 D-48 調整：臺鐵 → 阿里山林鐵（B-7 解決後）→ 高鐵、捷運、輕軌（OSM，B-8 解決後）→ 其餘不變。）
+（2026-12-15 依 D-48 調整：臺鐵 → 阿里山林鐵（D-49，本線與祝山線待補）→ 高鐵、捷運、輕軌（OSM，B-8 解決後）→ 其餘不變。）
 
 ---
 
@@ -169,7 +178,7 @@ flowchart TD
 | https://data.boch.gov.tw/opendata/v2/assetsCase/geo/* | HTTP 500 | 改用非 geo 端點（含經緯度欄位） |
 | https://data.boch.gov.tw/opendata/v2/assetsCase/1.2.json | 下載約 1.7–2 MB 時被截斷 | 重試、分段、或於其他網路環境下載 |
 | https://www.boch.gov.tw/home/zh-tw/opendata | HTTP 403（資安阻擋頁） | 改以 data.boch.gov.tw 規格中的授權說明為準 |
-| https://data.moa.gov.tw/Service/OpenData/TransService.aspx?UnitId=uWzts6tDsfTH 、…UnitId=nt2lgeO7QEsj（林鐵車站、路線車站） | 2026-12-15 雲端環境三次嘗試皆在 TLS 交握時被切斷（代理回報 tunnel closed mid exchange），未取得資料（B-7） | 改日重試；或使用者以瀏覽器下載 JSON 後提供檔案；或改用其他官方來源 |
+| https://data.moa.gov.tw/Service/OpenData/TransService.aspx?UnitId=uWzts6tDsfTH 、…UnitId=nt2lgeO7QEsj（林鐵車站、路線車站） | 2026-12-15 雲端環境三次嘗試皆在 TLS 交握時被切斷（代理回報 tunnel closed mid exchange），未取得資料（B-7） | **2026-12-15 已處理**：使用者以瀏覽器下載後提供，放入 `data/sources/datagov-afr/`（D-49）；更新資料時同樣由使用者提供 |
 | https://download.geofabrik.de/asia/taiwan-latest.osm.pbf 、https://overpass-api.de/ | 2026-12-15 雲端環境連線被重置（B-8） | 改日重試或尋找其他 OSM 鏡像；解決前高鐵、捷運、輕軌無資料來源 |
 | https://nchdb.boch.gov.tw/assets/advanceSearch | 結果由 JS 產生 | Playwright 或人工查詢 |
 | https://www.rb.gov.tw/（交通部鐵道局） | Incapsula JS 驗證頁 | 人工以瀏覽器查閱 |

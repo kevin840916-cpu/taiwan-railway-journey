@@ -1,0 +1,29 @@
+# 阿里山林業鐵路收錄範圍（D-49）：data.gov.tw「林鐵處_路線車站基本資料」的 LineID → 是否收錄。
+# 路線資料沒有路線名稱，名稱只在有官方佐證時填寫（evidence 必填）。
+# 路線資料出現本檔沒有的 LineID 時，匯入會停下，必須先在這裡決定收錄或排除。
+# 2026-12-15 使用者同意：先收神木線、沼平線；本線、祝山線等官網資料補齊後再建立。
+system: afr
+
+lines:
+  - sourceLineId: "3"
+    id: shenmu # 本專案自訂的路線外部代碼（決定路線 code，寫入後不要改）
+    nameZh: 神木線
+    kind: branch
+    evidence: 林鐵官網「林鐵支線」頁（自 2024 年 7 月 6 日起適用，https://afrch.forest.gov.tw/0000300）神木線時刻表為「阿里山（開）→ 神木（到）」，與本資料 LineID 3 站序相同
+  - sourceLineId: "4"
+    id: zhaoping
+    nameZh: 沼平線
+    kind: branch
+    evidence: 林鐵官網「林鐵支線」頁（同上）沼平線時刻表為「阿里山（開）→ 沼平（到）」，與本資料 LineID 4 站序相同
+
+excludedLines:
+  - sourceLineId: "1"
+    reason: 疑為本線，但資料（2021-05-05）站序只到十字路，不完整；待以官網本線時刻表補齊後另行建立
+  - sourceLineId: "2"
+    reason: 疑為祝山線，但資料（2021-05-05）只到對高岳；官網支線頁記載祝山車站自 2023 年 11 月 21 日起重新啟用，資料已過時，待補齊後另行建立
+
+excludedStations:
+  - code: "374"
+    reason: 第一分道：與第二分道座標完全相同、無地址與網址，英文名為「1st-Switch」，判斷為分道點而非旅客車站（待使用者確認）
+  - code: "375"
+    reason: 第二分道：同上（待使用者確認）

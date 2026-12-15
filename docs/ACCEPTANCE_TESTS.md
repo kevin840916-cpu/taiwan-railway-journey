@@ -82,8 +82,8 @@
 
 | # | 2A 結果 | 實際執行與證據 | 2B 待辦 |
 |---|---|---|---|
-| 2-1 | ✅ | `npm run db:reset` 在容器內 PostgreSQL 16.16 + PostGIS 3.4.2 從空白套用 4 個 migration 與系統種子，連續兩次成功；`tests/db/global-setup.mts` 每次測試前再重建兩次 | 套用到 Supabase 測試專案 |
-| 2-2 | ✅ | `tests/db/schema.test.ts`：以 `set role` 模擬，`authenticated` 可讀 `rail`、更新被拒；`anon` 讀 `rail`／`ops` 皆 permission denied；`authenticated` 讀 4 張 `ops` 表皆被拒；`service_role` 可寫；16 張表皆啟用 RLS | 在 Supabase 以 API 實測 |
+| 2-1 | ✅ | `npm run db:reset` 在容器內 PostgreSQL 16.16 + PostGIS 3.4.2 從空白套用 4 個 migration 與系統種子，連續兩次成功；`tests/db/global-setup.mts` 每次測試前再重建兩次 | 套用到 Supabase 專案（延到 Phase 3，D-18） |
+| 2-2 | ✅ | `tests/db/schema.test.ts`：以 `set role` 模擬，`authenticated` 可讀 `rail`、更新被拒；`anon` 讀 `rail`／`ops` 皆 permission denied；`authenticated` 讀 4 張 `ops` 表皆被拒；`service_role` 可寫；16 張表皆啟用 RLS | 在 Supabase 以 API 實測（延到 Phase 3，D-18） |
 | 2-3 | ✅（虛構） | `tests/db/import.test.ts`：第一次新增 15（6 站、2 線、2 組站序、5 路段）；同一快照第二次「新增 0、變更 0、待審 0」，快照雜湊相同；改名後的快照重跑也不重複產生修訂 | 以真實 TDX 快照重跑 |
 | 2-4 | ✅（虛構） | 所有車站、站址、路段 `confidence` 非空，且每筆都能由 `ops.source_records` 對應 | 真實資料 SQL 檢查 |
 | 2-5 | ✅（虛構） | 同系統同名站未審核時 `--apply` 被拒（`UnresolvedCandidatesError`）、預覽不自動合併；審核檔合併後只有一筆車站身分且屬於兩條路線；審核「維持分開」則為兩筆 | 審核真實轉乘站清單 |

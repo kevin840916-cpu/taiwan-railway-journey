@@ -1,0 +1,28 @@
+# 車站別名審核檔（驗收 3-2：用舊站名也搜尋得到）。寫入：npm run import -- aliases（dry-run）→ 確認後加 --apply。
+# 每筆都要有佐證；不知道改名日期就不填（不猜測）。站名與車站代碼不會因此改變。
+aliases:
+  - station: krtc-o1
+    name: 西子灣
+    type: former_name
+    confidence: B
+    evidence: 高雄捷運官網首頁車站選單，O1「哈瑪星」的選項值仍為「西子灣站」（2026-12-15 查閱）
+  - station: krtc-o4
+    name: 市議會
+    type: former_name
+    confidence: B
+    evidence: 高雄捷運官網首頁車站選單，O4「前金」的選項值仍為「市議會站」（2026-12-15 查閱）
+  - station: krtc-o9
+    name: 技擊館
+    type: former_name
+    confidence: B
+    evidence: 高雄捷運官網首頁車站選單，O9「苓雅運動園區」的選項值仍為「技擊館站」（2026-12-15 查閱）
+  - station: krtc-r19
+    name: 楠梓加工區
+    type: former_name
+    confidence: B
+    evidence: 高雄捷運官網首頁車站選單，R19「楠梓科技園區」的選項值仍為「楠梓加工區站」（2026-12-15 查閱）
+  - station: krtc-r24
+    name: 南岡山
+    type: former_name
+    confidence: B
+    evidence: 高雄捷運官網首頁車站選單，R24「岡山高醫」的選項值仍為「南岡山站」（2026-12-15 查閱）

@@ -1,0 +1,237 @@
+# 轉乘群組審核檔（D-55）：不同系統、位置相近的車站在地圖上群組顯示，車站身分仍各自獨立（BR-20、BR-21）。
+# 候選由 npm run import -- groups-candidates 產生：不同系統、距離 ≤ 500 公尺的車站相連成一組。
+# 距離近不代表官方轉乘站；標示「名稱不同」的候選請逐一確認。
+# 審核方式：
+#   decision: accept（寫入）／reject（不寫入）／pending（尚未決定）
+#   members：刪掉不屬於這組的車站；nameZh：可改成想顯示的群組名稱；code 寫入後不要改。
+# 寫入：npm run import -- groups（dry-run）→ 確認後加 --apply。
+groups:
+  - code: grp-krtc-o1 # 名稱相符
+    nameZh: 哈瑪星
+    decision: pending
+    members:
+      - krtc-o1 # 哈瑪星（高雄捷運）
+      - klrt-c14 # 哈瑪星（高雄輕軌），距第一站 108 公尺
+  - code: grp-krtc-r13 # 名稱不同：請確認是否為官方轉乘站
+    nameZh: 凹子底
+    decision: pending
+    members:
+      - krtc-r13 # 凹子底（高雄捷運）
+      - klrt-c24 # 愛河之心（高雄輕軌），距第一站 107 公尺
+  - code: grp-krtc-r6 # 名稱不同：請確認是否為官方轉乘站
+    nameZh: 凱旋
+    decision: pending
+    members:
+      - krtc-r6 # 凱旋（高雄捷運）
+      - klrt-c3 # 前鎮之星（高雄輕軌），距第一站 172 公尺
+  - code: grp-ntmc-y08 # 名稱相符
+    nameZh: 十四張
+    decision: pending
+    members:
+      - ntmc-y08 # 十四張（新北捷運）
+      - ntalrt-k09 # 十四張（安坑輕軌），距第一站 31 公尺
+  - code: grp-ntmc-y20 # 名稱相符
+    nameZh: 新北產業園區
+    decision: pending
+    members:
+      - ntmc-y20 # 新北產業園區（新北捷運）
+      - tymc-a3 # 新北產業園區（桃園捷運），距第一站 100 公尺
+  - code: grp-thsr-taoyuan # 名稱相符
+    nameZh: 桃園
+    decision: pending
+    members:
+      - thsr-taoyuan # 桃園（台灣高鐵）
+      - tymc-a18 # 高鐵桃園（桃園捷運），距第一站 104 公尺
+  - code: grp-tra-0980 # 名稱相符
+    nameZh: 南港
+    decision: pending
+    members:
+      - tra-0980 # 南港（臺鐵）
+      - thsr-nangang # 南港（台灣高鐵），距第一站 34 公尺
+      - trtc-bl22 # 南港（台北捷運），距第一站 155 公尺
+  - code: grp-tra-0990 # 名稱相符
+    nameZh: 松山
+    decision: pending
+    members:
+      - tra-0990 # 松山（臺鐵）
+      - trtc-g19 # 松山（台北捷運），距第一站 183 公尺
+  - code: grp-tra-1000 # 名稱不同：請確認是否為官方轉乘站
+    nameZh: 台北
+    decision: pending
+    members:
+      - tra-1000 # 臺北（臺鐵）
+      - thsr-taipei # 台北（台灣高鐵），距第一站 23 公尺
+      - trtc-g13 # 北門（台北捷運），距第一站 707 公尺
+      - trtc-r10 # 台北車站（台北捷運），距第一站 172 公尺
+      - tymc-a1 # 台北車站（桃園捷運），距第一站 298 公尺
+  - code: grp-tra-1010 # 名稱不同：請確認是否為官方轉乘站
+    nameZh: 萬華
+    decision: pending
+    members:
+      - tra-1010 # 萬華（臺鐵）
+      - trtc-bl10 # 龍山寺（台北捷運），距第一站 214 公尺
+  - code: grp-tra-1020 # 名稱相符
+    nameZh: 板橋
+    decision: pending
+    members:
+      - tra-1020 # 板橋（臺鐵）
+      - thsr-banqiao # 板橋（台灣高鐵），距第一站 86 公尺
+      - trtc-bl07 # 板橋（台北捷運），距第一站 80 公尺
+      - ntmc-y16 # 板橋（新北捷運），距第一站 125 公尺
+  - code: grp-tra-1070 # 名稱相符
+    nameZh: 鶯歌
+    decision: pending
+    members:
+      - tra-1070 # 鶯歌（臺鐵）
+      - ntmc-lb08 # 鶯歌車站（新北捷運），距第一站 199 公尺
+  - code: grp-tra-1194 # 名稱不同：請確認是否為官方轉乘站
+    nameZh: 六家
+    decision: pending
+    members:
+      - tra-1194 # 六家（臺鐵）
+      - thsr-xinzhu # 新竹（台灣高鐵），距第一站 107 公尺
+  - code: grp-tra-3150 # 名稱不同：請確認是否為官方轉乘站
+    nameZh: 豐富
+    decision: pending
+    members:
+      - tra-3150 # 豐富（臺鐵）
+      - thsr-miaoli # 苗栗（台灣高鐵），距第一站 158 公尺
+  - code: grp-tra-3270 # 名稱相符
+    nameZh: 松竹
+    decision: pending
+    members:
+      - tra-3270 # 松竹（臺鐵）
+      - tmrt-104 # 松竹（台中捷運），距第一站 69 公尺
+  - code: grp-tra-3320 # 名稱相符
+    nameZh: 大慶
+    decision: pending
+    members:
+      - tra-3320 # 大慶（臺鐵）
+      - tmrt-115 # 大慶（台中捷運），距第一站 46 公尺
+  - code: grp-tra-3330 # 名稱相符
+    nameZh: 烏日
+    decision: pending
+    members:
+      - tra-3330 # 烏日（臺鐵）
+      - tmrt-118 # 烏日（台中捷運），距第一站 247 公尺
+  - code: grp-tra-3340 # 名稱不同：請確認是否為官方轉乘站
+    nameZh: 新烏日
+    decision: pending
+    members:
+      - tra-3340 # 新烏日（臺鐵）
+      - thsr-taizhong # 台中（台灣高鐵），距第一站 350 公尺
+      - tmrt-119 # 高鐵臺中站（台中捷運），距第一站 81 公尺
+  - code: grp-tra-4080 # 名稱相符
+    nameZh: 嘉義
+    decision: pending
+    members:
+      - tra-4080 # 嘉義（臺鐵）
+      - afr-360 # 嘉義（阿里山林業鐵路），距第一站 185 公尺
+  - code: grp-tra-4272 # 名稱不同：請確認是否為官方轉乘站
+    nameZh: 沙崙
+    decision: pending
+    members:
+      - tra-4272 # 沙崙（臺鐵）
+      - thsr-tainan # 台南（台灣高鐵），距第一站 70 公尺
+  - code: grp-tra-4310 # 名稱相符
+    nameZh: 岡山
+    decision: pending
+    members:
+      - tra-4310 # 岡山（臺鐵）
+      - krtc-rk1 # 岡山車站（高雄捷運），距第一站 109 公尺
+  - code: grp-tra-4320 # 名稱相符
+    nameZh: 橋頭
+    decision: pending
+    members:
+      - tra-4320 # 橋頭（臺鐵）
+      - krtc-r23 # 橋頭火車站（高雄捷運），距第一站 60 公尺
+  - code: grp-tra-4330 # 名稱不同：請確認是否為官方轉乘站
+    nameZh: 楠梓
+    decision: pending
+    members:
+      - tra-4330 # 楠梓（臺鐵）
+      - krtc-r21 # 都會公園（高雄捷運），距第一站 451 公尺
+  - code: grp-tra-4340 # 名稱相符
+    nameZh: 新左營
+    decision: pending
+    members:
+      - tra-4340 # 新左營（臺鐵）
+      - thsr-zuoying # 左營（台灣高鐵），距第一站 98 公尺
+      - krtc-r16 # 左營（高雄捷運），距第一站 240 公尺
+  - code: grp-tra-4370 # 名稱不同：請確認是否為官方轉乘站
+    nameZh: 美術館
+    decision: pending
+    members:
+      - tra-4370 # 美術館（臺鐵）
+      - klrt-c20 # 臺鐵美術館（高雄輕軌），距第一站 40 公尺
+      - klrt-c21a # 內惟藝術中心（高雄輕軌），距第一站 374 公尺
+  - code: grp-tra-4380 # 名稱相符
+    nameZh: 鼓山
+    decision: pending
+    members:
+      - tra-4380 # 鼓山（臺鐵）
+      - klrt-c18 # 鼓山（高雄輕軌），距第一站 44 公尺
+  - code: grp-tra-4400 # 名稱相符
+    nameZh: 高雄
+    decision: pending
+    members:
+      - tra-4400 # 高雄（臺鐵）
+      - krtc-r11 # 高雄車站（高雄捷運），距第一站 31 公尺
+  - code: grp-tra-4420 # 名稱不同：請確認是否為官方轉乘站
+    nameZh: 科工館
+    decision: pending
+    members:
+      - tra-4420 # 科工館（臺鐵）
+      - krtc-o8 # 五塊厝（高雄捷運），距第一站 863 公尺
+      - klrt-c30 # 科工館（高雄輕軌），距第一站 116 公尺
+      - klrt-c31 # 聖功醫院（高雄輕軌），距第一站 479 公尺
+      - klrt-c32 # 凱旋公園（高雄輕軌），距第一站 915 公尺
+  - code: grp-trtc-bl01 # 名稱相符
+    nameZh: 頂埔
+    decision: pending
+    members:
+      - trtc-bl01 # 頂埔（台北捷運）
+      - ntmc-lb01 # 頂埔（新北捷運），距第一站 20 公尺
+  - code: grp-trtc-bl08 # 名稱相符
+    nameZh: 新埔
+    decision: pending
+    members:
+      - trtc-bl08 # 新埔（台北捷運）
+      - ntmc-y17 # 新埔民生（新北捷運），距第一站 339 公尺
+  - code: grp-trtc-g04 # 名稱相符
+    nameZh: 大坪林
+    decision: pending
+    members:
+      - trtc-g04 # 大坪林（台北捷運）
+      - ntmc-y07 # 大坪林（新北捷運），距第一站 34 公尺
+  - code: grp-trtc-o01 # 名稱不同：請確認是否為官方轉乘站
+    nameZh: 南勢角
+    decision: pending
+    members:
+      - trtc-o01 # 南勢角（台北捷運）
+      - trtc-o02 # 景安（台北捷運），距第一站 567 公尺
+      - ntmc-y11 # 景安（新北捷運），距第一站 491 公尺
+  - code: grp-trtc-o15 # 名稱相符
+    nameZh: 三重
+    decision: pending
+    members:
+      - trtc-o15 # 三重（台北捷運）
+      - tymc-a2 # 三重（桃園捷運），距第一站 297 公尺
+  - code: grp-trtc-o17 # 名稱相符
+    nameZh: 頭前庄
+    decision: pending
+    members:
+      - trtc-o17 # 頭前庄（台北捷運）
+      - ntmc-y18 # 頭前庄（新北捷運），距第一站 116 公尺
+  - code: grp-trtc-o20 # 名稱不同：請確認是否為官方轉乘站
+    nameZh: 丹鳳
+    decision: pending
+    members:
+      - trtc-o20 # 丹鳳（台北捷運）
+      - tymc-a6 # 泰山貴和（桃園捷運），距第一站 492 公尺
+  - code: grp-trtc-r27 # 名稱相符
+    nameZh: 紅樹林
+    decision: pending
+    members:
+      - trtc-r27 # 紅樹林（台北捷運）
+      - ntdlrt-v01 # 紅樹林（淡海輕軌），距第一站 115 公尺

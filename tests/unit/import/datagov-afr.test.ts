@@ -263,6 +263,8 @@ describe("版控中的林鐵範圍檔與原始檔", () => {
     expect(main).toHaveLength(16);
     expect(main[0]?.stationExternalId).toBe("360");
     expect(main[15]?.stationExternalId).toBe("378");
+    expect(main[0]?.kmMarker).toBe(0);
+    expect(main[15]?.kmMarker).toBe(71.6);
     const zhushan = (snapshot.lineStations ?? []).filter((r) => r.lineExternalId === "zhushan");
     expect(zhushan.map((r) => r.stationExternalId)).toEqual(["378", "379", "380", "381"]);
   });

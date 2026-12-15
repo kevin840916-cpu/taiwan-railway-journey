@@ -261,3 +261,50 @@ describe("版控中的台北捷運範圍檔與 OSM 擷取檔", () => {
     expect(manifest.license).toContain("ODbL");
   });
 });
+
+describe("版控中的新北捷運、淡海輕軌、安坑輕軌範圍檔與 OSM 擷取檔", () => {
+  it.each([
+    [
+      "ntmc",
+      26,
+      [
+        ["y", 14],
+        ["lb", 12],
+      ],
+    ],
+    ["ntdlrt", 14, [["v", 11]]],
+    ["ntalrt", 9, [["k", 9]]],
+  ] as const)("%s：可解析，%i 站全部對上，沒有未對應的元素", async (system, count, lines) => {
+    const scope = await loadOsmScope(system);
+    const { elements: real, manifest } = await readOsmSource(system);
+    const { snapshot, summary } = normalizeOsm(real, scope, { manifest });
+    expect(() => normalizedSnapshotSchema.parse(snapshot)).not.toThrow();
+    expect(snapshot.stations).toHaveLength(count);
+    expect(summary.unmappedOsm).toEqual([]);
+    expect(scope.lines.map((l) => [l.id, l.stations.length])).toEqual(lines);
+    expect(manifest.license).toContain("ODbL");
+  });
+
+  it("淡海輕軌於濱海沙崙分岔往淡水漁人碼頭（官網路線圖）", async () => {
+    const scope = await loadOsmScope("ntdlrt");
+    expect(scope.lines[0]?.variants).toEqual([
+      {
+        id: "wharf",
+        stations: [
+          "v01",
+          "v02",
+          "v03",
+          "v04",
+          "v05",
+          "v06",
+          "v07",
+          "v08",
+          "v09",
+          "v28",
+          "v27",
+          "v26",
+        ],
+      },
+    ]);
+  });
+});

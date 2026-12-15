@@ -1,0 +1,468 @@
+[
+ {
+  "type": "node",
+  "id": 2083320436,
+  "lat": 24.9903315,
+  "lon": 121.5249012,
+  "tags": {
+   "name": "秀朗橋",
+   "name:zh": "秀朗橋",
+   "name:en": "Xiulang Bridge",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "Y09",
+   "wikidata": "Q15912906"
+  }
+ },
+ {
+  "type": "node",
+  "id": 2083320640,
+  "lat": 25.0081782,
+  "lon": 121.4842739,
+  "tags": {
+   "name": "中原",
+   "name:zh": "中原",
+   "name:en": "Zhongyuan",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "Y14",
+   "wikidata": "Q10872616"
+  }
+ },
+ {
+  "type": "node",
+  "id": 2083320835,
+  "lat": 25.0399026,
+  "lon": 121.4603193,
+  "tags": {
+   "name": "頭前庄",
+   "name:zh": "頭前庄",
+   "name:en": "Touqianzhuang",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "Y18",
+   "wikidata": "Q5932132"
+  }
+ },
+ {
+  "type": "node",
+  "id": 2083320848,
+  "lat": 25.0612686,
+  "lon": 121.4598089,
+  "tags": {
+   "name": "新北產業園區",
+   "name:zh": "新北產業園區",
+   "name:en": "New Taipei Industrial Park",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "Y20",
+   "wikidata": "Q11081532"
+  }
+ },
+ {
+  "type": "node",
+  "id": 2410061384,
+  "lat": 25.0499888,
+  "lon": 121.459967,
+  "tags": {
+   "name": "幸福",
+   "name:zh": "幸福",
+   "name:en": "Xingfu",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "Y19",
+   "wikidata": "Q11061523",
+   "start_date": "2020-01-31"
+  }
+ },
+ {
+  "type": "node",
+  "id": 2866559962,
+  "lat": 25.0261266,
+  "lon": 121.4666661,
+  "tags": {
+   "name": "新埔民生",
+   "name:zh": "新埔民生",
+   "name:en": "Xinpu Minsheng",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "Y17",
+   "wikidata": "Q11082033"
+  }
+ },
+ {
+  "type": "node",
+  "id": 2866570655,
+  "lat": 25.0151874,
+  "lon": 121.464592,
+  "tags": {
+   "name": "板橋",
+   "name:zh": "板橋",
+   "name:en": "Banqiao",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "Y16",
+   "wikidata": "Q698107"
+  }
+ },
+ {
+  "type": "node",
+  "id": 2866571173,
+  "lat": 24.9844703,
+  "lon": 121.5275892,
+  "tags": {
+   "name": "十四張",
+   "name:zh": "十四張",
+   "name:en": "Shisizhang",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "Y08",
+   "wikidata": "Q10904547"
+  }
+ },
+ {
+  "type": "node",
+  "id": 2866571176,
+  "lat": 24.9921502,
+  "lon": 121.5161735,
+  "tags": {
+   "name": "景平",
+   "name:zh": "景平",
+   "name:en": "Jingping",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "Y10",
+   "wikidata": "Q11090036"
+  }
+ },
+ {
+  "type": "node",
+  "id": 2866590585,
+  "lat": 25.0145313,
+  "lon": 121.472418,
+  "tags": {
+   "name": "板新",
+   "name:zh": "板新",
+   "name:en": "Banxin",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "Y15",
+   "wikidata": "Q11105013"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4571424110,
+  "lat": 24.9933996,
+  "lon": 121.5057104,
+  "tags": {
+   "name": "景安",
+   "name:zh": "景安",
+   "name:en": "Jingan",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "Y11"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4990733837,
+  "lat": 24.966771,
+  "lon": 121.329867,
+  "tags": {
+   "name": "鶯桃福德",
+   "name:zh": "鶯桃福德",
+   "name:en": "Yingtao Fude",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "LB12",
+   "wikidata": "Q106005520"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4990733838,
+  "lat": 24.9607647,
+  "lon": 121.3345021,
+  "tags": {
+   "name": "永吉公園",
+   "name:zh": "永吉公園",
+   "name:en": "Yongji Park",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "LB11",
+   "wikidata": "Q109345988"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4990733839,
+  "lat": 24.9546642,
+  "lon": 121.3424459,
+  "tags": {
+   "name": "國華",
+   "name:zh": "國華",
+   "name:en": "Guohua",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "ref": "LB10",
+   "wikidata": "Q109347614"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4990733840,
+  "lat": 24.9525706,
+  "lon": 121.3495187,
+  "tags": {
+   "name": "陶瓷老街",
+   "name:zh": "陶瓷老街",
+   "name:en": "Ceramics Old Street",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "LB09",
+   "wikidata": "Q97352145"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4990733841,
+  "lat": 24.9531975,
+  "lon": 121.3564686,
+  "tags": {
+   "name": "鶯歌車站",
+   "name:zh": "鶯歌車站",
+   "name:en": "Yingge Station",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "LB08",
+   "wikidata": "Q139378892"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4990733842,
+  "lat": 24.9389867,
+  "lon": 121.3671197,
+  "tags": {
+   "name": "臺北大學",
+   "name:zh": "臺北大學",
+   "name:en": "National Taipei University",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "LB07",
+   "wikidata": "Q97352282"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4990733844,
+  "lat": 24.9398681,
+  "lon": 121.3846739,
+  "tags": {
+   "name": "龍埔",
+   "name:zh": "龍埔",
+   "name:en": "Longpu",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "LB05",
+   "wikidata": "Q109345987"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4990733845,
+  "lat": 24.9374685,
+  "lon": 121.3912466,
+  "tags": {
+   "name": "橫溪",
+   "name:zh": "橫溪",
+   "name:en": "Hengxi",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "LB04",
+   "wikidata": "Q11122286"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4990733848,
+  "lat": 24.9441813,
+  "lon": 121.4026011,
+  "tags": {
+   "name": "長壽山",
+   "name:zh": "長壽山",
+   "name:en": "Changshoushan",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "LB03",
+   "wikidata": "Q97352284"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4990733849,
+  "lat": 24.9534326,
+  "lon": 121.412114,
+  "tags": {
+   "name": "媽祖田",
+   "name:zh": "媽祖田",
+   "name:en": "Mazutian",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "LB02",
+   "wikidata": "Q97352281"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4990733850,
+  "lat": 24.9595744,
+  "lon": 121.4193821,
+  "tags": {
+   "name": "頂埔",
+   "name:zh": "頂埔",
+   "name:en": "Dingpu",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "LB01",
+   "wikidata": "Q5278266"
+  }
+ },
+ {
+  "type": "node",
+  "id": 5444300911,
+  "lat": 25.0046042,
+  "lon": 121.4902458,
+  "tags": {
+   "name": "橋和",
+   "name:zh": "橋和",
+   "name:en": "Qiaohe",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "Y13",
+   "wikidata": "Q11121883"
+  }
+ },
+ {
+  "type": "node",
+  "id": 5444300912,
+  "lat": 25.0023167,
+  "lon": 121.4958503,
+  "tags": {
+   "name": "中和",
+   "name:zh": "中和",
+   "name:en": "Zhonghe",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "Y12",
+   "wikidata": "Q15908518"
+  }
+ },
+ {
+  "type": "node",
+  "id": 11556627094,
+  "lat": 24.9828172,
+  "lon": 121.5416446,
+  "tags": {
+   "name": "大坪林",
+   "name:zh": "大坪林",
+   "name:en": "Dapinglin",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "Y07"
+  }
+ },
+ {
+  "type": "node",
+  "id": 13976613665,
+  "lat": 24.9389404,
+  "lon": 121.376487,
+  "tags": {
+   "name": "三峽",
+   "name:zh": "三峽",
+   "name:en": "Sanxia",
+   "operator": "新北捷運公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "LB06",
+   "wikidata": "Q21016959"
+  }
+ }
+]

@@ -86,6 +86,18 @@
       "sortOrder": 52
     },
     {
+      "code": "ntmc-official",
+      "name": "新北捷運官網",
+      "url": "https://www.ntmetro.com.tw/",
+      "license": "未確認：官網未查到開放授權條款；只引用車站代碼、名稱與順序等事實資料。",
+      "licenseUrl": null,
+      "attributionText": "車站代碼、名稱與順序參考：新北大眾捷運股份有限公司官網。",
+      "defaultConfidence": "A",
+      "accessNotes": "環狀線、三鶯線、淡海輕軌、安坑輕軌的車站代碼與站名依官網各線「車站站名及位置一覽表」；淡海輕軌分岔依官網營運路線圖（D-50）。",
+      "lastCheckedOn": "2026-12-15",
+      "sortOrder": 53
+    },
+    {
       "code": "taisugar-official",
       "name": "台灣糖業公司官網",
       "url": "https://www.taisugar.com.tw/",

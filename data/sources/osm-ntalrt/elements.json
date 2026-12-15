@@ -1,0 +1,173 @@
+[
+ {
+  "type": "node",
+  "id": 8041597963,
+  "lat": 24.9843634,
+  "lon": 121.5273077,
+  "tags": {
+   "name": "十四張",
+   "name:zh": "十四張",
+   "name:en": "Shisizhang",
+   "operator": "新北大眾捷運股份有限公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "K09",
+   "wikidata": "Q10904547",
+   "start_date": "2023-03-13"
+  }
+ },
+ {
+  "type": "node",
+  "id": 8041597964,
+  "lat": 24.9834417,
+  "lon": 121.518589,
+  "tags": {
+   "name": "新和國小",
+   "name:zh": "新和國小",
+   "name:en": "Xinhe Elementary School",
+   "operator": "新北大眾捷運股份有限公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "K08",
+   "wikidata": "Q44889765",
+   "start_date": "2023-03-13"
+  }
+ },
+ {
+  "type": "node",
+  "id": 8041597965,
+  "lat": 24.9723085,
+  "lon": 121.5195115,
+  "tags": {
+   "name": "陽光運動公園",
+   "name:zh": "陽光運動公園",
+   "name:en": "Sunshine Sports Park",
+   "operator": "新北大眾捷運股份有限公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "K07",
+   "wikidata": "Q44889775",
+   "start_date": "2023-03-13"
+  }
+ },
+ {
+  "type": "node",
+  "id": 8041597966,
+  "lat": 24.9651575,
+  "lon": 121.5172987,
+  "tags": {
+   "name": "安康",
+   "name:zh": "安康",
+   "name:en": "Ankang",
+   "operator": "新北大眾捷運股份有限公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "K06",
+   "wikidata": "Q44889808",
+   "start_date": "2023-03-13"
+  }
+ },
+ {
+  "type": "node",
+  "id": 8041597967,
+  "lat": 24.9555559,
+  "lon": 121.5104159,
+  "tags": {
+   "name": "景文科大",
+   "name:zh": "景文科大",
+   "name:en": "Jinwen University of Science and Technology",
+   "operator": "新北大眾捷運股份有限公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "K05",
+   "wikidata": "Q44889887",
+   "start_date": "2023-03-13"
+  }
+ },
+ {
+  "type": "node",
+  "id": 8041597968,
+  "lat": 24.9544744,
+  "lon": 121.5046917,
+  "tags": {
+   "name": "耕莘安康院區",
+   "name:zh": "耕莘安康院區",
+   "name:en": "Cardinal Tien Hospital An Kang Branch",
+   "operator": "新北大眾捷運股份有限公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "K04",
+   "wikidata": "Q44889924",
+   "start_date": "2023-03-13"
+  }
+ },
+ {
+  "type": "node",
+  "id": 8041597969,
+  "lat": 24.9536931,
+  "lon": 121.4993694,
+  "tags": {
+   "name": "台北小城",
+   "name:zh": "台北小城",
+   "name:en": "Taipei Xiaocheng",
+   "operator": "新北大眾捷運股份有限公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "K03",
+   "wikidata": "Q44890004",
+   "start_date": "2023-03-13"
+  }
+ },
+ {
+  "type": "node",
+  "id": 8041597970,
+  "lat": 24.95092,
+  "lon": 121.49406,
+  "tags": {
+   "name": "玫瑰中國城",
+   "name:zh": "玫瑰中國城",
+   "name:en": "Rose China Town",
+   "operator": "新北大眾捷運股份有限公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "K02",
+   "wikidata": "Q97352063",
+   "start_date": "2023-03-13"
+  }
+ },
+ {
+  "type": "node",
+  "id": 8041597971,
+  "lat": 24.9463253,
+  "lon": 121.4896615,
+  "tags": {
+   "name": "雙城",
+   "name:zh": "雙城",
+   "name:en": "Shuangcheng",
+   "operator": "新北大眾捷運股份有限公司",
+   "network": "新北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "light_rail",
+   "ref": "K01",
+   "wikidata": "Q44890011",
+   "start_date": "2023-03-13"
+  }
+ }
+]

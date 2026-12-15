@@ -1,0 +1,30 @@
+# 安坑輕軌收錄範圍（D-50）：座標與英文名取自 OpenStreetMap，車站代碼、站名、站序依新北捷運官網。
+# 擷取：npm run import -- osm-fetch ntalrt（結果存 data/sources/osm-ntalrt/，ODbL）
+# 匯入：npm run import -- osm ntalrt [--apply]
+# 十四張（K09）與環狀線十四張（Y08）分屬不同系統，各為獨立車站（BR-20）。
+system: ntalrt
+
+overpassQuery: |
+  [out:json][timeout:60];
+  node["railway"="station"]["network"="新北捷運"]["ref"~"^K[0-9]+$"](24.85,121.30,25.22,121.60);
+  out tags center;
+
+# 來源：新北捷運官網「安坑輕軌車站」一覽表（https://www.ntmetro.com.tw/basic/?node=10137，2026-12-15 取得）。
+# id：官方車站代碼轉小寫，寫入後不要改。nameZh：一覽表的站名。
+stations:
+  - { id: k01, osm: node/8041597971, nameZh: 雙城 }
+  - { id: k02, osm: node/8041597970, nameZh: 玫瑰中國城 }
+  - { id: k03, osm: node/8041597969, nameZh: 台北小城 }
+  - { id: k04, osm: node/8041597968, nameZh: 耕莘安康院區 }
+  - { id: k05, osm: node/8041597967, nameZh: 景文科大 }
+  - { id: k06, osm: node/8041597966, nameZh: 安康 }
+  - { id: k07, osm: node/8041597965, nameZh: 陽光運動公園 }
+  - { id: k08, osm: node/8041597964, nameZh: 新和國小 }
+  - { id: k09, osm: node/8041597963, nameZh: 十四張 }
+
+lines:
+  - id: k # 路線外部代碼，寫入後不要改
+    nameZh: 安坑輕軌
+    kind: main
+    stations: [k01, k02, k03, k04, k05, k06, k07, k08, k09]
+    evidence: 新北捷運官網安坑輕軌車站一覽表（2026-12-15）：K01 雙城 → K09 十四張；與 OSM 路線 relation 15443525 站序一致

@@ -1,0 +1,37 @@
+# 淡海輕軌收錄範圍（D-50）：座標與英文名取自 OpenStreetMap，車站代碼、站名、站序依新北捷運官網。
+# 擷取：npm run import -- osm-fetch ntdlrt（結果存 data/sources/osm-ntdlrt/，ODbL）
+# 匯入：npm run import -- osm ntdlrt [--apply]
+system: ntdlrt
+
+overpassQuery: |
+  [out:json][timeout:60];
+  node["railway"="station"]["network"="新北捷運"]["ref"~"^V[0-9]+$"](24.85,121.30,25.22,121.60);
+  out tags center;
+
+# 來源：新北捷運官網「淡海輕軌車站」一覽表（https://www.ntmetro.com.tw/basic/?node=10136，2026-12-15 取得）與官網「淡海輕軌營運路線」圖
+#   （https://www.ntmetro.com.tw/basic/?node=10070 的 PDF）。
+# id：官方車站代碼轉小寫，寫入後不要改。nameZh：一覽表的站名。
+stations:
+  - { id: v01, osm: node/4014822910, nameZh: 紅樹林 }
+  - { id: v02, osm: node/6155745375, nameZh: 竿蓁林 }
+  - { id: v03, osm: node/6155745376, nameZh: 淡金鄧公 }
+  - { id: v04, osm: node/6155745377, nameZh: 淡江大學 }
+  - { id: v05, osm: node/6155745378, nameZh: 淡金北新 }
+  - { id: v06, osm: node/6155745379, nameZh: 新市一路 }
+  - { id: v07, osm: node/6155745371, nameZh: 淡水行政中心 }
+  - { id: v08, osm: node/6155745372, nameZh: 濱海義山 }
+  - { id: v09, osm: node/6155745368, nameZh: 濱海沙崙 }
+  - { id: v10, osm: node/6155745369, nameZh: 淡海新市鎮 }
+  - { id: v11, osm: node/6155745370, nameZh: 崁頂 }
+  - { id: v26, osm: node/8043755931, nameZh: 淡水漁人碼頭 }
+  - { id: v27, osm: node/8043755932, nameZh: 沙崙 }
+  - { id: v28, osm: node/4014856069, nameZh: 台北海洋大學, osmName: 臺北海洋大學 } # OSM 寫「臺北海洋大學」，官網一覽表與路線圖寫「台北海洋大學」
+
+lines:
+  - id: v # 路線外部代碼，寫入後不要改
+    nameZh: 淡海輕軌
+    kind: main
+    stations: [v01, v02, v03, v04, v05, v06, v07, v08, v09, v10, v11]
+    variants: # BR-14：官網路線圖顯示於 V09 濱海沙崙分岔，各自從紅樹林起連續編號
+      - { id: wharf, stations: [v01, v02, v03, v04, v05, v06, v07, v08, v09, v28, v27, v26] }
+    evidence: 新北捷運官網淡海輕軌營運路線圖：V01 紅樹林 → V09 濱海沙崙 → V10 淡海新市鎮 → V11 崁頂；另一端由 V09 濱海沙崙 → V28 台北海洋大學 → V27 沙崙 → V26 淡水漁人碼頭；V01–V11 與 OSM 路線 relation 9154523 一致

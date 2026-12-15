@@ -1,0 +1,72 @@
+# 桃園捷運收錄範圍（D-50）：座標與英文名取自 OpenStreetMap，車站代碼、站名、站序依桃園捷運官網。
+# 擷取：npm run import -- osm-fetch tymc（結果存 data/sources/osm-tymc/，ODbL）
+# 匯入：npm run import -- osm tymc [--apply]
+# 範圍：目前只有機場捷運營運。官網「路線說明」寫路線往南到中壢火車站、規劃 24 站，但「車站資訊」只列到 A22，
+#   所以 A23 不收；綠線官網沒有車站資訊，也不收。
+# 與其他系統共站的台北車站、三重、新北產業園區、高鐵桃園等，在各系統各為獨立車站（BR-20）。
+system: tymc
+
+# OSM 的 network 標籤混用「桃園捷運」與「桃園機場捷運」，所以用 operator 加 ref 過濾。
+overpassQuery: |
+  [out:json][timeout:60];
+  node["railway"="station"]["operator"~"桃園大眾捷運"]["ref"~"^A[0-9]+a?$"](24.85,121.10,25.15,121.55);
+  out tags center;
+
+# 來源：桃園捷運官網（https://www.tymetro.com.tw/tymetro-new/tw/index.php ）的「車站資訊」選單（2026-12-15 取得），
+#   每個選項是「官方代碼 站名」，例如「A2 三重站」。沒有 A14，只有 A14a。
+# id：官方代碼轉小寫，寫入後不要改。
+# nameZh：選單站名去掉結尾「站」；A1「台北車站」保留原寫法（與新北捷運 LB08「鶯歌車站」同一規則）。
+stations:
+  - { id: a1, osm: node/4653351592, nameZh: 台北車站, nameEn: Taipei Main Station } # OSM 英文為小寫 main station；寫法與台北捷運範圍檔相同
+  - { id: a2, osm: node/4653351593, nameZh: 三重 }
+  - { id: a3, osm: node/3509945102, nameZh: 新北產業園區 }
+  - { id: a4, osm: node/4653351597, nameZh: 新莊副都心 }
+  - { id: a5, osm: node/4653215488, nameZh: 泰山 }
+  - { id: a6, osm: node/4653351598, nameZh: 泰山貴和 }
+  - { id: a7, osm: node/4653352242, nameZh: 體育大學 }
+  - { id: a8, osm: node/4653352241, nameZh: 長庚醫院 }
+  - { id: a9, osm: node/4456093778, nameZh: 林口 }
+  - { id: a10, osm: node/4450092074, nameZh: 山鼻 }
+  - { id: a11, osm: node/4653352239, nameZh: 坑口 }
+  - { id: a12, osm: node/4653352238, nameZh: 機場第一航廈 }
+  - { id: a13, osm: node/4653352237, nameZh: 機場第二航廈 }
+  - { id: a14a, osm: node/4653352235, nameZh: 機場旅館 }
+  - { id: a15, osm: node/4653351589, nameZh: 大園 }
+  - { id: a16, osm: node/1257929926, nameZh: 橫山 }
+  - { id: a17, osm: node/1256740763, nameZh: 領航 }
+  - { id: a18, osm: node/1256740812, nameZh: 高鐵桃園, osmName: 高鐵桃園站 } # 官網選單「A18 高鐵桃園站」，依規則去掉結尾「站」
+  - { id: a19, osm: node/1256418888, nameZh: 桃園體育園區 }
+  - { id: a20, osm: node/1256399260, nameZh: 興南 }
+  - { id: a21, osm: node/4653351599, nameZh: 環北 }
+  - { id: a22, osm: node/4653215487, nameZh: 老街溪 }
+
+lines:
+  - id: a # 路線外部代碼，寫入後不要改
+    nameZh: 機場捷運
+    kind: main
+    stations:
+      [
+        a1,
+        a2,
+        a3,
+        a4,
+        a5,
+        a6,
+        a7,
+        a8,
+        a9,
+        a10,
+        a11,
+        a12,
+        a13,
+        a14a,
+        a15,
+        a16,
+        a17,
+        a18,
+        a19,
+        a20,
+        a21,
+        a22,
+      ]
+    evidence: 桃園捷運官網車站資訊選單的官方代碼順序（2026-12-15）：A1 台北車站 → A22 老街溪；路線說明頁寫往南至中壢火車站，A23 尚未列入車站資訊

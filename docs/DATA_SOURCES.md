@@ -165,8 +165,17 @@ flowchart TD
 | 指令 | `npm run import -- osm-fetch <ntmc｜ntdlrt｜ntalrt>` → `npm run import -- osm <系統>`（dry-run）→ 加 `--apply` 寫入 |
 | 範圍檔 | `data/review/ntmc-scope.yaml`（環狀線 14 站、三鶯線 12 站）、`ntdlrt-scope.yaml`（淡海輕軌 14 站，濱海沙崙分岔）、`ntalrt-scope.yaml`（安坑輕軌 9 站） |
 | 官方依據 | 新北捷運官網各線「車站站名及位置一覽表」、淡海輕軌營運路線圖 PDF |
-| 2026-12-15 試跑 | ntmc 新增 54（車站 26、路線 2、路段 24）；ntdlrt 新增 30（車站 14、路線 1、站序 2 組、路段 13）；ntalrt 新增 19（車站 9、路線 1、路段 8）；均無里程；冪等通過 |
+| 2026-12-15 試跑 | ntmc 新增 54（車站 26、路線 2、路段 24）；ntdlrt 新增 30（車站 14、路線 1、站序 2 組、路段 13）；ntalrt 新增 19（車站 9、路線 1、路段 8）；均無里程；冪等通過；使用者同意後寫入 |
 | 座標核對 | 與台北捷運、臺鐵共站車站相距 20～339 公尺；OSM `ref` 與官方代碼全部相同 |
+
+**Phase 2B 桃園捷運（OSM＋官網，D-50，2026-12-15）**：
+| 項目 | 內容 |
+|---|---|
+| 指令 | `npm run import -- osm-fetch tymc` → `npm run import -- osm tymc`（dry-run）→ 加 `--apply` 寫入 |
+| 範圍檔 | `data/review/tymc-scope.yaml`：機場捷運 A1–A22（22 站）；A23 與綠線官網未列入車站資訊，不收 |
+| 官方依據 | 桃園捷運官網「車站資訊」選單、「路線說明」頁 |
+| 2026-12-15 試跑 | 新增 45（車站 22、路線 1、路段 21，無里程）；冪等通過 |
+| 座標核對 | 與其他系統共站車站相距 100～417 公尺；OSM `ref` 與官方代碼全部相同 |
 
 **Phase 2B 阿里山林鐵（data.gov.tw，D-49，2026-12-15）**：
 | 項目 | 內容 |

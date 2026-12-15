@@ -1,0 +1,399 @@
+[
+ {
+  "type": "node",
+  "id": 1256399260,
+  "lat": 24.9800328,
+  "lon": 121.2164356,
+  "tags": {
+   "name": "興南",
+   "name:zh": "興南",
+   "name:en": "Xingnan",
+   "operator": "桃園大眾捷運股份有限公司",
+   "network": "桃園機場捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "A20",
+   "wikidata": "Q15942500"
+  }
+ },
+ {
+  "type": "node",
+  "id": 1256418888,
+  "lat": 25.0017441,
+  "lon": 121.2032715,
+  "tags": {
+   "name": "桃園體育園區",
+   "name:zh": "桃園體育園區",
+   "name:en": "Taoyuan Sports Park",
+   "operator": "桃園大眾捷運股份有限公司",
+   "network": "桃園機場捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "A19",
+   "wikidata": "Q11112227"
+  }
+ },
+ {
+  "type": "node",
+  "id": 1256740763,
+  "lat": 25.0241007,
+  "lon": 121.2210937,
+  "tags": {
+   "name": "領航",
+   "name:zh": "領航",
+   "name:en": "Linghang",
+   "operator": "桃園大眾捷運股份有限公司",
+   "network": "桃園機場捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "A17",
+   "wikidata": "Q15929852"
+  }
+ },
+ {
+  "type": "node",
+  "id": 1256740812,
+  "lat": 25.0137163,
+  "lon": 121.2141381,
+  "tags": {
+   "name": "高鐵桃園站",
+   "name:zh": "高鐵桃園站",
+   "name:en": "Taoyuan HSR Station",
+   "operator": "桃園大眾捷運股份有限公司",
+   "network": "桃園機場捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "A18",
+   "wikidata": "Q6146504"
+  }
+ },
+ {
+  "type": "node",
+  "id": 1257929926,
+  "lat": 25.0364919,
+  "lon": 121.2157962,
+  "tags": {
+   "name": "橫山",
+   "name:zh": "橫山",
+   "name:en": "Hengshan",
+   "operator": "桃園大眾捷運股份有限公司",
+   "network": "桃園機場捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "A16",
+   "wikidata": "Q11122236"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3509945102,
+  "lat": 25.061706,
+  "lon": 121.4589414,
+  "tags": {
+   "name": "新北產業園區",
+   "name:zh": "新北產業園區",
+   "name:en": "New Taipei Industrial Park",
+   "operator": "桃園大眾捷運股份有限公司",
+   "network": "桃園機場捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "A3",
+   "wikidata": "Q11081532"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4450092074,
+  "lat": 25.0808055,
+  "lon": 121.2847775,
+  "tags": {
+   "name": "山鼻",
+   "name:zh": "山鼻",
+   "name:en": "Shanbi",
+   "operator": "桃園大眾捷運股份有限公司",
+   "network": "桃園機場捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "A10",
+   "wikidata": "Q11047860"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4456093778,
+  "lat": 25.0657846,
+  "lon": 121.3614372,
+  "tags": {
+   "name": "林口",
+   "name:zh": "林口",
+   "name:en": "Linkou",
+   "operator": "桃園大眾捷運股份有限公司",
+   "network": "桃園捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "A9",
+   "wikidata": "Q11105605"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4653215487,
+  "lat": 24.9585814,
+  "lon": 121.2193715,
+  "tags": {
+   "name": "老街溪",
+   "name:zh": "老街溪",
+   "name:en": "Laojie River",
+   "operator": "桃園大眾捷運股份有限公司",
+   "network": "桃園機場捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "A22",
+   "wikidata": "Q11132684"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4653215488,
+  "lat": 25.0532646,
+  "lon": 121.4395522,
+  "tags": {
+   "name": "泰山",
+   "name:zh": "泰山",
+   "name:en": "Taishan",
+   "operator": "桃園大眾捷運股份有限公司",
+   "network": "桃園機場捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "A5",
+   "wikidata": "Q11145005"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4653351589,
+  "lat": 25.0558139,
+  "lon": 121.2106496,
+  "tags": {
+   "name": "大園",
+   "name:zh": "大園",
+   "name:en": "Dayuan",
+   "operator": "桃園大眾捷運股份有限公司",
+   "network": "桃園機場捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "A15",
+   "wikidata": "Q10934358"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4653351592,
+  "lat": 25.0487037,
+  "lon": 121.5143449,
+  "tags": {
+   "name": "台北車站",
+   "name:zh": "台北車站",
+   "name:en": "Taipei main station",
+   "operator": "桃園大眾捷運股份有限公司",
+   "network": "桃園捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "A1",
+   "wikidata": "Q18119044",
+   "start_date": "2017-03-02"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4653351593,
+  "lat": 25.0546641,
+  "lon": 121.482813,
+  "tags": {
+   "name": "三重",
+   "name:zh": "三重",
+   "name:en": "Sanchong",
+   "operator": "桃園大眾捷運股份有限公司",
+   "network": "桃園捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "A2",
+   "wikidata": "Q5931423"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4653351597,
+  "lat": 25.05921,
+  "lon": 121.4457893,
+  "tags": {
+   "name": "新莊副都心",
+   "name:zh": "新莊副都心",
+   "name:en": "Xinzhuang Fuduxin",
+   "operator": "桃園大眾捷運股份有限公司",
+   "network": "桃園機場捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "A4",
+   "wikidata": "Q8044700"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4653351598,
+  "lat": 25.0333454,
+  "lon": 121.4229634,
+  "tags": {
+   "name": "泰山貴和",
+   "name:zh": "泰山貴和",
+   "name:en": "Taishan Guihe",
+   "operator": "桃園大眾捷運股份有限公司",
+   "network": "桃園機場捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "A6",
+   "wikidata": "Q11145037"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4653351599,
+  "lat": 24.9671663,
+  "lon": 121.2208004,
+  "tags": {
+   "name": "環北",
+   "name:zh": "環北",
+   "name:en": "Huanbei",
+   "operator": "桃園大眾捷運股份有限公司",
+   "network": "桃園機場捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "A21",
+   "wikidata": "Q15914183"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4653352235,
+  "lat": 25.0691793,
+  "lon": 121.2206257,
+  "tags": {
+   "name": "機場旅館",
+   "name:zh": "機場旅館",
+   "name:en": "Airport Hotel",
+   "operator": "桃園大眾捷運股份有限公司",
+   "network": "桃園機場捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "A14a",
+   "wikidata": "Q11122120"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4653352237,
+  "lat": 25.0772273,
+  "lon": 121.2322564,
+  "tags": {
+   "name": "機場第二航廈",
+   "name:zh": "機場第二航廈",
+   "name:en": "Airport Terminal 2",
+   "operator": "桃園大眾捷運股份有限公司",
+   "network": "桃園機場捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "A13",
+   "wikidata": "Q11122132"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4653352238,
+  "lat": 25.080498,
+  "lon": 121.2383976,
+  "tags": {
+   "name": "機場第一航廈",
+   "name:zh": "機場第一航廈",
+   "name:en": "Airport Terminal 1",
+   "operator": "桃園大眾捷運股份有限公司",
+   "network": "桃園機場捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "A12",
+   "wikidata": "Q11122129"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4653352239,
+  "lat": 25.0864909,
+  "lon": 121.2663561,
+  "tags": {
+   "name": "坑口",
+   "name:zh": "坑口",
+   "name:en": "Kengkou",
+   "operator": "桃園大眾捷運股份有限公司",
+   "network": "桃園機場捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "A11",
+   "wikidata": "Q10928605"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4653352241,
+  "lat": 25.0604744,
+  "lon": 121.3707965,
+  "tags": {
+   "name": "長庚醫院",
+   "name:zh": "長庚醫院",
+   "name:en": "Chang Gung Memorial Hospital",
+   "operator": "桃園大眾捷運股份有限公司",
+   "network": "桃園機場捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "A8",
+   "wikidata": "Q15941714"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4653352242,
+  "lat": 25.0413317,
+  "lon": 121.3854083,
+  "tags": {
+   "name": "體育大學",
+   "name:zh": "體育大學",
+   "name:en": "National Taiwan Sport University",
+   "operator": "桃園大眾捷運股份有限公司",
+   "network": "桃園機場捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "A7",
+   "wikidata": "Q15933073"
+  }
+ }
+]

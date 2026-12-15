@@ -2,6 +2,7 @@ import Link from "next/link";
 import { CornerDownRight, Repeat2 } from "lucide-react";
 import type { RailLine, RailNetwork } from "@/data/rail/network";
 import { buildLineDiagram } from "@/domain/rail/line-diagram";
+import { segmentLengthLookup, variantKm } from "@/domain/rail/line-km";
 import { formatKm } from "./labels";
 
 interface LineDiagramViewProps {
@@ -15,11 +16,13 @@ interface LineDiagramViewProps {
  */
 export function LineDiagramView({ line, net }: LineDiagramViewProps) {
   const diagram = buildLineDiagram(line);
-  // 里程以各 variant 自己的 km 陣列為準（分岔有自己的起算點）
-  const kmOf = new Map<string, number | null>();
+  // 里程以各 variant 自己的累計為準（分岔有自己的起算點）；沒有官方里程時以路段長度估算（BR-13）
+  const lengthOf = segmentLengthLookup(net.segments);
+  const kmOf = new Map<string, { km: number | null; estimated: boolean }>();
   for (const v of line.variants) {
+    const r = variantKm(v, lengthOf);
     v.stations.forEach((code, i) => {
-      if (!kmOf.has(code) || kmOf.get(code) == null) kmOf.set(code, v.km?.[i] ?? null);
+      if (kmOf.get(code)?.km == null) kmOf.set(code, { km: r.km[i], estimated: r.estimated });
     });
   }
 
@@ -36,7 +39,7 @@ export function LineDiagramView({ line, net }: LineDiagramViewProps) {
           .map((c) => net.stationByCode.get(c))
           .filter((s) => s !== undefined)
       : [];
-    const km = formatKm(kmOf.get(code));
+    const km = formatKm(kmOf.get(code)?.km, { estimated: kmOf.get(code)?.estimated });
     return (
       <li key={code} className="relative pl-8" data-station={code}>
         {/* 站點：空心圓，只代表「車站」，不代表造訪狀態 */}

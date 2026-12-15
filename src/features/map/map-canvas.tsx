@@ -1,7 +1,8 @@
 "use client";
 
 // MapLibre 地圖畫布（只在瀏覽器載入，next/dynamic ssr: false）。
-// 3A：路線以站與站之間的直線示意（D-54）；不顯示造訪狀態（Phase 4）。
+// 路線先以站與站之間的直線顯示，路段線型檔（D-60）在地圖載入後取得並替換為實際走向；
+// 沒有線型的路段以虛線示意。不顯示造訪狀態（Phase 4）。
 import { useEffect, useLayoutEffect, useRef } from "react";
 import {
   getVersion,
@@ -12,6 +13,8 @@ import {
   type StyleSpecification,
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
+import { fetchRailGeometry } from "@/data/rail/geometry-fetch";
+import { assembleLine, indexSegmentShapes, type Position } from "@/domain/rail/line-geometry";
 import type { MapData } from "./map-data";
 
 // Worker 檔由 scripts/copy-maplibre-worker.mjs 在建置前複製到 public/vendor/
@@ -23,7 +26,10 @@ const TAIWAN_BOUNDS: [[number, number], [number, number]] = [
   [122.05, 25.35],
 ];
 const LABEL_FONT = ["Noto Sans Regular"];
-const RAIL_SOURCES = ["rail-lines", "rail-stations", "rail-groups"] as const;
+const RAIL_SOURCES = ["rail-lines", "rail-lines-approx", "rail-stations", "rail-groups"] as const;
+
+/** 路段線型的載入結果：loaded 時附上仍以直線示意的路段數 */
+export type GeometryStatus = { state: "loaded"; approximate: number } | { state: "failed" };
 
 export type FocusTarget = { lon: number; lat: number; zoom: number; key: number };
 
@@ -35,6 +41,7 @@ type Props = {
   onSelect: (sel: { kind: "station" | "group"; code: string }) => void;
   onBasemapError: () => void;
   onReady: () => void;
+  onGeometry: (status: GeometryStatus) => void;
 };
 
 function cssVar(name: string): string {
@@ -100,16 +107,40 @@ function capsuleImage(n: number, fill: string, stroke: string): ImageData {
   return ctx.getImageData(0, 0, w, h);
 }
 
+type LineFeature = {
+  type: "Feature";
+  properties: { system: string; line: string; name: string };
+  geometry: { type: "LineString"; coordinates: Position[] };
+};
+const lineFeature = (l: MapData["lines"][number], coordinates: Position[]): LineFeature => ({
+  type: "Feature",
+  properties: { system: l.system, line: l.line, name: l.nameZh },
+  geometry: { type: "LineString", coordinates },
+});
+
+/** 依路段線型組出實際走向（traced）與仍以直線示意的路段（approximate） */
+function tracedLines(data: MapData, segments: Parameters<typeof indexSegmentShapes>[0]) {
+  const index = indexSegmentShapes(segments);
+  const pos = new Map(data.stations.map((s) => [s.code, [s.lon, s.lat] as Position]));
+  const traced: LineFeature[] = [];
+  const approximate: LineFeature[] = [];
+  for (const l of data.lines) {
+    const r = assembleLine(l.stations, (c) => pos.get(c), index);
+    for (const c of r.traced) traced.push(lineFeature(l, c));
+    for (const c of r.approximate) approximate.push(lineFeature(l, c));
+  }
+  return {
+    traced: { type: "FeatureCollection" as const, features: traced },
+    approximate: { type: "FeatureCollection" as const, features: approximate },
+  };
+}
+
 function geojson(data: MapData) {
   const systemOf = new Map(data.stations.map((s) => [s.code, s.system]));
   return {
     lines: {
       type: "FeatureCollection" as const,
-      features: data.lines.map((l) => ({
-        type: "Feature" as const,
-        properties: { system: l.system, line: l.line, name: l.nameZh },
-        geometry: { type: "LineString" as const, coordinates: l.coordinates },
-      })),
+      features: data.lines.map((l) => lineFeature(l, l.coordinates)),
     },
     // 轉乘群組的成員改以群組膠囊顯示，不重複畫點
     stations: {
@@ -153,6 +184,10 @@ function addRailLayers(map: MlMap, data: MapData, hasGlyphs: boolean) {
       map.addImage(`capsule-${n}`, capsuleImage(n, surface, ink), { pixelRatio: 2 });
   }
   map.addSource("rail-lines", { type: "geojson", data: gj.lines });
+  map.addSource("rail-lines-approx", {
+    type: "geojson",
+    data: { type: "FeatureCollection", features: [] },
+  });
   map.addSource("rail-stations", {
     type: "geojson",
     data: gj.stations,
@@ -173,6 +208,18 @@ function addRailLayers(map: MlMap, data: MapData, hasGlyphs: boolean) {
       "line-color": unvisited,
       "line-opacity": 1,
       "line-width": ["interpolate", ["linear"], ["zoom"], 6, 2, 12, 3],
+    },
+  });
+  // 沒有線型的路段：同色虛線，表示是兩站直線示意（DESIGN_SYSTEM §8）
+  map.addLayer({
+    id: "rail-lines-approx",
+    type: "line",
+    source: "rail-lines-approx",
+    paint: {
+      "line-color": unvisited,
+      "line-opacity": 1,
+      "line-width": ["interpolate", ["linear"], ["zoom"], 6, 2, 12, 3],
+      "line-dasharray": [2, 2],
     },
   });
   map.addLayer({
@@ -284,6 +331,7 @@ function applySystemFilter(map: MlMap, hidden: ReadonlySet<string>) {
   const list = [...hidden];
   const notHidden = (prop: string) => ["!", ["in", ["get", prop], ["literal", list]]] as const;
   map.setFilter("rail-lines", notHidden("system") as never);
+  map.setFilter("rail-lines-approx", notHidden("system") as never);
   // 群聚無法依屬性過濾，改為重新設定資料來源
   const src = map.getSource("rail-stations") as GeoJSONSource | undefined;
   const data = (map as MlMap & { __railData?: MapData }).__railData;
@@ -322,21 +370,23 @@ export default function MapCanvas({
   onSelect,
   onBasemapError,
   onReady,
+  onGeometry,
 }: Props) {
   const containerRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<MlMap | null>(null);
   const readyRef = useRef(false);
-  const cb = useRef({ onSelect, onBasemapError, onReady });
+  const cb = useRef({ onSelect, onBasemapError, onReady, onGeometry });
   const stateRef = useRef({ hiddenSystems, selected, focus });
   // 最新的 callback 與狀態放進 ref，地圖事件處理器（只建立一次）透過 ref 讀取
   useLayoutEffect(() => {
-    cb.current = { onSelect, onBasemapError, onReady };
+    cb.current = { onSelect, onBasemapError, onReady, onGeometry };
     stateRef.current = { hiddenSystems, selected, focus };
   });
 
   useEffect(() => {
     let disposed = false;
     let map: MlMap | null = null;
+    const geometryCtrl = new AbortController();
     (async () => {
       const basemap = await loadBasemapStyle();
       if (disposed || !containerRef.current) return;
@@ -376,6 +426,18 @@ export default function MapCanvas({
         if (f) m.jumpTo({ center: [f.lon, f.lat], zoom: f.zoom });
         readyRef.current = true;
         cb.current.onReady();
+        // 線型檔在地圖第一次完整繪製後才下載，不和底圖圖磚搶頻寬（NFR-01、D-59）
+        void fetchRailGeometry(data.geometryUrl, geometryCtrl.signal).then((segments) => {
+          if (disposed) return;
+          if (!segments) {
+            cb.current.onGeometry({ state: "failed" });
+            return;
+          }
+          const t = tracedLines(data, segments);
+          (m.getSource("rail-lines") as GeoJSONSource).setData(t.traced);
+          (m.getSource("rail-lines-approx") as GeoJSONSource).setData(t.approximate);
+          cb.current.onGeometry({ state: "loaded", approximate: t.approximate.features.length });
+        });
       });
       const pick = (layer: string, kind: "station" | "group") =>
         m.on("click", layer, (e) => {
@@ -400,6 +462,7 @@ export default function MapCanvas({
     })();
     return () => {
       disposed = true;
+      geometryCtrl.abort();
       readyRef.current = false;
       map?.remove();
       mapRef.current = null;

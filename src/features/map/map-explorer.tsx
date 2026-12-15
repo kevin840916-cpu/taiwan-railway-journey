@@ -25,7 +25,7 @@ import { Switch } from "@/components/ui/switch";
 import { ALIAS_TYPE_LABELS, searchStations } from "@/domain/rail/search";
 import { formatDistance, nearby, type NearbyResult } from "@/domain/rail/nearby";
 import { cn } from "@/lib/utils";
-import type { FocusTarget } from "./map-canvas";
+import type { FocusTarget, GeometryStatus } from "./map-canvas";
 import type { MapData, MapGroup, MapStation } from "./map-data";
 
 const MapCanvas = dynamic(() => import("./map-canvas"), {
@@ -75,6 +75,7 @@ export function MapExplorer({ data }: { data: MapData }) {
   );
   const [listView, setListView] = useState(false);
   const [basemapError, setBasemapError] = useState(false);
+  const [geometry, setGeometry] = useState<GeometryStatus | null>(null);
   const [ready, setReady] = useState(false);
   const [focus, setFocus] = useState<FocusTarget | null>(() => {
     const code = searchParams.get("station");
@@ -161,6 +162,7 @@ export function MapExplorer({ data }: { data: MapData }) {
       className="relative h-[calc(100dvh-var(--bottom-nav-height)-max(12px,env(safe-area-inset-bottom)))] overflow-hidden md:h-dvh"
       data-map-ready={ready}
       data-basemap-error={basemapError}
+      data-geometry={geometry?.state ?? "pending"}
       data-hidden-systems={[...hiddenSystems].sort().join(",")}
     >
       <h1 className="sr-only">探索地圖</h1>
@@ -179,6 +181,7 @@ export function MapExplorer({ data }: { data: MapData }) {
           onSelect={(sel) => select(sel)}
           onBasemapError={() => setBasemapError(true)}
           onReady={() => setReady(true)}
+          onGeometry={setGeometry}
         />
       </section>
 
@@ -233,9 +236,15 @@ export function MapExplorer({ data }: { data: MapData }) {
             <UserMenu variant="header" />
           </div>
         </div>
-        {!listView && (
+        {/* 線型檔載入前或失敗時整張圖都是直線；載入後只剩沒有線型的路段以虛線示意 */}
+        {!listView && geometry?.state !== "loaded" && (
           <p className="pointer-events-auto self-start rounded-md bg-card/90 px-2 py-1 text-xs text-muted-foreground shadow-sm">
             路線為示意：站與站之間以直線連接
+          </p>
+        )}
+        {!listView && geometry?.state === "loaded" && geometry.approximate > 0 && (
+          <p className="pointer-events-auto self-start rounded-md bg-card/90 px-2 py-1 text-xs text-muted-foreground shadow-sm">
+            虛線路段為示意：站與站之間以直線連接
           </p>
         )}
         {basemapError && (

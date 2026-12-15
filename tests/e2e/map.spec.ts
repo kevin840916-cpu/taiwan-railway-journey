@@ -1,4 +1,4 @@
-// Phase 3A 探索地圖（驗收 3-1、3-2、3-3、3-4、3-6、3-7、3-9）。
+// 探索地圖（驗收 3-1、3-2、3-3、3-4、3-6、3-7、3-9；3B 路段線型 3-10）。
 // OpenFreeMap 由 fixtures 攔截：所有測試都在「底圖無法載入」的情況下執行，鐵道圖層必須照常顯示。
 import AxeBuilder from "@axe-core/playwright";
 import type { Page } from "@playwright/test";
@@ -22,7 +22,25 @@ test.describe("桌面", () => {
     await expect(page.locator(mapRoot)).toHaveAttribute("data-basemap-error", "true");
     await expect(page.getByRole("status").filter({ hasText: "底圖暫時無法載入" })).toBeVisible();
     await expect(page.locator("canvas.maplibregl-canvas")).toBeVisible();
+  });
+
+  test("3-10 路段線型載入後改畫實際走向，不再顯示「路線為示意」", async ({ page }) => {
+    const geometry = page.waitForResponse((r) =>
+      /\/data\/rail-geometry-[0-9a-f]{8}\.json$/.test(r.url()),
+    );
+    await openMap(page);
+    expect((await geometry).status()).toBe(200);
+    await expect(page.locator(mapRoot)).toHaveAttribute("data-geometry", "loaded");
+    await expect(page.getByText("路線為示意")).toHaveCount(0);
+    await expect(page.getByText("虛線路段為示意")).toHaveCount(0);
+  });
+
+  test("3-10 線型檔無法取得時，維持直線並標示「路線為示意」", async ({ page }) => {
+    await page.route(/\/data\/rail-geometry-[0-9a-f]{8}\.json$/, (route) => route.abort());
+    await openMap(page);
+    await expect(page.locator(mapRoot)).toHaveAttribute("data-geometry", "failed");
     await expect(page.getByText("路線為示意")).toBeVisible();
+    await expect(page.locator("canvas.maplibregl-canvas")).toBeVisible();
   });
 
   test("3-2 搜尋：臺／台相同，鍵盤選擇後開啟車站面板", async ({ page }) => {

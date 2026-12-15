@@ -33,7 +33,7 @@
       "licenseUrl": "https://www.openstreetmap.org/copyright",
       "attributionText": "© OpenStreetMap contributors，依 ODbL 1.0 提供。",
       "defaultConfidence": "B",
-      "accessNotes": "高鐵、捷運、輕軌的車站座標與英文名（D-50）。雲端環境連不到 Geofabrik 與 overpass-api.de（B-8），經 maps.mail.ru 的 Overpass 鏡像擷取；精簡後的擷取檔依 ODbL 放在版控 data/sources/osm-<系統>/。站名、站序依各業者官方資料。網站執行期間不呼叫 Overpass。",
+      "accessNotes": "高鐵、捷運、輕軌的車站座標與英文名（D-50）。雲端環境連不到 Geofabrik 與 overpass-api.de（B-8），經 maps.mail.ru 的 Overpass 鏡像擷取；精簡後的擷取檔依 ODbL 放在版控 data/sources/osm-<系統>/。站名、站序依各業者官方資料。另取全部 11 個系統的軌道計算路段線型與估算長度（D-60），路段線型存 data/sources/osm-geometry/<系統>/，網站的線型檔 public/data/rail-geometry-*.json 同屬 ODbL 衍生資料；估算長度在畫面標示「約」。網站執行期間不呼叫 Overpass。",
       "lastCheckedOn": "2026-12-15",
       "sortOrder": 30
     },

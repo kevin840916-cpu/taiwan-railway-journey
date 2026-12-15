@@ -395,7 +395,7 @@ erDiagram
 | path_code | text | NOT NULL DEFAULT 'default' | 同兩站間有不同軌道路徑時區分 |
 | length_m | int | | BR-13 |
 | length_source | text | NOT NULL DEFAULT 'none' | |
-| geom | geography(LineString, 4326) | | 可為 NULL（尚未切分線型） |
+| geom | geography(LineString, 4326) | | 可為 NULL（尚未切分線型）。Phase 3B 起 549 段皆有 OSM 線型（D-60） |
 | status | text | NOT NULL | 營運狀態（§3 `operational_status`） |
 | is_superseded | boolean | NOT NULL DEFAULT false | 已被拆分取代（BR-40），對照見 §4.11 |
 | valid_from / valid_to | date | | |
@@ -410,6 +410,8 @@ erDiagram
 `old_segment_id` FK、`new_segment_id` FK、`effective_on date`。PK `(old_segment_id, new_segment_id)`。統計時已搭乘舊路段視為已搭乘其所有新路段。
 
 ### 4.12 `rail.line_shapes` 路線線型（原 `railway_geometries`）
+> Phase 3B 未使用此表：線型逐段存在 `rail.segments.geom`，網站讀取靜態匯出的線型檔（D-60）。表保留給日後整條路線的官方線型。
+
 | 欄位 | 型別 | 說明 |
 |---|---|---|
 | id | uuid PK | |

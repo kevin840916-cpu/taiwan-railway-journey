@@ -1,13 +1,14 @@
 {
   "file": "rail-network.json",
-  "sha256": "dd25184c6c75a69a18dd91423666ec5344e499780fc161809130a5b5f77ee7fb",
+  "sha256": "ef23c91380ba1e0190e0c9949a63d8588c2c783b82f95cf71a358ed042f63cdc",
   "counts": {
     "systems": 12,
     "lines": 33,
     "stations": 548,
     "groups": 32,
     "segments": 549,
-    "segmentsWithoutLength": 287,
+    "segmentsWithoutLength": 0,
+    "segmentsWithGeometry": 549,
     "aliases": 5
   },
   "stationsBySystem": {
@@ -23,6 +24,11 @@
     "krtc": 38,
     "klrt": 38,
     "sugar": 0
+  },
+  "geometry": {
+    "file": "rail-geometry-609ac747.json",
+    "sha256": "609ac74727a5da0f379f6ef71abd23b3120e20db471ea6dd71ff47d16d803bc5",
+    "segments": 549
   },
   "latestAppliedImports": [
     {

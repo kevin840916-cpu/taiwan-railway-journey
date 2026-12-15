@@ -3,7 +3,8 @@
 本資料夾由 `npm run export:rail` 從容器內資料庫產生，**不要手動修改**。網站只透過 `src/data/rail/network.ts` 讀取。
 
 - `rail-network.json`：業者、系統、路線（含站序 variant）、車站（含站址、別名、轉乘群組）、路段。
-- `manifest.json`：筆數、檔案 sha256、各系統最近一次實際寫入的匯入批次。
+- `manifest.json`：筆數、檔案 sha256、路段線型檔名、各系統最近一次實際寫入的匯入批次。
+- 路段線型另存 `public/data/rail-geometry-<sha256 前 8 碼>.json`（地圖在瀏覽器載入後才取得，D-59、D-60），每個路段一筆，座標從 a 站到 b 站。
 
 只包含公開的鐵道主資料，不含任何私人紀錄。
 
@@ -15,4 +16,4 @@
 - **政府資料開放平臺**（臺鐵、阿里山林鐵）：依[政府資料開放授權條款第 1 版](https://data.gov.tw/license)顯名，資料集名稱見資料來源頁。
 - **各營運業者官網**：只引用車站代碼、名稱與順序等事實資料。
 
-路段長度空白者為尚無官方或可考的里程（Phase 3B 將以線型估算並標示「估算」）。
+路段長度的來源見 `lengthSource`：`official` 為官方里程；`geometry` 為依 OpenStreetMap 軌道線型計算的估算長度（D-60），畫面標示「約」；`none` 為沒有長度。

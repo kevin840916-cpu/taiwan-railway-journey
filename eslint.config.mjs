@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // 建置前自動複製的第三方檔案（scripts/copy-maplibre-worker.mjs）
+    "public/vendor/**",
   ]),
 ]);
 

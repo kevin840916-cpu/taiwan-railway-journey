@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { ALL_PAGES, DESKTOP, MOBILE } from "./pages";
 
 // 驗收 1-7：五大入口（含設定頁）在手機與桌面都沒有 serious／critical 等級問題

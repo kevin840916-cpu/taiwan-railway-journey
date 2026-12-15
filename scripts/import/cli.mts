@@ -9,10 +9,13 @@
 //   npm run import -- tdx <system> [--raw <dir>] [--apply]
 //   npm run import -- manual <file.yaml> [--apply]
 //   npm run import -- quality                            產生資料品質報告
+//   npm run import -- groups-candidates                  列出轉乘群組候選，寫入 data/review/station-groups.yaml（D-55）
+//   npm run import -- groups [--apply]                   寫入審核檔中 decision: accept 的轉乘群組
+//   npm run import -- aliases [--apply]                  寫入 data/review/station-aliases.yaml 的車站別名（舊站名）
 //
 // 審核檔：data/review/<system>.yaml（同系統同名車站的合併決定，BR-22）。
 // 報告輸出：data/reports/（不進 Git）。
-import { mkdir, readdir, writeFile } from "node:fs/promises";
+import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
 import type pg from "pg";
@@ -39,6 +42,13 @@ import {
   readOsmSource,
   renderOsmAppendix,
 } from "./osm/osm.mts";
+import { ALIASES_REVIEW_FILE, applyAliases, parseAliasesReview } from "./aliases.mts";
+import {
+  applyGroups,
+  GROUPS_REVIEW_FILE,
+  parseGroupsReview,
+  writeGroupCandidates,
+} from "./groups.mts";
 import { loadManualFile } from "./manual.mts";
 import type { NormalizedSnapshotInput } from "./model.mts";
 import { collectQuality, renderImportReport, renderQualityReport } from "./report.mts";
@@ -206,9 +216,87 @@ async function main() {
       }
       return;
     }
+    case "groups-candidates": {
+      const client = await connect();
+      try {
+        const r = await writeGroupCandidates(client);
+        console.log(
+          `轉乘群組候選 ${r.total} 組｜審核檔 ${r.file}：新增 ${r.added}、保留既有 ${r.kept}` +
+            (r.stale.length ? `｜已不在候選中（請人工確認）：${r.stale.join(", ")}` : ""),
+        );
+      } finally {
+        await client.end();
+      }
+      return;
+    }
+    case "groups": {
+      const review = parseGroupsReview(await readFile(GROUPS_REVIEW_FILE, "utf8"));
+      const client = await connect();
+      const mode = values.apply ? "apply" : "dry-run";
+      let out: Awaited<ReturnType<typeof applyGroups>>;
+      try {
+        await client.query("begin");
+        out = await applyGroups(client, review);
+        await client.query(values.apply ? "commit" : "rollback");
+      } catch (error) {
+        await client.query("rollback");
+        throw error;
+      } finally {
+        await client.end();
+      }
+      const counts = (d: string) => review.groups.filter((g) => g.decision === d).length;
+      const file = await writeReport(
+        `station-groups-${mode}`,
+        [
+          `# 轉乘群組 ${mode}（${taipeiStamp()}）`,
+          "",
+          `審核檔：${GROUPS_REVIEW_FILE}｜接受 ${counts("accept")}、拒絕 ${counts("reject")}、待定 ${counts("pending")}`,
+          "",
+          `新增 ${out.stats.inserted}、變更 ${out.stats.updated}、未變 ${out.stats.unchanged}`,
+          "",
+          ...out.changes.map((c) => `- ${c}`),
+          "",
+        ].join("\n"),
+      );
+      console.log(
+        `${mode}｜轉乘群組：新增 ${out.stats.inserted}、變更 ${out.stats.updated}、未變 ${out.stats.unchanged}｜待定 ${counts("pending")}｜報告：${file}`,
+      );
+      return;
+    }
+    case "aliases": {
+      const review = parseAliasesReview(await readFile(ALIASES_REVIEW_FILE, "utf8"));
+      const client = await connect();
+      const mode = values.apply ? "apply" : "dry-run";
+      let out: Awaited<ReturnType<typeof applyAliases>>;
+      try {
+        await client.query("begin");
+        out = await applyAliases(client, review);
+        await client.query(values.apply ? "commit" : "rollback");
+      } catch (error) {
+        await client.query("rollback");
+        throw error;
+      } finally {
+        await client.end();
+      }
+      const file = await writeReport(
+        `station-aliases-${mode}`,
+        [
+          `# 車站別名 ${mode}（${taipeiStamp()}）`,
+          "",
+          `審核檔：${ALIASES_REVIEW_FILE}｜新增 ${out.inserted}、已存在 ${out.unchanged}`,
+          "",
+          ...out.changes.map((c) => `- ${c}`),
+          "",
+        ].join("\n"),
+      );
+      console.log(
+        `${mode}｜車站別名：新增 ${out.inserted}、已存在 ${out.unchanged}｜報告：${file}`,
+      );
+      return;
+    }
     default:
       throw new Error(
-        "用法：npm run import -- <datagov-fetch|datagov|osm-fetch|osm|tdx-fetch|tdx|manual|quality> …（說明見 scripts/import/cli.mts）",
+        "用法：npm run import -- <datagov-fetch|datagov|osm-fetch|osm|tdx-fetch|tdx|manual|quality|groups-candidates|groups|aliases> …（說明見 scripts/import/cli.mts）",
       );
   }
 }

@@ -70,3 +70,6 @@ Thumbs.db
 
 # ===== Claude Code 本機設定 =====
 .claude/settings.local.json
+
+# MapLibre worker（npm run build／dev 前自動複製，scripts/copy-maplibre-worker.mjs）
+/public/vendor/

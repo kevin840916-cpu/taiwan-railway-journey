@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { ALL_PAGES, DESKTOP, MAIN_PAGES, MOBILE, TABLET } from "./pages";
 
 const bottomNav = "nav[aria-label='主要導覽'].fixed";
@@ -120,15 +120,20 @@ test.describe("桌面 1280px（驗收 1-3）", () => {
   });
 });
 
+// Phase 3A 起 /lines 顯示由匯出資料計算的路線數與車站數（rail-pages.spec.ts 逐一比對 manifest），
+// 不再是空白頁殼，所以不套用「不得出現數字」的檢查。
+const DATA_BACKED_PAGES = new Set<string>(["/lines"]);
+
 test.describe("頁面殼（驗收 1-4）", () => {
   for (const p of ALL_PAGES) {
-    test(`${p.path} 顯示標題、模式與空白狀態`, async ({ page }) => {
+    test(`${p.path} 顯示標題、模式與內容區塊`, async ({ page }) => {
       await page.goto(p.path);
       await expect(page).toHaveTitle(`${p.title}｜我們的鐵道日記`);
       await expect(page.getByRole("heading", { level: 1, name: p.title })).toBeVisible();
       await expect(page.locator(`[data-mode="${p.mode}"]`).first()).toBeVisible();
       // 空白狀態區塊存在；頁面不得出現統計數字（Phase 編號除外）
       await expect(page.locator("#main-content section").first()).toBeVisible();
+      if (DATA_BACKED_PAGES.has(p.path)) return;
       const text = (await page.locator("#main-content").innerText()).replace(
         /Phase \d(～\d)?/g,
         "",

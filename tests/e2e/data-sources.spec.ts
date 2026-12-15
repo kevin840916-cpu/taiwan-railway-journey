@@ -1,7 +1,7 @@
 // 驗收 2-11：資料來源頁顯示各來源授權與顯名文字（內容取自版控系統種子檔）。
 import { readFileSync } from "node:fs";
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { DESKTOP, MOBILE } from "./pages";
 
 const seed = JSON.parse(readFileSync("supabase/seed/system/data-sources.json", "utf8")) as {

@@ -1,5 +1,6 @@
 import { Suspense, type ReactNode } from "react";
 import { BottomNav, BottomNavLive } from "./bottom-nav";
+import { RecordFab } from "./record-menu";
 import { SideNav, SideNavLive } from "./side-nav";
 
 /**
@@ -25,6 +26,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       >
         {children}
       </main>
+      <RecordFab />
       <Suspense fallback={<BottomNav pathname="" />}>
         <BottomNavLive />
       </Suspense>

@@ -31,7 +31,7 @@ export function CompletionSummary({ c, className }: { c: Completion; className?:
       }
     : {
         value: pct(c.lengthRiddenM, c.lengthTotalM),
-        text: `路段完乘 ${approx}${km(c.lengthRiddenM)} / ${approx}${km(c.lengthTotalM)} km`,
+        text: `路段完乘 ${c.lengthRiddenM > 0 ? approx : ""}${km(c.lengthRiddenM)} / ${approx}${km(c.lengthTotalM)} km`,
       };
   return (
     <div className={cn("flex flex-col gap-2 text-sm", className)}>

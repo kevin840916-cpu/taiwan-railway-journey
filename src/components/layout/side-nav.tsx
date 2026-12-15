@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { PRIMARY_NAV, isNavActive } from "@/lib/navigation";
+import { RecordSidebarButton } from "./record-menu";
 import { UserMenu } from "./user-menu";
 
 const STORAGE_KEY = "nav:side-collapsed";
@@ -87,6 +88,10 @@ export function SideNav({ pathname }: { pathname: string }) {
         >
           我們的鐵道日記
         </span>
+      </div>
+
+      <div className="flex flex-col px-3.5 pt-2">
+        <RecordSidebarButton expanded={expanded} />
       </div>
 
       <ul className="flex flex-1 flex-col gap-1 px-3.5 py-2">

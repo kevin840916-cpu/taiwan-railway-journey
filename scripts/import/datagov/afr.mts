@@ -74,6 +74,8 @@ export const afrScopeSchema = z
           nameZh: z.string().min(1),
           kind: z.enum(["main", "branch"]),
           stations: z.array(z.string().min(1)).min(2),
+          /** 各站距起點的官方里程（公里），與 stations 一一對應；沒有官方里程就不填 */
+          km: z.array(z.number().finite().min(0)).optional(),
           replacesSourceLineId: z.string().min(1).optional(),
           /** 站序與名稱的官方佐證（網址、適用日期、取得日期） */
           evidence: z.string().min(10),
@@ -103,6 +105,16 @@ export const afrScopeSchema = z
     for (const c of scope.curatedLines) {
       if (new Set(c.stations).size !== c.stations.length) {
         ctx.addIssue({ code: "custom", message: `整理路線 ${c.id} 的站碼重複` });
+      }
+      if (c.km) {
+        if (c.km.length !== c.stations.length) {
+          ctx.addIssue({
+            code: "custom",
+            message: `整理路線 ${c.id} 的 km 數量必須與 stations 相同`,
+          });
+        } else if (c.km.some((v, i) => i > 0 && v <= (c.km?.[i - 1] ?? 0))) {
+          ctx.addIssue({ code: "custom", message: `整理路線 ${c.id} 的 km 必須沿站序遞增` });
+        }
       }
       if (c.replacesSourceLineId && !excluded.has(c.replacesSourceLineId)) {
         ctx.addIssue({
@@ -229,7 +241,7 @@ export function normalizeAfr(
         variant: "main",
         seq,
         stationExternalId: code,
-        kmMarker: null,
+        kmMarker: line.km?.[seq] ?? null,
       });
     });
   }
@@ -302,7 +314,7 @@ export function normalizeAfr(
 
   if (summary.noDistance) {
     issues.push(
-      "路線資料的累積里程（CumulativeDistance）全部空白：路段長度標示為無官方里程，不自行估算。",
+      "路線資料的累積里程（CumulativeDistance）全部空白：除範圍檔附官方里程的整理路線外，路段長度標示為無官方里程，不自行估算。",
     );
   }
   if (summary.stationsWithoutLine.length > 0) {

@@ -231,6 +231,19 @@ describe("normalizeAfr 的整理路線（curatedLines）", () => {
     ).toThrow(/999/);
   });
 
+  it("整理路線附官方里程時寫入 kmMarker", () => {
+    const { snapshot } = normalizeAfr(
+      { stations, lineStations },
+      curated(["901", "902", "903", "905"], { km: [0, 1.5, 4, 5.25] }),
+    );
+    expect((snapshot.lineStations ?? []).map((r) => r.kmMarker)).toEqual([0, 1.5, 4, 5.25]);
+  });
+
+  it("範圍檔驗證：km 數量不符或未遞增時無法通過", () => {
+    expect(() => curated(["901", "902", "903"], { km: [0, 1] })).toThrow(/數量/);
+    expect(() => curated(["901", "902", "903"], { km: [0, 2, 2] })).toThrow(/遞增/);
+  });
+
   it("範圍檔驗證：站碼重複、取代的 LineID 未列在排除清單時無法通過", () => {
     expect(() => curated(["901", "902", "902", "903"])).toThrow(/站碼重複/);
     expect(() => curated(["901", "902", "903"], { replacesSourceLineId: "9" })).toThrow(
@@ -250,5 +263,7 @@ describe("版控中的林鐵範圍檔與原始檔", () => {
     expect(main).toHaveLength(16);
     expect(main[0]?.stationExternalId).toBe("360");
     expect(main[15]?.stationExternalId).toBe("378");
+    const zhushan = (snapshot.lineStations ?? []).filter((r) => r.lineExternalId === "zhushan");
+    expect(zhushan.map((r) => r.stationExternalId)).toEqual(["378", "379", "380", "381"]);
   });
 });

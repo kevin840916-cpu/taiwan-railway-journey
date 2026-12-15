@@ -101,6 +101,11 @@ export const osmScopeSchema = z
           nameZh: z.string().min(1),
           /** OSM 站名與官方站名不同時填 OSM 的寫法（需說明時寫在 YAML 註解） */
           osmName: z.string().min(1).optional(),
+          /**
+           * OSM 的 name:en 過時或錯誤時覆寫：填官方英文名；查不到官方寫法時填 null（不顯示英文名，不自行翻譯）。
+           * 理由寫在 YAML 註解。
+           */
+          nameEn: z.string().min(1).nullable().optional(),
         }),
       )
       .min(1),
@@ -113,6 +118,18 @@ export const osmScopeSchema = z
           isLoop: z.boolean().default(false),
           /** 站序（stations 的 id），seq 0 起 */
           stations: z.array(codeSchema).min(2),
+          /**
+           * 同一路線的其他分岔型態（BR-14），例如中和新蘆線的蘆洲端。
+           * stations 是 variant `main`；每個型態從起點各自連續編號。
+           */
+          variants: z
+            .array(
+              z.object({
+                id: codeSchema.refine((v) => v !== "main", "variant 不可為 main"),
+                stations: z.array(codeSchema).min(2),
+              }),
+            )
+            .default([]),
           /** 站序與名稱的官方佐證 */
           evidence: z.string().min(10),
         }),
@@ -139,13 +156,20 @@ export const osmScopeSchema = z
     }
     const known = new Set(ids);
     for (const l of scope.lines) {
-      for (const s of l.stations) {
-        if (!known.has(s)) {
-          ctx.addIssue({ code: "custom", message: `路線 ${l.id} 的車站 ${s} 不在 stations` });
-        }
+      const variantIds = l.variants.map((v) => v.id);
+      if (new Set(variantIds).size !== variantIds.length) {
+        ctx.addIssue({ code: "custom", message: `路線 ${l.id} 的 variant 重複` });
       }
-      if (new Set(l.stations).size !== l.stations.length && !l.isLoop) {
-        ctx.addIssue({ code: "custom", message: `路線 ${l.id} 的站序重複` });
+      for (const v of [{ id: "main", stations: l.stations }, ...l.variants]) {
+        const label = v.id === "main" ? `路線 ${l.id}` : `路線 ${l.id}（${v.id}）`;
+        for (const s of v.stations) {
+          if (!known.has(s)) {
+            ctx.addIssue({ code: "custom", message: `${label} 的車站 ${s} 不在 stations` });
+          }
+        }
+        if (new Set(v.stations).size !== v.stations.length && !l.isLoop) {
+          ctx.addIssue({ code: "custom", message: `${label} 的站序重複` });
+        }
       }
     }
   });
@@ -256,7 +280,7 @@ export function normalizeOsm(
     stations.push({
       externalId: s.id,
       nameZh: s.nameZh,
-      nameEn: e.tags["name:en"] ?? null,
+      nameEn: s.nameEn !== undefined ? s.nameEn : (e.tags["name:en"] ?? null),
       address: null,
       position,
       sourceNote: `座標與英文名取自 OpenStreetMap ${s.osm}（© OpenStreetMap contributors，ODbL）；站名、站序依官方資料（見 data/review/${scope.system}-scope.yaml）`,
@@ -285,15 +309,17 @@ export function normalizeOsm(
 
   const lineStations: NormalizedSnapshotInput["lineStations"] = [];
   for (const line of scope.lines) {
-    line.stations.forEach((id, seq) => {
-      lineStations.push({
-        lineExternalId: line.id,
-        variant: "main",
-        seq,
-        stationExternalId: id,
-        kmMarker: null,
+    for (const v of [{ id: "main", stations: line.stations }, ...line.variants]) {
+      v.stations.forEach((id, seq) => {
+        lineStations.push({
+          lineExternalId: line.id,
+          variant: v.id,
+          seq,
+          stationExternalId: id,
+          kmMarker: null,
+        });
       });
-    });
+    }
   }
   issues.push("OpenStreetMap 沒有官方里程：路段長度暫時空白（之後以線型估算，D-50）。");
 
@@ -340,9 +366,20 @@ export function renderOsmAppendix(
     out.push(
       `- **${l.nameZh}**（\`${l.id}\`，${l.stations.length} 站）：${l.stations.map((s) => nameOf.get(s)).join(" → ")}`,
     );
+    for (const v of l.variants) {
+      out.push(
+        `  - 分岔型態 \`${v.id}\`（${v.stations.length} 站）：${v.stations.map((s) => nameOf.get(s)).join(" → ")}`,
+      );
+    }
   }
   out.push("", "### 車站對應", "", "| 代碼 | 官方站名 | OSM 元素 |", "|---|---|---|");
   for (const s of scope.stations) out.push(`| ${s.id} | ${s.nameZh} | ${s.osm} |`);
+  const enOverrides = scope.stations.filter((s) => s.nameEn !== undefined);
+  if (enOverrides.length > 0) {
+    out.push("", "### 英文名以官方覆寫", "", "| 代碼 | 官方站名 | 英文名 |", "|---|---|---|");
+    for (const s of enOverrides)
+      out.push(`| ${s.id} | ${s.nameZh} | ${s.nameEn ?? "（不顯示）"} |`);
+  }
   if (summary.nameDiffs.length > 0) {
     out.push("", "### OSM 站名與官方不同（已註明）", "", "| 代碼 | 官方 | OSM |", "|---|---|---|");
     for (const d of summary.nameDiffs) out.push(`| ${d.id} | ${d.nameZh} | ${d.osmName} |`);

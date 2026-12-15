@@ -1,0 +1,11 @@
+{
+  "system": "trtc",
+  "fetchedAt": "2026-12-15T02:16:18.104Z",
+  "endpoint": "https://maps.mail.ru/osm/tools/overpass/api/interpreter",
+  "osmBaseTimestamp": "2026-12-15T02:17:02Z",
+  "query": "[out:json][timeout:60];\n(\n  node[\"railway\"=\"station\"][\"station\"=\"subway\"][\"network\"=\"臺北捷運\"](24.90,121.35,25.20,121.65);\n  node[\"railway\"=\"station\"][\"station\"=\"subway\"][\"operator\"=\"台北捷運\"](24.90,121.35,25.20,121.65);\n);\nout tags center;\n",
+  "elementCount": 110,
+  "sha256": "8475da7bb32c426329257957404bd5b5b3737c164760d3e27a8e29007982674b",
+  "license": "Open Database License (ODbL) 1.0 — https://www.openstreetmap.org/copyright",
+  "attribution": "© OpenStreetMap contributors"
+}

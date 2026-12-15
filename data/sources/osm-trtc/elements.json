@@ -1,0 +1,1984 @@
+[
+ {
+  "type": "node",
+  "id": 253559357,
+  "lat": 25.0206688,
+  "lon": 121.5282083,
+  "tags": {
+   "name": "台電大樓",
+   "name:zh": "台電大樓",
+   "name:en": "Taipower Building",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "G08",
+   "wikidata": "Q708952"
+  }
+ },
+ {
+  "type": "node",
+  "id": 269820830,
+  "lat": 25.1369644,
+  "lon": 121.5031693,
+  "tags": {
+   "name": "新北投",
+   "name:zh": "新北投",
+   "name:en": "Xinbeitou",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R22A",
+   "wikidata": "Q698837"
+  }
+ },
+ {
+  "type": "node",
+  "id": 373399546,
+  "lat": 24.9668719,
+  "lon": 121.4362698,
+  "tags": {
+   "name": "永寧",
+   "name:zh": "永寧",
+   "name:en": "Yongning",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BL02",
+   "wikidata": "Q706986"
+  }
+ },
+ {
+  "type": "node",
+  "id": 373399553,
+  "lat": 24.9731817,
+  "lon": 121.444391,
+  "tags": {
+   "name": "土城",
+   "name:zh": "土城",
+   "name:en": "Tucheng",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BL03",
+   "wikidata": "Q699183"
+  }
+ },
+ {
+  "type": "node",
+  "id": 373400459,
+  "lat": 25.0821916,
+  "lon": 121.5673156,
+  "tags": {
+   "name": "西湖",
+   "name:zh": "西湖",
+   "name:en": "Xihu",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BR16",
+   "wikidata": "Q699531"
+  }
+ },
+ {
+  "type": "node",
+  "id": 689295008,
+  "lat": 25.0054814,
+  "lon": 121.5570598,
+  "tags": {
+   "name": "辛亥",
+   "name:zh": "辛亥",
+   "name:en": "Xinhai",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BR05",
+   "wikidata": "Q698445"
+  }
+ },
+ {
+  "type": "node",
+  "id": 689354512,
+  "lat": 24.9994306,
+  "lon": 121.558138,
+  "tags": {
+   "name": "萬芳醫院",
+   "name:zh": "萬芳醫院",
+   "name:en": "Wanfang Hospital",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BR04",
+   "wikidata": "Q698008"
+  }
+ },
+ {
+  "type": "node",
+  "id": 689418701,
+  "lat": 24.9986089,
+  "lon": 121.5681226,
+  "tags": {
+   "name": "萬芳社區",
+   "name:zh": "萬芳社區",
+   "name:en": "Wanfang Community",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BR03",
+   "wikidata": "Q698602"
+  }
+ },
+ {
+  "type": "node",
+  "id": 689420115,
+  "lat": 24.9982458,
+  "lon": 121.5731834,
+  "tags": {
+   "name": "木柵",
+   "name:zh": "木柵",
+   "name:en": "Muzha",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BR02",
+   "wikidata": "Q698788"
+  }
+ },
+ {
+  "type": "node",
+  "id": 689422202,
+  "lat": 24.9983168,
+  "lon": 121.5794478,
+  "tags": {
+   "name": "動物園",
+   "name:zh": "動物園",
+   "name:en": "Taipei Zoo",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BR01",
+   "wikidata": "Q698627"
+  }
+ },
+ {
+  "type": "node",
+  "id": 689442955,
+  "lat": 25.0184395,
+  "lon": 121.5589054,
+  "tags": {
+   "name": "麟光",
+   "name:zh": "麟光",
+   "name:en": "Linguang",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BR06",
+   "wikidata": "Q698524"
+  }
+ },
+ {
+  "type": "node",
+  "id": 1493007672,
+  "lat": 25.0594133,
+  "lon": 121.5331615,
+  "tags": {
+   "name": "行天宮",
+   "name:zh": "行天宮",
+   "name:en": "Xingtian Temple",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O09",
+   "wikidata": "Q5948786"
+  }
+ },
+ {
+  "type": "node",
+  "id": 1493007755,
+  "lat": 25.0520141,
+  "lon": 121.5330358,
+  "tags": {
+   "name": "松江南京",
+   "name:zh": "松江南京",
+   "name:en": "Songjiang Nanjing",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O08;G15",
+   "wikidata": "Q6119107"
+  }
+ },
+ {
+  "type": "node",
+  "id": 1681745146,
+  "lat": 25.0798652,
+  "lon": 121.5474402,
+  "tags": {
+   "name": "大直",
+   "name:zh": "大直",
+   "name:en": "Dazhi",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BR14",
+   "wikidata": "Q699920"
+  }
+ },
+ {
+  "type": "node",
+  "id": 1940469232,
+  "lat": 25.0338425,
+  "lon": 121.5292584,
+  "tags": {
+   "name": "東門",
+   "name:zh": "東門",
+   "name:en": "Dongmen",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O06;R07",
+   "wikidata": "Q699205",
+   "start_date": "2012-09-30"
+  }
+ },
+ {
+  "type": "node",
+  "id": 1945578205,
+  "lat": 25.0545687,
+  "lon": 121.6172189,
+  "tags": {
+   "name": "南港展覽館",
+   "name:zh": "南港展覽館",
+   "name:en": "Taipei Nangang Exhibition Center",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BL23",
+   "wikidata": "Q699465"
+  }
+ },
+ {
+  "type": "node",
+  "id": 2971714589,
+  "lat": 25.0834972,
+  "lon": 121.5941892,
+  "tags": {
+   "name": "內湖",
+   "name:zh": "內湖",
+   "name:en": "Neihu",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BR19",
+   "wikidata": "Q699449"
+  }
+ },
+ {
+  "type": "node",
+  "id": 2973163775,
+  "lat": 25.0416464,
+  "lon": 121.5161808,
+  "tags": {
+   "name": "台大醫院",
+   "name:zh": "台大醫院",
+   "name:en": "NTU Hospital",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R09",
+   "wikidata": "Q698114"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3263840809,
+  "lat": 25.0493991,
+  "lon": 121.5103289,
+  "tags": {
+   "name": "北門",
+   "name:zh": "北門",
+   "name:en": "Beimen",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "G13",
+   "wikidata": "Q4881268"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3461854239,
+  "lat": 24.9580672,
+  "lon": 121.5376308,
+  "tags": {
+   "name": "新店",
+   "name:zh": "新店",
+   "name:en": "Xindian",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "G01",
+   "wikidata": "Q698202"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3494960745,
+  "lat": 25.0328676,
+  "lon": 121.5697576,
+  "tags": {
+   "name": "象山",
+   "name:zh": "象山",
+   "name:en": "Xiangshan",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R02",
+   "wikidata": "Q4276721"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3494960747,
+  "lat": 25.0331302,
+  "lon": 121.5527328,
+  "tags": {
+   "name": "信義安和",
+   "name:zh": "信義安和",
+   "name:en": "Xinyi Anhe",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R04",
+   "wikidata": "Q8044681"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3494960748,
+  "lat": 25.0333294,
+  "lon": 121.5435546,
+  "tags": {
+   "name": "大安",
+   "name:zh": "大安",
+   "name:en": "Daan",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BR09;R05",
+   "wikidata": "Q698662"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3494960749,
+  "lat": 25.0335619,
+  "lon": 121.5352793,
+  "tags": {
+   "name": "大安森林公園",
+   "name:zh": "大安森林公園",
+   "name:en": "Daan Park",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R06",
+   "wikidata": "Q5207374"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3494960750,
+  "lat": 25.0336955,
+  "lon": 121.5175455,
+  "tags": {
+   "name": "中正紀念堂",
+   "name:zh": "中正紀念堂",
+   "name:en": "Chiang Kai-Shek Memorial Hall",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R08;G10",
+   "wikidata": "Q698013"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3495094870,
+  "lat": 25.0462432,
+  "lon": 121.5174745,
+  "tags": {
+   "name": "台北車站",
+   "name:zh": "台北車站",
+   "name:en": "Taipei main station",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R10;BL12",
+   "wikidata": "Q700588"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3495094871,
+  "lat": 25.0526256,
+  "lon": 121.5203914,
+  "tags": {
+   "name": "中山",
+   "name:zh": "中山",
+   "name:en": "Zhongshan",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R11;G14",
+   "wikidata": "Q698643"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3495094872,
+  "lat": 25.057632,
+  "lon": 121.5206986,
+  "tags": {
+   "name": "雙連",
+   "name:zh": "雙連",
+   "name:en": "Shuanglian",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R12",
+   "wikidata": "Q698805"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3495094873,
+  "lat": 25.0628506,
+  "lon": 121.519403,
+  "tags": {
+   "name": "民權西路",
+   "name:zh": "民權西路",
+   "name:en": "Minquan W. Rd.",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R13;O11",
+   "wikidata": "Q698609"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3495094874,
+  "lat": 25.0714175,
+  "lon": 121.5201361,
+  "tags": {
+   "name": "圓山",
+   "name:zh": "圓山",
+   "name:en": "Yuanshan",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R14",
+   "wikidata": "Q698623"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3495094875,
+  "lat": 25.0842913,
+  "lon": 121.5249806,
+  "tags": {
+   "name": "劍潭",
+   "name:zh": "劍潭",
+   "name:en": "Jiantan",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R15",
+   "wikidata": "Q698433"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3495094876,
+  "lat": 25.0934949,
+  "lon": 121.5262468,
+  "tags": {
+   "name": "士林",
+   "name:zh": "士林",
+   "name:en": "Shilin",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R16",
+   "wikidata": "Q698614"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3495094877,
+  "lat": 25.1030034,
+  "lon": 121.5225195,
+  "tags": {
+   "name": "芝山",
+   "name:zh": "芝山",
+   "name:en": "Zhishan",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R17",
+   "wikidata": "Q698405"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3495094878,
+  "lat": 25.1098593,
+  "lon": 121.5187693,
+  "tags": {
+   "name": "明德",
+   "name:zh": "明德",
+   "name:en": "Mingde",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R18",
+   "wikidata": "Q698438"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3495094879,
+  "lat": 25.1146071,
+  "lon": 121.5155232,
+  "tags": {
+   "name": "石牌",
+   "name:zh": "石牌",
+   "name:en": "Shipai",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R19",
+   "wikidata": "Q698460"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3495094880,
+  "lat": 25.1209048,
+  "lon": 121.5061304,
+  "tags": {
+   "name": "唭哩岸",
+   "name:zh": "唭哩岸",
+   "name:en": "Qilian",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R20",
+   "wikidata": "Q698794"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3495094881,
+  "lat": 25.1256031,
+  "lon": 121.5011369,
+  "tags": {
+   "name": "奇岩",
+   "name:zh": "奇岩",
+   "name:en": "Qiyan",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R21",
+   "wikidata": "Q698680"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3495094882,
+  "lat": 25.1319307,
+  "lon": 121.4985934,
+  "tags": {
+   "name": "北投",
+   "name:zh": "北投",
+   "name:en": "Beitou",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R22",
+   "wikidata": "Q698432"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3495094883,
+  "lat": 25.1374895,
+  "lon": 121.4854979,
+  "tags": {
+   "name": "復興崗",
+   "name:zh": "復興崗",
+   "name:en": "Fuxinggang",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R23",
+   "wikidata": "Q698428"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3495094884,
+  "lat": 25.1309506,
+  "lon": 121.473374,
+  "tags": {
+   "name": "忠義",
+   "name:zh": "忠義",
+   "name:en": "Zhongyi",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R24",
+   "wikidata": "Q698655"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3495094885,
+  "lat": 25.1257006,
+  "lon": 121.4671419,
+  "tags": {
+   "name": "關渡",
+   "name:zh": "關渡",
+   "name:en": "Guandu",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R25",
+   "wikidata": "Q698594"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3495094886,
+  "lat": 25.1369727,
+  "lon": 121.4595099,
+  "tags": {
+   "name": "竹圍",
+   "name:zh": "竹圍",
+   "name:en": "Zhuwei",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R26",
+   "wikidata": "Q698441"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3495094887,
+  "lat": 25.1544087,
+  "lon": 121.4588321,
+  "tags": {
+   "name": "紅樹林",
+   "name:zh": "紅樹林",
+   "name:en": "Hongshulin",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R27",
+   "wikidata": "Q698637"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3495094888,
+  "lat": 25.1677828,
+  "lon": 121.4455744,
+  "tags": {
+   "name": "淡水",
+   "name:zh": "淡水",
+   "name:en": "Tamsui",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R28",
+   "wikidata": "Q698442"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3497302603,
+  "lat": 25.0238183,
+  "lon": 121.5531211,
+  "tags": {
+   "name": "六張犁",
+   "name:zh": "六張犁",
+   "name:en": "Liuzhangli",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BR07",
+   "wikidata": "Q698812"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3497302604,
+  "lat": 25.0261012,
+  "lon": 121.5434596,
+  "tags": {
+   "name": "科技大樓",
+   "name:zh": "科技大樓",
+   "name:en": "Technology Building",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BR08",
+   "wikidata": "Q698396"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3497302605,
+  "lat": 25.0415409,
+  "lon": 121.5437706,
+  "tags": {
+   "name": "忠孝復興",
+   "name:zh": "忠孝復興",
+   "name:en": "Zhongxiao Fuxing",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BR10;BL15",
+   "wikidata": "Q698042"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3497302606,
+  "lat": 25.051836,
+  "lon": 121.5439651,
+  "tags": {
+   "name": "南京復興",
+   "name:zh": "南京復興",
+   "name:en": "Nanjing Fuxing",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BR11;G16",
+   "wikidata": "Q698347"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3497302607,
+  "lat": 25.0606868,
+  "lon": 121.5442019,
+  "tags": {
+   "name": "中山國中",
+   "name:zh": "中山國中",
+   "name:en": "Zhongshan Junior High School",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BR12",
+   "wikidata": "Q698100"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3497302608,
+  "lat": 25.063086,
+  "lon": 121.5516137,
+  "tags": {
+   "name": "松山機場",
+   "name:zh": "松山機場",
+   "name:en": "Songshan Airport",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BR13",
+   "wikidata": "Q699690"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3497302610,
+  "lat": 25.0848493,
+  "lon": 121.5556531,
+  "tags": {
+   "name": "劍南路",
+   "name:zh": "劍南路",
+   "name:en": "Jiannan Road",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BR15",
+   "wikidata": "Q699520"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3501186374,
+  "lat": 25.0800727,
+  "lon": 121.5752034,
+  "tags": {
+   "name": "港墘",
+   "name:zh": "港墘",
+   "name:en": "Gangqian",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BR17",
+   "wikidata": "Q699932"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3501186375,
+  "lat": 25.0785562,
+  "lon": 121.5849416,
+  "tags": {
+   "name": "文德",
+   "name:zh": "文德",
+   "name:en": "Wende",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BR18",
+   "wikidata": "Q699296"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3501186376,
+  "lat": 25.0837613,
+  "lon": 121.602341,
+  "tags": {
+   "name": "大湖公園",
+   "name:zh": "大湖公園",
+   "name:en": "Dahu Park",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BR20",
+   "wikidata": "Q699472"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3501186377,
+  "lat": 25.0726385,
+  "lon": 121.6073633,
+  "tags": {
+   "name": "葫洲",
+   "name:zh": "葫洲",
+   "name:en": "Huzhou",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BR21",
+   "wikidata": "Q699944"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3501186378,
+  "lat": 25.0674198,
+  "lon": 121.6116099,
+  "tags": {
+   "name": "東湖",
+   "name:zh": "東湖",
+   "name:en": "Donghu",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BR22",
+   "wikidata": "Q699938"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3501186379,
+  "lat": 25.0599458,
+  "lon": 121.6158969,
+  "tags": {
+   "name": "南港軟體園區",
+   "name:zh": "南港軟體園區",
+   "name:en": "Nangang Software Park",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BR23",
+   "wikidata": "Q115445"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3501186380,
+  "lat": 25.0553158,
+  "lon": 121.617896,
+  "tags": {
+   "name": "南港展覽館",
+   "name:zh": "南港展覽館",
+   "name:en": "Taipei Nangang Exhibition Center",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BR24",
+   "wikidata": "Q699465"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3502209233,
+  "lat": 24.9673862,
+  "lon": 121.5413511,
+  "tags": {
+   "name": "新店區公所",
+   "name:zh": "新店區公所",
+   "name:en": "Xindian District Office",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "G02",
+   "wikidata": "Q698649"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3502209234,
+  "lat": 24.9750221,
+  "lon": 121.5429203,
+  "tags": {
+   "name": "七張",
+   "name:zh": "七張",
+   "name:en": "Qizhang",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "G03",
+   "wikidata": "Q698665"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3502209235,
+  "lat": 24.9829295,
+  "lon": 121.5413291,
+  "tags": {
+   "name": "大坪林",
+   "name:zh": "大坪林",
+   "name:en": "Dapinglin",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "G04",
+   "wikidata": "Q698684"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3512275767,
+  "lat": 25.0411283,
+  "lon": 121.5660998,
+  "tags": {
+   "name": "市政府",
+   "name:zh": "市政府",
+   "name:en": "Taipei City Hall",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BL18",
+   "wikidata": "Q697995",
+   "start_date": "1999-12-24"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3530915061,
+  "lat": 24.9927122,
+  "lon": 121.5407055,
+  "tags": {
+   "name": "景美",
+   "name:zh": "景美",
+   "name:en": "Jingmei",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "G05",
+   "wikidata": "Q698670"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3530915062,
+  "lat": 25.0019033,
+  "lon": 121.5390234,
+  "tags": {
+   "name": "萬隆",
+   "name:zh": "萬隆",
+   "name:en": "Wanlong",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "G06",
+   "wikidata": "Q698450"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3530915063,
+  "lat": 25.0149166,
+  "lon": 121.534264,
+  "tags": {
+   "name": "公館",
+   "name:zh": "公館",
+   "name:en": "Gongguan",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "G07",
+   "wikidata": "Q708397"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3578751641,
+  "lat": 25.0447619,
+  "lon": 121.5234226,
+  "tags": {
+   "name": "善導寺",
+   "name:zh": "善導寺",
+   "name:en": "Shandao Temple",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BL13",
+   "wikidata": "Q698356"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3639530940,
+  "lat": 24.9975221,
+  "lon": 121.4523632,
+  "tags": {
+   "name": "亞東醫院",
+   "name:zh": "亞東醫院",
+   "name:en": "Far Eastern Hospital",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BL05",
+   "wikidata": "Q699455"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3639530941,
+  "lat": 25.0520905,
+  "lon": 121.607192,
+  "tags": {
+   "name": "南港",
+   "name:zh": "南港",
+   "name:en": "Nangang",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BL22",
+   "wikidata": "Q698337"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3639530942,
+  "lat": 25.0413418,
+  "lon": 121.5573918,
+  "tags": {
+   "name": "國父紀念館",
+   "name:zh": "國父紀念館",
+   "name:en": "Sun Yat-Sen Memorial Hall",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BL17",
+   "wikidata": "Q698382"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3639530943,
+  "lat": 25.0087697,
+  "lon": 121.4592803,
+  "tags": {
+   "name": "府中",
+   "name:zh": "府中",
+   "name:en": "Fuzhong",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BL06",
+   "wikidata": "Q699469"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3639530944,
+  "lat": 25.0447413,
+  "lon": 121.5823224,
+  "tags": {
+   "name": "後山埤",
+   "name:zh": "後山埤",
+   "name:en": "Houshanpi",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BL20",
+   "wikidata": "Q698675"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3639530945,
+  "lat": 25.0415086,
+  "lon": 121.549479,
+  "tags": {
+   "name": "忠孝敦化",
+   "name:zh": "忠孝敦化",
+   "name:en": "Zhongxiao Dunhua",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BL16",
+   "wikidata": "Q698589"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3639530946,
+  "lat": 25.0234603,
+  "lon": 121.4683057,
+  "tags": {
+   "name": "新埔",
+   "name:zh": "新埔",
+   "name:en": "Xinpu",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BL08",
+   "wikidata": "Q698222"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3639530947,
+  "lat": 25.0504897,
+  "lon": 121.5933161,
+  "tags": {
+   "name": "昆陽",
+   "name:zh": "昆陽",
+   "name:en": "Kunyang",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BL21",
+   "wikidata": "Q698774"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3639530948,
+  "lat": 25.0144988,
+  "lon": 121.462992,
+  "tags": {
+   "name": "板橋",
+   "name:zh": "板橋",
+   "name:en": "Banqiao",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BL07",
+   "wikidata": "Q698107"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3639530949,
+  "lat": 25.0408761,
+  "lon": 121.5757045,
+  "tags": {
+   "name": "永春",
+   "name:zh": "永春",
+   "name:en": "Yongchun",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BL19",
+   "wikidata": "Q698799"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3639530950,
+  "lat": 25.0304238,
+  "lon": 121.4727783,
+  "tags": {
+   "name": "江子翠",
+   "name:zh": "江子翠",
+   "name:en": "Jiangzicui",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BL09",
+   "wikidata": "Q698763"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3639530951,
+  "lat": 24.9853177,
+  "lon": 121.4487858,
+  "tags": {
+   "name": "海山",
+   "name:zh": "海山",
+   "name:en": "Haishan",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BL04",
+   "wikidata": "Q699223"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3639530979,
+  "lat": 25.0427128,
+  "lon": 121.5086081,
+  "tags": {
+   "name": "西門",
+   "name:zh": "西門",
+   "name:en": "Ximen",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "G12;BL11",
+   "wikidata": "Q698004"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3639530980,
+  "lat": 24.9597337,
+  "lon": 121.4194769,
+  "tags": {
+   "name": "頂埔",
+   "name:zh": "頂埔",
+   "name:en": "Dingpu",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BL01",
+   "wikidata": "Q5278266",
+   "start_date": "2015-07-06"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3639530981,
+  "lat": 25.0352844,
+  "lon": 121.4995813,
+  "tags": {
+   "name": "龍山寺",
+   "name:zh": "龍山寺",
+   "name:en": "Longshan Temple",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BL10",
+   "wikidata": "Q698620"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3779252951,
+  "lat": 25.0631779,
+  "lon": 121.5005513,
+  "tags": {
+   "name": "台北橋",
+   "name:zh": "台北橋",
+   "name:en": "Taipei Bridge",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O13",
+   "wikidata": "Q6119508"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3800658231,
+  "lat": 24.9717696,
+  "lon": 121.5305995,
+  "tags": {
+   "name": "小碧潭",
+   "name:zh": "小碧潭",
+   "name:en": "Xiaobitan",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "G03A",
+   "wikidata": "Q698569"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3800717745,
+  "lat": 25.0024105,
+  "lon": 121.5109003,
+  "tags": {
+   "name": "永安市場",
+   "name:zh": "永安市場",
+   "name:en": "Yongan Market",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O03",
+   "wikidata": "Q698841"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3812564387,
+  "lat": 25.076814,
+  "lon": 121.4863784,
+  "tags": {
+   "name": "三和國中",
+   "name:zh": "三和國中",
+   "name:en": "Sanhe Junior High School",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O51",
+   "wikidata": "Q6119212"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3812564388,
+  "lat": 25.0855048,
+  "lon": 121.4732993,
+  "tags": {
+   "name": "三民高中",
+   "name:zh": "三民高中",
+   "name:en": "Sanmin Senior High School",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O53",
+   "wikidata": "Q699678"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3812564389,
+  "lat": 25.0559777,
+  "lon": 121.4853768,
+  "tags": {
+   "name": "三重",
+   "name:zh": "三重",
+   "name:en": "Sanchong",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O15",
+   "wikidata": "Q5931423"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3812564390,
+  "lat": 25.0700034,
+  "lon": 121.4973001,
+  "tags": {
+   "name": "三重國小",
+   "name:zh": "三重國小",
+   "name:en": "Sanchong Elementary School",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O50",
+   "wikidata": "Q699700"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3812564391,
+  "lat": 25.062674,
+  "lon": 121.5265984,
+  "tags": {
+   "name": "中山國小",
+   "name:zh": "中山國小",
+   "name:en": "Zhongshan Elementary School",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O10",
+   "wikidata": "Q5933196"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3812564392,
+  "lat": 25.0289264,
+  "lon": 121.4226568,
+  "tags": {
+   "name": "丹鳳",
+   "name:zh": "丹鳳",
+   "name:en": "Danfeng",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O20",
+   "wikidata": "Q5215920"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3812564393,
+  "lat": 25.0464284,
+  "lon": 121.4716805,
+  "tags": {
+   "name": "先嗇宮",
+   "name:zh": "先嗇宮",
+   "name:en": "Xianse Temple",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O16",
+   "wikidata": "Q6119064"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3812564394,
+  "lat": 25.0514279,
+  "lon": 121.5643061,
+  "tags": {
+   "name": "南京三民",
+   "name:zh": "南京三民",
+   "name:en": "Nanjing Sanmin",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "G18",
+   "wikidata": "Q6963682"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3812564395,
+  "lat": 24.9900264,
+  "lon": 121.5088518,
+  "tags": {
+   "name": "南勢角",
+   "name:zh": "南勢角",
+   "name:en": "Nanshijiao",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O01",
+   "wikidata": "Q698630"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3812564396,
+  "lat": 25.0267154,
+  "lon": 121.5227215,
+  "tags": {
+   "name": "古亭",
+   "name:zh": "古亭",
+   "name:en": "Guting",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O05;G09",
+   "wikidata": "Q698599"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3812564397,
+  "lat": 25.0516857,
+  "lon": 121.5514989,
+  "tags": {
+   "name": "台北小巨蛋",
+   "name:zh": "台北小巨蛋",
+   "name:en": "Taipei Arena",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "G17",
+   "wikidata": "Q7676270"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3812564398,
+  "lat": 25.063198,
+  "lon": 121.5126944,
+  "tags": {
+   "name": "大橋頭",
+   "name:zh": "大橋頭",
+   "name:en": "Daqiaotou",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O12",
+   "wikidata": "Q699528"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3812564399,
+  "lat": 25.035901,
+  "lon": 121.5108064,
+  "tags": {
+   "name": "小南門",
+   "name:zh": "小南門",
+   "name:en": "Xiaonanmen",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "G11",
+   "wikidata": "Q698767"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3812564400,
+  "lat": 25.0803359,
+  "lon": 121.4802265,
+  "tags": {
+   "name": "徐匯中學",
+   "name:zh": "徐匯中學",
+   "name:en": "St. Ignatius High School",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O52",
+   "wikidata": "Q5933691"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3812564401,
+  "lat": 25.04229,
+  "lon": 121.5328383,
+  "tags": {
+   "name": "忠孝新生",
+   "name:zh": "忠孝新生",
+   "name:en": "Zhongxiao Xinsheng",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "BL14;O07",
+   "wikidata": "Q698343"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3812564402,
+  "lat": 25.0363332,
+  "lon": 121.4533591,
+  "tags": {
+   "name": "新莊",
+   "name:zh": "新莊",
+   "name:en": "Xinzhuang",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O18",
+   "wikidata": "Q5932107"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3812564403,
+  "lat": 24.9937859,
+  "lon": 121.5050464,
+  "tags": {
+   "name": "景安",
+   "name:zh": "景安",
+   "name:en": "Jingan",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O02",
+   "wikidata": "Q698216"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3812564404,
+  "lat": 25.0500706,
+  "lon": 121.5774743,
+  "tags": {
+   "name": "松山",
+   "name:zh": "松山",
+   "name:en": "Songshan",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "G19",
+   "wikidata": "Q131625278"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3812564422,
+  "lat": 25.0602676,
+  "lon": 121.4921055,
+  "tags": {
+   "name": "菜寮",
+   "name:zh": "菜寮",
+   "name:en": "Cailiao",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O14",
+   "wikidata": "Q5017543"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3812564423,
+  "lat": 25.091278,
+  "lon": 121.465104,
+  "tags": {
+   "name": "蘆洲",
+   "name:zh": "蘆洲",
+   "name:en": "Luzhou",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O54",
+   "wikidata": "Q699706"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3812564424,
+  "lat": 25.032722,
+  "lon": 121.4352746,
+  "tags": {
+   "name": "輔大",
+   "name:zh": "輔大",
+   "name:en": "Fu Jen University",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O19",
+   "wikidata": "Q5506841"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3812564425,
+  "lat": 25.0220786,
+  "lon": 121.4119025,
+  "tags": {
+   "name": "迴龍",
+   "name:zh": "迴龍",
+   "name:en": "Huilong",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O21",
+   "wikidata": "Q5935068"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3812564426,
+  "lat": 25.0136014,
+  "lon": 121.515472,
+  "tags": {
+   "name": "頂溪",
+   "name:zh": "頂溪",
+   "name:en": "Dingxi",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O04",
+   "wikidata": "Q698455"
+  }
+ },
+ {
+  "type": "node",
+  "id": 3812564427,
+  "lat": 25.0395009,
+  "lon": 121.4613873,
+  "tags": {
+   "name": "頭前庄",
+   "name:zh": "頭前庄",
+   "name:en": "Touqianzhuang",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "O17",
+   "wikidata": "Q5932132"
+  }
+ },
+ {
+  "type": "node",
+  "id": 4498833449,
+  "lat": 25.0374683,
+  "lon": 121.5823111,
+  "tags": {
+   "name": "廣慈/奉天宮",
+   "name:zh": "廣慈/奉天宮",
+   "name:en": "Guangci/Fengtian Temple Station (Under construction)",
+   "operator": "台北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R01",
+   "wikidata": "Q8070949"
+  }
+ },
+ {
+  "type": "node",
+  "id": 9974435156,
+  "lat": 25.0329794,
+  "lon": 121.5624453,
+  "tags": {
+   "name": "台北101/世貿",
+   "name:zh": "台北101/世貿",
+   "name:en": "Taipei 101/World Trade Center",
+   "operator": "臺北大眾捷運股份有限公司",
+   "network": "臺北捷運",
+   "railway": "station",
+   "public_transport": "station",
+   "station": "subway",
+   "ref": "R03",
+   "wikidata": "Q7676267"
+  }
+ }
+]

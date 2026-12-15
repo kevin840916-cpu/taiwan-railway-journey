@@ -19,7 +19,8 @@
     "db:local": "bash scripts/db/local-pg.sh",
     "db:reset": "node scripts/db/reset.mts",
     "db:seed": "node scripts/db/seed-system.mts",
-    "import": "node scripts/import/cli.mts"
+    "import": "node scripts/import/cli.mts",
+    "export:rail": "node scripts/export/rail.mts"
   },
   "dependencies": {
     "class-variance-authority": "^0.7.1",

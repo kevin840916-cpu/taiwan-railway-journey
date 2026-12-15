@@ -1,0 +1,95 @@
+{
+  "file": "rail-network.json",
+  "sha256": "dd25184c6c75a69a18dd91423666ec5344e499780fc161809130a5b5f77ee7fb",
+  "counts": {
+    "systems": 12,
+    "lines": 33,
+    "stations": 548,
+    "groups": 32,
+    "segments": 549,
+    "segmentsWithoutLength": 287,
+    "aliases": 5
+  },
+  "stationsBySystem": {
+    "tra": 242,
+    "thsr": 12,
+    "afr": 20,
+    "trtc": 109,
+    "ntmc": 26,
+    "ntdlrt": 14,
+    "ntalrt": 9,
+    "tymc": 22,
+    "tmrt": 18,
+    "krtc": 38,
+    "klrt": 38,
+    "sugar": 0
+  },
+  "latestAppliedImports": [
+    {
+      "source": "data-gov-tw",
+      "system": "afr",
+      "finishedAt": "2026-12-15T01:54:31.086Z",
+      "sourceSha256": "48d8f24218577bf0db8e4a7c8afe6c295e3d2a61c2a1c1117a1629c0e8058d46"
+    },
+    {
+      "source": "data-gov-tw",
+      "system": "tra",
+      "finishedAt": "2026-12-15T01:22:15.035Z",
+      "sourceSha256": "e73d8cbbc46c38ead889021f6a3b8284d55d69801b08f1c1be95192ad15e0c09"
+    },
+    {
+      "source": "osm",
+      "system": "klrt",
+      "finishedAt": "2026-12-15T05:38:26.669Z",
+      "sourceSha256": "e6eaf34daf0627c122b0ba3c3bf18f4dfae64cc74fd9712127d27c33b7e3678a"
+    },
+    {
+      "source": "osm",
+      "system": "krtc",
+      "finishedAt": "2026-12-15T05:38:25.591Z",
+      "sourceSha256": "320d0f0ade58bfcfcda05c55f4e28176afcdd8098e8b49f01856a0006835f183"
+    },
+    {
+      "source": "osm",
+      "system": "ntalrt",
+      "finishedAt": "2026-12-15T03:15:11.868Z",
+      "sourceSha256": "bf9b5e831010626cc1eaa0e926f742c11a9c3ef577ba163d9bf4979392d79b51"
+    },
+    {
+      "source": "osm",
+      "system": "ntdlrt",
+      "finishedAt": "2026-12-15T03:15:10.958Z",
+      "sourceSha256": "ae1d0dd3e5ad2f8aa93952bae485f8a223a052a52d418eb86173a4cfdfa78e60"
+    },
+    {
+      "source": "osm",
+      "system": "ntmc",
+      "finishedAt": "2026-12-15T03:15:09.686Z",
+      "sourceSha256": "7c5053073701ea80660567394ced0c7467714353e2bcf27431547d635b8e89c4"
+    },
+    {
+      "source": "osm",
+      "system": "thsr",
+      "finishedAt": "2026-12-15T02:08:03.443Z",
+      "sourceSha256": "5e86d191ed9301089f0da7941f95eecb42ab3dce15022af54369366f1b7e12ad"
+    },
+    {
+      "source": "osm",
+      "system": "tmrt",
+      "finishedAt": "2026-12-15T05:21:04.668Z",
+      "sourceSha256": "360fe225e80dac14988a079bcd0be63348672cf45999b80db011b7e8c1aa757b"
+    },
+    {
+      "source": "osm",
+      "system": "trtc",
+      "finishedAt": "2026-12-15T02:23:28.143Z",
+      "sourceSha256": "8475da7bb32c426329257957404bd5b5b3737c164760d3e27a8e29007982674b"
+    },
+    {
+      "source": "osm",
+      "system": "tymc",
+      "finishedAt": "2026-12-15T05:01:59.518Z",
+      "sourceSha256": "aeb0521adc3c92e28ff8113553dd3fb2bc11d85159e90e9d47c3e61dfc6dd3ff"
+    }
+  ]
+}

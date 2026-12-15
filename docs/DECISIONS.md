@@ -71,6 +71,7 @@
 | D-59 | NFR-01 修正：Fast 4G 地圖 ≤ 4 秒；Slow 4G 搜尋與列表 ≤ 4 秒、地圖 ≤ 10 秒 | ✅ | — |
 | D-60 | Phase 3B：OSM 路網最短路徑求路段線型；臺鐵先試做比對官方里程；只把精簡線型存進版控 | ✅ | — |
 | D-61 | Phase 4 執行方式：一個 PR；容器與 CI 以本機 Supabase 測試；GitHub Actions 手動送進 Supabase；部署 Vercel Hobby | ✅ | — |
+| D-62 | 正式環境寄信方式：Supabase 內建寄信只寄給團隊成員、每小時 2 封 | 🟡 | 部署前（第一個停止點） |
 
 ---
 
@@ -165,6 +166,7 @@
 - **推薦**：無論方案，皆每週以排程作業執行 `pg_dump`，加密後存到使用者自己的私人雲端儲存（例如 R2 私有 bucket 或使用者 Google Drive），**不得存在 Git repo**。
 - **需使用者決定**：備份存放位置、是否接受 GitHub Actions 存放資料庫連線字串作為 Secret。
 - **2026-12-15 依 D-46**：存放處限免費方案（例如使用者自己的 Google 雲端硬碟），不使用付費備份服務或 Supabase PITR。
+- **2026-12-15 Phase 4 具體方案（等待使用者決定）**：每週以 GitHub Actions 排程執行 `pg_dump`（只匯出 `journal` 與 `auth.users`），用使用者設定的密碼（GitHub Secret）以 AES-256 加密後，存成保留 90 天的工作流程附件；使用者每月下載一次存到自己的雲端硬碟。repo 公開，附件所有人都能下載，所以**一定要先加密**；沒有密碼無法解開。完全免費，不需要新服務。替代：不做自動備份，改由使用者定期在 Supabase 後台手動下載（Free 方案後台不提供備份下載，需自己用 `pg_dump`，對使用者負擔較大）。
 
 ### D-18 Supabase 方案與開發專案 🟡
 - **問題**：Free 方案閒置 1 週會暫停、最多 2 個 active 專案、無備份。
@@ -539,6 +541,22 @@
 - **部署**：Phase 4 結尾部署到 Vercel Hobby（免費、不綁卡，D-46）；所有頁面都要登入。部署前再停一次讓使用者確認。
 - **鐵道主資料**：網站仍讀靜態檔（D-53）；Supabase 中的 `rail` 資料只供私人紀錄的外鍵與統計函式使用。
 - **假設 A-07～A-10**：使用者 2026-12-15 全部照案採用。
+- **實作結果（2026-12-15）**：
+  1. **鐵道主資料檔**：`npm run db:dump-rail` 從容器資料庫匯出 `rail`、`ops` 資料成 `supabase/data/rail-ops-data.sql.gz`（約 594 KB，只含公開資料，不含任何 `journal` 或 `auth`）。`.gitignore` 的 `*.sql.gz` 規則只對這一個檔案開例外；其他 SQL 備份檔仍一律不得進版控。CI 的 E2E 與正式專案都載入同一份檔案。
+  2. **工作流程**：`.github/workflows/db-deploy.yml`（預覽／套用 migration；`rail.stations` 為空時才載入鐵道主資料）、`bootstrap-owner.yml`（建立第一位使用者）。都只能手動執行；所有私人值都放 Secrets，不用輸入欄位，因為 repo 公開、紀錄所有人可見。連線字串必須是 Session pooler（IPv4），步驟見 [DEPLOYMENT.md](./DEPLOYMENT.md)。
+  3. **路線完成率的鍵**：路線代碼只在系統內唯一（例如 `r`、`g`、`main`、`o` 各出現在兩個系統），`journal.line_completion` 回傳 `system_code`，網站以「系統／路線」為鍵。
+  4. **導覽列的 Suspense**：Cache Components 下，網址含建置時未產生參數的頁面（`/visits/[id]`、`/rides/[id]`）讀取目前路徑會等待；這些頁面放在路由群組 `(app-deferred)`，只有這裡的導覽列包在 Suspense。其他頁面直接輸出導覽列，避免載入時導覽列重複或閃動。
+  5. **伺服器端 Supabase 連線**：建立連線前先 `await io()`（`next/cache`），避免 supabase-js 背景呼叫 `Date.now()` 被視為預先渲染中的不確定值。
+  6. **全域「＋紀錄」**（D-37）：手機在底部導覽列上方右側；桌面放在側邊導覽列最上方（UI_SPEC 原寫在頁首右側，改放側欄讓所有頁面位置一致）。
+
+### D-62 正式環境寄信方式 🟡（等待使用者決定）
+- **查證（2026-12-15，Supabase 官方文件 auth-smtp）**：沒有設定自訂 SMTP 時，Supabase 內建寄信服務**只寄給專案團隊成員**，其他地址回 `Email address not authorized`；每小時 **2 封**，所有方案相同。設定自訂 SMTP 後上限提高為每小時 30 封。官方另提供「Send Email Auth Hook」替代，並說明兩者都能在 Free 方案使用。官方文件未提到 Gmail。
+- **影響**：另一半若不是團隊成員，收不到驗證碼，無法登入。
+- **選項（都免費）**：
+  1. **把另一半加入 Supabase 團隊**（Organization → Team → Invite）。不需要其他服務，設定最少；兩人每小時合計 2 封，日常使用足夠（登入狀態可維持很久）。**限制（官方 access-control 與 pricing 頁查證）**：Free 方案只有 Owner、Administrator、Developer 三種角色，Read-only 只在 Team 以上付費方案；最低的 Developer 可以在後台**直接檢視與修改資料庫內容**（含 SQL Editor），但不能改專案設定、不能管理成員或帳單。團隊人數 Free 不限。
+  2. **免費 SMTP 服務**（例如 Brevo、Resend 的免費方案）：每小時 30 封，與 Supabase 帳號權限分開；但要多註冊一個服務、驗證寄件網域或地址，且需先確認免費方案不綁卡。
+  3. **Gmail 應用程式密碼當 SMTP**：不需新服務；需要開啟 Google 兩步驟驗證並產生應用程式密碼，以你的 Gmail 寄出；Google 對 SMTP 有每日寄送上限，官方 Supabase 文件未列為建議選項。
+- **推薦**：選項 1。只有兩位使用者、兩人本來就共用全部紀錄，不需要再註冊任何服務，維護成本最低；代價是另一半可從後台直接改資料（誤刪風險，需靠 D-17 備份補救）。若不希望另一半有後台權限，改選項 2。
 
 ---
 

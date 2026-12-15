@@ -29,6 +29,7 @@
 | [docs/ROADMAP.md](docs/ROADMAP.md) | Phase 0–7 開發階段與依賴 |
 | [docs/ACCEPTANCE_TESTS.md](docs/ACCEPTANCE_TESTS.md) | 各階段驗收標準 |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | 架構決策、假設與待確認事項 |
+| [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) | 正式環境上線步驟 |
 | [docs/DEVELOPMENT_STATUS.md](docs/DEVELOPMENT_STATUS.md) | 目前進度、阻礙與下一步 |
 | [docs/modules/RAILWAY_CATS.md](docs/modules/RAILWAY_CATS.md) | 鐵道貓咪圖鑑模組規格 |
 

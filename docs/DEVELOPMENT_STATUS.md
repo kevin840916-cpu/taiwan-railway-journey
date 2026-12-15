@@ -1,19 +1,22 @@
 # 開發狀態（DEVELOPMENT_STATUS）
 
 > **每次新工作階段必讀。** 每次工作結束前更新本檔。
-> 最後更新：2026-12-15（Phase 3B 已合併（PR #7）；Phase 4 進行中）｜工作分支：`claude/zen-mccarthy-x06r8j`
+> 最後更新：2026-12-15（Phase 4 程式完成，停在第一個停止點：等待使用者建立 Supabase 並決定 D-17、D-62；PR #8 草稿）｜工作分支：`claude/zen-mccarthy-x06r8j`
 
 ---
 
 ## 目前階段
 **Phase 4 進行中**（2026-12-15）：雙人登入、共享空間、車站解鎖、乘車與共同足跡。使用者決定：一個 PR 做完；Email 6 位數驗證碼登入（D-20）；環狀乘車允許但必須選路徑（D-14）；A-07～A-10 照案採用；GitHub Actions 手動送進 Supabase、部署 Vercel Hobby（D-61）。
-- [x] 工作分支從 main（`6ada7f4`）重建。
+- [x] 工作分支從 main（`6ada7f4`，PR #7 已合併）重建；PR #8 草稿。
 - [x] 本機 Supabase 可在容器執行（dockerd＋Supabase CLI 3.6.0，D-61）。
-- [ ] journal migration、RLS、統計函式與資料庫測試。
-- [ ] 登入、邀請、共享空間。
-- [ ] 快速解鎖、乘車登記、地圖狀態、車站頁與路線頁完成率。
-- [ ] 真實登入的 E2E。
-- [ ] 上線準備（第一個停止點：需要使用者建立 Supabase、設定 Secrets 與 Vercel）。
+- [x] journal migration 5 支（核心表、RLS、統計函式、成員與邀請、紀錄寫入函式）與資料庫測試（共 86 項）。
+- [x] 登入（Email 6 位數驗證碼）、邀請、共享空間、`/waiting`、個人設定；第一位使用者 `npm run bootstrap:owner`。
+- [x] 快速解鎖 `/record/visit`、乘車登記 `/record/ride`（多條路徑必須選擇、D-14）、造訪／乘車詳情與編輯、刪除與復原；地圖車站狀態與視角切換；車站頁紀錄；路線頁完成率、里程、只看未造訪；全域「＋紀錄」選單；路線總覽「最近的乘車」。
+- [x] 真實登入的 E2E（本機 Supabase＋Mailpit 收驗證碼），GitHub Actions 新增 E2E 工作並通過。
+- [x] 上線準備：鐵道主資料檔 `supabase/data/rail-ops-data.sql.gz`、手動工作流程「套用資料庫」「建立第一位使用者」、上線步驟 [DEPLOYMENT.md](./DEPLOYMENT.md)、文件同步、驗收結果（[ACCEPTANCE_TESTS.md](./ACCEPTANCE_TESTS.md#phase-4-驗收結果2026-12-15雲端容器與-github-actions-實測上線前)）。
+- [ ] **第一個停止點（等待使用者）**：決定備份 D-17、寄信方式 D-62；照 DEPLOYMENT.md §1～§4 建立 Supabase Free 專案、設定 Secrets、執行兩個工作流程。
+- [ ] 第二個停止點：確認後部署 Vercel Hobby、邀請另一半、兩人實測 4-7。
+- 已知限制：地圖尚未把已搭乘路段上色、轉乘群組膠囊未分別顯示各站狀態（Phase 5 一併處理）；送出後提示訊息會短暫蓋住地圖工具列。
 
 **Phase 3B 已完成並合併（PR #7，2026-12-15）**：OSM 軌道線型與里程估算。使用者決定：臺鐵先試做（與官方里程比對驗證方法）→ 其餘 10 個系統一次報告；只把精簡後的路段線型存進版控（D-60）。
 - [x] 線型擷取與計算（`scripts/import/geometry/`）、匯入指令 `geometry-fetch`／`geometry-build`／`geometry`、單元測試 17 項、資料庫測試 4 項。

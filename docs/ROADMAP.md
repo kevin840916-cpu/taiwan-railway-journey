@@ -67,6 +67,8 @@ flowchart LR
 ## Phase 4：雙人登入、共享空間、車站解鎖、乘車及共同足跡
 - **交付**：Supabase Auth、邀請流程、`journal` 核心表（profiles、workspaces、members、invitations、trips 基礎、station_visits、train_rides、ride_segments、participants）、RLS 與測試、快速解鎖、區間乘車與路徑選擇、車站狀態計算函式、四種視角、路線完成率與里程、軟刪除與復原。
 - **依賴**：Phase 3。
+- **上線**：使用者建立 Supabase Free 專案並設定 GitHub Secrets → 手動執行「套用資料庫」「建立第一位使用者」工作流程 → 確認後部署 Vercel Hobby → 兩人實測（[DEPLOYMENT.md](./DEPLOYMENT.md)，D-61）。部署前需決定備份（D-17）與寄信方式（D-62）。
+- **移到 Phase 5**：深度探索（BR-04、BR-04b，需要生活紀錄表）；地圖上已搭乘路段上色。
 
 ## Phase 5：旅行日誌、生活圖鑑、照片、心得及花費
 - **交付**：旅行 CRUD、時間軸、旅行地圖、日曆、生活圖鑑（分類、自訂欄位、品項、標籤、地點）、照片上傳（EXIF 處理、私有儲存、簽名網址）、reviews、expenses、歷史補登；**鐵道貓咪圖鑑**（個體、相遇、三種新增路徑、照片、圖鑑頁、個體頁、相遇時間軸、確認身分、合併與復原、最愛、車站頁貓咪專區、旅行時間軸整合、地圖貓咪圖層串接、規則式候選建議）。

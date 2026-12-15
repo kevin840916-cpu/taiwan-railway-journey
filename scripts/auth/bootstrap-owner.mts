@@ -59,4 +59,4 @@ const { data: ws, error } = await admin.rpc("bootstrap_owner", {
   p_workspace_name: WORKSPACE_NAME,
 });
 if (error) throw new Error(`建立共享空間失敗：${error.message}`);
-console.log(`完成：共享空間 ${String(ws)}。請到網站以 Email 驗證碼登入。`);
+console.log(ws ? "完成：已建立或沿用共享空間。請到網站以 Email 驗證碼登入。" : "完成。");

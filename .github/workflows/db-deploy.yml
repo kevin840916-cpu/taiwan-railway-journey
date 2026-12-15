@@ -1,0 +1,73 @@
+# 套用資料庫到 Supabase 正式專案（D-61）：只能由使用者在 GitHub「Actions」頁手動執行。
+# - 套用 supabase/migrations 尚未套用的 migration（Supabase CLI 以 supabase_migrations 紀錄冪等）。
+# - 鐵道主資料只在 rail.stations 為空時載入（第一次上線）；已有資料時略過，不覆蓋。
+# - 連線字串存在 GitHub Secret SUPABASE_DB_URL，必須是 Session pooler（IPv4）連線字串：
+#   GitHub runner 只有 IPv4，Supabase 直連位址是 IPv6（docs/DEPLOYMENT.md）。
+# - 本 repo 是公開的，Actions 紀錄所有人都看得到：不輸出任何私人資料，也不接受 Email 等輸入參數。
+name: 套用資料庫（Supabase）
+
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: "實際套用（不勾選＝只預覽將套用的 migration）"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: 套用 migration 與鐵道主資料
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: 檢查 Secret
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::error::尚未設定 GitHub Secret SUPABASE_DB_URL（見 docs/DEPLOYMENT.md）"
+            exit 1
+          fi
+          case "$SUPABASE_DB_URL" in
+            *pooler.supabase.com*) ;;
+            *)
+              echo "::error::SUPABASE_DB_URL 必須是 Session pooler 連線字串（主機名稱含 pooler.supabase.com）"
+              exit 1
+              ;;
+          esac
+
+      - name: 預覽將套用的 migration
+        run: npx supabase db push --remote="$SUPABASE_DB_URL" --dry-run
+
+      - name: 套用 migration
+        if: inputs.apply
+        run: npx supabase db push --remote="$SUPABASE_DB_URL" --skip-vault --yes
+
+      - name: 載入鐵道主資料（只在資料庫沒有車站時）
+        if: inputs.apply
+        run: |
+          count=$(psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -Atc "select count(*) from rail.stations")
+          if [ "$count" = "0" ]; then
+            gunzip -c supabase/data/rail-ops-data.sql.gz | psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -q
+            echo "已載入鐵道主資料。"
+          else
+            echo "資料庫已有 $count 個車站，略過載入（不覆蓋既有資料）。"
+          fi
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -Atc \
+            "select '車站 ' || (select count(*) from rail.stations) || '、路線 ' || (select count(*) from rail.lines) || '、路段 ' || (select count(*) from rail.segments)"

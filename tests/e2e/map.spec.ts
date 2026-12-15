@@ -97,19 +97,29 @@ test.describe("桌面", () => {
     await expect(page).toHaveURL(/layer=cats/);
   });
 
-  test("3-3 附近車站：允許定位時依距離列出，座標不送出", async ({ page, context }) => {
+  test("3-3 附近車站：允許定位時依距離列出，座標不送出；BR-03 選站不會自動建立造訪", async ({
+    page,
+    context,
+  }) => {
     await context.grantPermissions(["geolocation"]);
     await context.setGeolocation({ latitude: 25.0478, longitude: 121.5171 }); // 臺北車站附近
     const sent: string[] = [];
+    const writes: string[] = [];
     page.on("request", (r) => {
       if (/25\.04|121\.51/.test(r.url() + (r.postData() ?? ""))) sent.push(r.url());
+      if (r.method() !== "GET" && r.method() !== "HEAD") writes.push(r.url());
     });
     await openMap(page);
     await page.getByRole("button", { name: "附近車站" }).click();
     const panel = page.getByRole("complementary", { name: "附近車站" });
     await expect(panel.getByRole("button", { name: /公尺/ }).first()).toBeVisible();
     await expect(panel).toContainText("臺北");
+    // BR-03：定位與選站只開啟車站資訊，必須由使用者按「登記造訪」才會建立紀錄
+    await panel.getByRole("button", { name: /公尺/ }).first().click();
+    const station = page.getByRole("complementary", { name: "車站資訊" });
+    await expect(station.getByRole("button", { name: "登記造訪" }).first()).toBeVisible();
     expect(sent).toEqual([]);
+    expect(writes).toEqual([]);
   });
 
   test("3-3 附近車站：拒絕定位時說明可改用搜尋", async ({ page, context }) => {

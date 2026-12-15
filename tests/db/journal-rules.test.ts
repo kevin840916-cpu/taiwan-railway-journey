@@ -566,3 +566,26 @@ describe("轉乘與分母（BR-20、22、33、34、35）", () => {
     });
   });
 });
+
+describe("路線完成率的鍵", () => {
+  it("回傳系統代碼，(系統, 路線) 不重複（路線代碼只在系統內唯一）", async () => {
+    await withRollback(async (c) => {
+      const f = await createJournalFixture(c);
+      const rows = await mustAsUser(
+        c,
+        USER_A,
+        async () =>
+          (
+            await c.query<{ system_code: string | null; line_code: string }>(
+              `select system_code, line_code from journal.line_completion($1, $2::uuid[], 'any')`,
+              [f.ws, [USER_A]],
+            )
+          ).rows,
+      );
+      expect(rows.length).toBeGreaterThan(0);
+      expect(rows.every((r) => r.system_code)).toBe(true);
+      const keys = rows.map((r) => `${r.system_code}/${r.line_code}`);
+      expect(new Set(keys).size).toBe(keys.length);
+    });
+  });
+});

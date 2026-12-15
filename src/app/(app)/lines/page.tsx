@@ -1,23 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { ChevronRight } from "lucide-react";
 import { Page, PageHeader } from "@/components/layout/page";
 import { Badge } from "@/components/ui/badge";
+import { loadMileage, loadSystemProgress } from "@/data/journal/progress";
 import { getRailNetwork, SYSTEM_TYPE_LABELS } from "@/data/rail/network";
+import { CompletionSummary, ViewNote } from "@/features/records/completion";
 
 export const metadata: Metadata = { title: "鐵道路線" };
 
-// 驗收 3-5：系統分組卡片。數字全部由匯出資料計算（CLAUDE.md §3 不硬編碼）。
-// 車站造訪率、路段完乘率需要造訪紀錄，Phase 4 才顯示；這裡不放 0% 假進度。
+// 驗收 3-5：系統分組卡片。數字全部由匯出資料與資料庫函式計算（CLAUDE.md §3 不硬編碼）。
+// 私人進度（解鎖、完乘、里程）各自放在 Suspense 內，請求時才讀取；卡片本身仍是靜態的。
 export default function LinesPage() {
   const net = getRailNetwork();
   const systems = [...net.systems].sort((a, b) => a.sortOrder - b.sortOrder);
   return (
     <Page mode="explore">
-      <PageHeader
-        title="鐵道路線"
-        description="依鐵道系統瀏覽路線與站序。造訪率與完乘率會在登入與紀錄功能上線後（Phase 4）顯示。"
-      />
+      <PageHeader title="鐵道路線" description="依鐵道系統瀏覽路線、站序與我們的完成率。" />
+      <Suspense fallback={null}>
+        <Overview />
+      </Suspense>
       <section aria-label="鐵道系統" className="px-4 pb-8 md:px-8">
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {systems.map((s) => {
@@ -48,6 +51,11 @@ export default function LinesPage() {
                         <span className="text-muted-foreground">車站資料尚未收錄</span>
                       )}
                     </p>
+                    {stations.length > 0 && (
+                      <Suspense fallback={null}>
+                        <SystemProgress code={s.code} />
+                      </Suspense>
+                    )}
                   </div>
                   <ChevronRight
                     aria-hidden="true"
@@ -60,5 +68,41 @@ export default function LinesPage() {
         </ul>
       </section>
     </Page>
+  );
+}
+
+async function SystemProgress({ code }: { code: string }) {
+  const p = await loadSystemProgress();
+  const c = p?.bySystem.get(code);
+  return c ? <CompletionSummary c={c} className="mt-3" /> : null;
+}
+
+/** 頁首：視角說明與搭乘里程（BR-13：累計與不重複分開；含估算長度時標示） */
+async function Overview() {
+  const [p, m] = await Promise.all([loadSystemProgress(), loadMileage()]);
+  if (!p || !m) return null;
+  const km = (v: number) => (v / 1000).toLocaleString("zh-TW", { maximumFractionDigits: 1 });
+  const { mileage } = m;
+  return (
+    <section aria-label="搭乘里程" className="flex flex-col gap-2 px-4 pb-4 md:px-8">
+      <ViewNote label={p.view.label} fallback={p.view.query.fallback} />
+      <dl className="flex flex-wrap gap-x-6 gap-y-1 text-sm">
+        <div className="flex gap-2">
+          <dt className="text-muted-foreground">不重複搭乘里程</dt>
+          <dd className="font-mono">{km(mileage.uniqueM)} km</dd>
+        </div>
+        <div className="flex gap-2">
+          <dt className="text-muted-foreground">累計搭乘里程</dt>
+          <dd className="font-mono">{km(mileage.cumulativeM)} km</dd>
+        </div>
+      </dl>
+      {(mileage.uniqueEstimatedM > 0 || mileage.missingCount > 0) && (
+        <p className="text-xs text-muted-foreground">
+          {mileage.uniqueEstimatedM > 0 &&
+            `其中約 ${km(mileage.uniqueEstimatedM)} km 為依軌道線型估算的里程。`}
+          {mileage.missingCount > 0 && `有 ${mileage.missingCount} 段沒有里程資料，未計入。`}
+        </p>
+      )}
+    </section>
   );
 }

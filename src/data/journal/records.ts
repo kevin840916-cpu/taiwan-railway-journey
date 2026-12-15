@@ -119,7 +119,7 @@ export async function getSystemCompletion(
   return { query, bySystem: new Map(rows.map((r) => [r.system_code, toCompletion(r)])) };
 }
 
-/** 各路線完成率。key 為路線代碼。 */
+/** 各路線完成率。key 為 `系統代碼/路線代碼`（路線代碼只在系統內唯一），用 lineKey() 產生。 */
 export async function getLineCompletion(
   viewer: MemberViewer,
   view: ViewKey,
@@ -128,8 +128,17 @@ export async function getLineCompletion(
   const supabase = await createSupabaseServerClient();
   const { data, error } = await supabase.rpc("line_completion", rpcArgs(viewer, query));
   if (error) throw new Error(`讀取路線完成率失敗：${error.message}`);
-  const rows = z.array(completionRow.extend({ line_code: z.string() })).parse(data);
-  return { query, byLine: new Map(rows.map((r) => [r.line_code, toCompletion(r)])) };
+  const rows = z
+    .array(completionRow.extend({ system_code: z.string(), line_code: z.string() }))
+    .parse(data);
+  return {
+    query,
+    byLine: new Map(rows.map((r) => [lineKey(r.system_code, r.line_code), toCompletion(r)])),
+  };
+}
+
+export function lineKey(system: string, line: string): string {
+  return `${system}/${line}`;
 }
 
 export type Mileage = {
@@ -151,7 +160,7 @@ export async function getMileage(viewer: MemberViewer, view: ViewKey): Promise<M
         unique_m: z.coerce.number(),
         cumulative_estimated_m: z.coerce.number(),
         unique_estimated_m: z.coerce.number(),
-        missing_count: z.coerce.number(),
+        missing_length_count: z.coerce.number(),
       }),
     )
     .parse(data);
@@ -160,7 +169,7 @@ export async function getMileage(viewer: MemberViewer, view: ViewKey): Promise<M
     uniqueM: r?.unique_m ?? 0,
     cumulativeEstimatedM: r?.cumulative_estimated_m ?? 0,
     uniqueEstimatedM: r?.unique_estimated_m ?? 0,
-    missingCount: r?.missing_count ?? 0,
+    missingCount: r?.missing_length_count ?? 0,
   };
 }
 

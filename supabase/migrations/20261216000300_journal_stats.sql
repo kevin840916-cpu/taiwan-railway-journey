@@ -302,6 +302,7 @@ create or replace function journal.line_completion(
 )
 returns table (
   line_id uuid,
+  system_code text,
   line_code text,
   stations_total bigint,
   stations_unlocked bigint,
@@ -335,7 +336,8 @@ as $$
       from rail.line_segments lsg
       join dg on dg.segment_id = lsg.segment_id
   )
-  select l.id, l.code,
+  -- 路線代碼只在系統內唯一（例如臺北捷運與台中捷運都有 g），所以一併回傳系統代碼
+  select l.id, sy.code, l.code,
          (select count(*) from line_st x where x.line_id = l.id),
          (select count(*) from line_st x join unlocked u on u.station_id = x.station_id where x.line_id = l.id),
          (select count(*) from line_sg x where x.line_id = l.id),
@@ -345,7 +347,8 @@ as $$
            where x.line_id = l.id),
          (select count(*) from line_sg x where x.line_id = l.id and x.length_source = 'none'),
          (select count(*) from line_sg x where x.line_id = l.id and x.length_source = 'geometry')
-    from rail.lines l;
+    from rail.lines l
+    join rail.systems sy on sy.id = l.system_id;
 $$;
 
 -- ===== 里程（BR-13） =====

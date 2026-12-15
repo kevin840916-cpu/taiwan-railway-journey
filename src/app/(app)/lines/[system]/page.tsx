@@ -1,12 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ChevronLeft, ChevronRight, DatabaseIcon } from "lucide-react";
 import { Page, PageHeader } from "@/components/layout/page";
 import { EmptyState } from "@/components/states/empty-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { lineKey } from "@/data/journal/records";
+import { loadLineProgress, loadSystemProgress } from "@/data/journal/progress";
 import { getRailNetwork, LINE_KIND_LABELS, SYSTEM_TYPE_LABELS } from "@/data/rail/network";
+import { CompletionSummary, ViewNote } from "@/features/records/completion";
 import { buildLineDiagram } from "@/domain/rail/line-diagram";
 
 export function generateStaticParams() {
@@ -49,6 +53,11 @@ export default async function SystemPage({ params }: PageProps<"/lines/[system]"
           .filter(Boolean)
           .join("・")}
       />
+      {lines.length > 0 && (
+        <Suspense fallback={null}>
+          <SystemOverview code={code} />
+        </Suspense>
+      )}
       {lines.length === 0 ? (
         <EmptyState
           icon={DatabaseIcon}
@@ -88,6 +97,9 @@ export default async function SystemPage({ params }: PageProps<"/lines/[system]"
                         ・<span className="font-mono">{d.uniqueStationCount}</span> 站
                         {d.branches.length > 0 && `・含 ${d.branches.length} 條分岔`}
                       </p>
+                      <Suspense fallback={null}>
+                        <LineProgress system={code} line={l.code} />
+                      </Suspense>
                     </div>
                     <ChevronRight
                       aria-hidden="true"
@@ -102,4 +114,22 @@ export default async function SystemPage({ params }: PageProps<"/lines/[system]"
       )}
     </Page>
   );
+}
+
+async function SystemOverview({ code }: { code: string }) {
+  const p = await loadSystemProgress();
+  const c = p?.bySystem.get(code);
+  if (!p || !c) return null;
+  return (
+    <section aria-label="系統完成率" className="flex max-w-xl flex-col gap-3 px-4 pb-4 md:px-8">
+      <CompletionSummary c={c} />
+      <ViewNote label={p.view.label} fallback={p.view.query.fallback} />
+    </section>
+  );
+}
+
+async function LineProgress({ system, line }: { system: string; line: string }) {
+  const p = await loadLineProgress();
+  const c = p?.byLine.get(lineKey(system, line));
+  return c ? <CompletionSummary c={c} className="mt-3" /> : null;
 }

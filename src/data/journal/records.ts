@@ -350,3 +350,53 @@ export async function getRide(rideId: string): Promise<RideRecord | null> {
     visitCount: count ?? 0,
   };
 }
+
+export type RecentRide = {
+  id: string;
+  systemCode: string;
+  from: string;
+  to: string;
+  stationCount: number;
+  rideOn: string | null;
+  precision: DatePrecision;
+};
+
+/**
+ * 最近的乘車（共享空間全部，不分視角），讓沒有隨乘車登記造訪的乘車也找得到。
+ * 依乘車日期新到舊；日期不詳的排在最後。
+ */
+export async function getRecentRides(limit = 5): Promise<RecentRide[]> {
+  const supabase = await createSupabaseServerClient();
+  const { data, error } = await supabase
+    .from("train_rides")
+    .select("id, ride_on, date_precision")
+    .is("deleted_at", null)
+    .order("ride_on", { ascending: false, nullsFirst: false })
+    .order("created_at", { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(`讀取乘車紀錄失敗：${error.message}`);
+  const rows = z.array(rideRow.pick({ id: true, ride_on: true, date_precision: true })).parse(data);
+  const pathRow = z.object({ system_code: z.string(), stations: z.array(z.string()) });
+  const paths = await Promise.all(
+    rows.map(async (r) => {
+      const { data: p, error: e } = await supabase.rpc("ride_path", { p_ride_id: r.id });
+      if (e) throw new Error(`讀取乘車路徑失敗：${e.message}`);
+      return z.array(pathRow).parse(p)[0];
+    }),
+  );
+  return rows.flatMap((r, i) => {
+    const p = paths[i];
+    if (!p || p.stations.length < 2) return [];
+    return [
+      {
+        id: r.id,
+        systemCode: p.system_code,
+        from: p.stations[0]!,
+        to: p.stations.at(-1)!,
+        stationCount: p.stations.length,
+        rideOn: r.ride_on,
+        precision: r.date_precision,
+      },
+    ];
+  });
+}

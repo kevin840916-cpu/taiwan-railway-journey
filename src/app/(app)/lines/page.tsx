@@ -5,6 +5,8 @@ import { ChevronRight } from "lucide-react";
 import { Page, PageHeader } from "@/components/layout/page";
 import { Badge } from "@/components/ui/badge";
 import { loadMileage, loadSystemProgress } from "@/data/journal/progress";
+import { getRecentRides } from "@/data/journal/records";
+import { formatFuzzyDate } from "@/domain/journal/dates";
 import { getRailNetwork, SYSTEM_TYPE_LABELS } from "@/data/rail/network";
 import { CompletionSummary, ViewNote } from "@/features/records/completion";
 
@@ -81,6 +83,9 @@ async function SystemProgress({ code }: { code: string }) {
 async function Overview() {
   const [p, m] = await Promise.all([loadSystemProgress(), loadMileage()]);
   if (!p || !m) return null;
+  const rides = await getRecentRides(5);
+  const net = getRailNetwork();
+  const name = (c: string) => net.stationByCode.get(c)?.nameZh ?? c;
   const km = (v: number) => (v / 1000).toLocaleString("zh-TW", { maximumFractionDigits: 1 });
   const { mileage } = m;
   return (
@@ -102,6 +107,34 @@ async function Overview() {
             `其中約 ${km(mileage.uniqueEstimatedM)} km 為依軌道線型估算的里程。`}
           {mileage.missingCount > 0 && `有 ${mileage.missingCount} 段沒有里程資料，未計入。`}
         </p>
+      )}
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm">
+        <h2 className="font-medium">最近的乘車</h2>
+        <Link href="/record/ride" className="min-h-11 content-center underline underline-offset-4">
+          新增乘車
+        </Link>
+      </div>
+      {rides.length === 0 ? (
+        <p className="text-sm text-muted-foreground">還沒有乘車紀錄。</p>
+      ) : (
+        <ul className="flex flex-col text-sm">
+          {rides.map((r) => (
+            <li key={r.id}>
+              <Link
+                href={`/rides/${r.id}`}
+                className="flex min-h-11 flex-wrap items-center gap-x-2 underline-offset-4 hover:underline"
+              >
+                <span className="text-muted-foreground">
+                  {formatFuzzyDate(r.rideOn, r.precision)}
+                </span>
+                <span>
+                  {net.systemByCode.get(r.systemCode)?.nameZh}・{name(r.from)} → {name(r.to)}
+                </span>
+                <span className="text-xs text-muted-foreground">{r.stationCount} 站</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
       )}
     </section>
   );

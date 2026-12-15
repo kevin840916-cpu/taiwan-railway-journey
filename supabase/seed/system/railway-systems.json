@@ -1,0 +1,148 @@
+{
+  "$comment": "rail.operators 與 rail.systems 系統種子（D-25 暫定劃分，見 docs/DATA_SOURCES.md §2）。只含業者與系統設定，不含任何車站、座標、站序或里程；那些只能由匯入程序寫入。業者全名以匯入時官方資料為準。",
+  "operators": [
+    {
+      "code": "TRA",
+      "nameZh": "國營臺灣鐵路公司",
+      "websiteUrl": "https://www.railway.gov.tw/"
+    },
+    {
+      "code": "THSR",
+      "nameZh": "台灣高速鐵路公司",
+      "websiteUrl": "https://www.thsrc.com.tw/"
+    },
+    {
+      "code": "AFR",
+      "nameZh": "農業部林業及自然保育署阿里山林業鐵路及文化資產管理處",
+      "websiteUrl": "https://afrch.forest.gov.tw/"
+    },
+    {
+      "code": "TRTC",
+      "nameZh": "臺北大眾捷運公司",
+      "websiteUrl": "https://www.metro.taipei/"
+    },
+    {
+      "code": "NTMC",
+      "nameZh": "新北大眾捷運公司",
+      "websiteUrl": "https://www.ntmetro.com.tw/"
+    },
+    {
+      "code": "TYMC",
+      "nameZh": "桃園大眾捷運公司",
+      "websiteUrl": "https://www.tymetro.com.tw/"
+    },
+    {
+      "code": "TMRT",
+      "nameZh": "臺中捷運公司",
+      "websiteUrl": "https://www.tmrt.com.tw/"
+    },
+    {
+      "code": "KRTC",
+      "nameZh": "高雄捷運公司",
+      "websiteUrl": "https://www.krtc.com.tw/"
+    },
+    {
+      "code": "TAISUGAR",
+      "nameZh": "台灣糖業公司",
+      "websiteUrl": "https://www.taisugar.com.tw/"
+    }
+  ],
+  "systems": [
+    {
+      "code": "tra",
+      "nameZh": "臺鐵",
+      "operator": "TRA",
+      "systemType": "conventional",
+      "stampStyle": "tra",
+      "sortOrder": 10
+    },
+    {
+      "code": "thsr",
+      "nameZh": "台灣高鐵",
+      "operator": "THSR",
+      "systemType": "high_speed",
+      "stampStyle": "thsr",
+      "sortOrder": 20
+    },
+    {
+      "code": "afr",
+      "nameZh": "阿里山林業鐵路",
+      "operator": "AFR",
+      "systemType": "forest",
+      "stampStyle": "forest",
+      "sortOrder": 30
+    },
+    {
+      "code": "trtc",
+      "nameZh": "台北捷運",
+      "operator": "TRTC",
+      "systemType": "metro",
+      "stampStyle": "metro",
+      "sortOrder": 40
+    },
+    {
+      "code": "ntmc",
+      "nameZh": "新北捷運",
+      "operator": "NTMC",
+      "systemType": "metro",
+      "stampStyle": "metro",
+      "sortOrder": 50
+    },
+    {
+      "code": "ntdlrt",
+      "nameZh": "淡海輕軌",
+      "operator": "NTMC",
+      "systemType": "light_rail",
+      "stampStyle": "light_rail",
+      "sortOrder": 60
+    },
+    {
+      "code": "ntalrt",
+      "nameZh": "安坑輕軌",
+      "operator": "NTMC",
+      "systemType": "light_rail",
+      "stampStyle": "light_rail",
+      "sortOrder": 70
+    },
+    {
+      "code": "tymc",
+      "nameZh": "桃園捷運",
+      "operator": "TYMC",
+      "systemType": "metro",
+      "stampStyle": "metro",
+      "sortOrder": 80
+    },
+    {
+      "code": "tmrt",
+      "nameZh": "台中捷運",
+      "operator": "TMRT",
+      "systemType": "metro",
+      "stampStyle": "metro",
+      "sortOrder": 90
+    },
+    {
+      "code": "krtc",
+      "nameZh": "高雄捷運",
+      "operator": "KRTC",
+      "systemType": "metro",
+      "stampStyle": "metro",
+      "sortOrder": 100
+    },
+    {
+      "code": "klrt",
+      "nameZh": "高雄輕軌",
+      "operator": "KRTC",
+      "systemType": "light_rail",
+      "stampStyle": "light_rail",
+      "sortOrder": 110
+    },
+    {
+      "code": "sugar",
+      "nameZh": "糖業鐵道",
+      "operator": "TAISUGAR",
+      "systemType": "sugar",
+      "stampStyle": "sugar",
+      "sortOrder": 120
+    }
+  ]
+}

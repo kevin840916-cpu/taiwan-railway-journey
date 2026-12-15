@@ -1,6 +1,6 @@
 # 資料庫設計（DATABASE）
 
-> 狀態：**Phase 0 設計稿**。尚未執行任何 Migration。正式 Migration 於 Phase 2（主資料）與 Phase 4–6（私人資料）以 Supabase CLI 版本化建立。
+> 狀態：`rail`、`ops` **已於 Phase 2A 建立 Migration**（`supabase/migrations/`，只在容器內與 CI 的拋棄式資料庫套用過，尚未套用到 Supabase，D-40）；與本設計稿的差異見 [DECISIONS.md D-45](./DECISIONS.md#d-45-migration-與-phase-0-設計稿的差異-)。`journal` 仍為設計稿，於 Phase 4–6 建立。
 > 目標資料庫：PostgreSQL（Supabase 託管）+ PostGIS。
 > 計算規則依 [BUSINESS_RULES.md](./BUSINESS_RULES.md)；權限依 [SECURITY.md](./SECURITY.md)。
 
@@ -383,7 +383,7 @@ erDiagram
 | km_marker | numeric(8,3) | 官方里程（若有） |
 | valid_from / valid_to | date | 站序有效期間（新設站、裁撤站） |
 
-PK `(line_id, variant, seq, valid_from)`；索引 `(station_id)`。
+唯一：`(line_id, variant, seq, valid_from)`。實作以 uuid 為主鍵，並用 `UNIQUE NULLS NOT DISTINCT` 讓 `valid_from` 可為 NULL（D-45）；索引 `(station_id)`。
 
 ### 4.9 `rail.segments` 路段（相鄰兩站）
 | 欄位 | 型別 | 約束 | 說明 |
@@ -425,7 +425,7 @@ PK `(line_id, variant, seq, valid_from)`；索引 `(station_id)`。
 ## 5. 資料維護（`ops`）
 
 ### 5.1 `ops.data_sources`
-`id`、`code` UNIQUE（例如 `tdx-rail`、`osm`、`manual`）、`name`、`url`、`license`、`attribution_text`、`default_confidence`、`access_notes`、`last_checked_on`。
+`id`、`code` UNIQUE（例如 `tdx`、`osm`、`manual`）、`name`、`url`、`license`、`license_url`（D-41）、`attribution_text`、`default_confidence`、`access_notes`、`last_checked_on`、`sort_order`。內容來自版控種子檔 `supabase/seed/system/data-sources.json`。
 
 ### 5.2 `ops.import_runs`
 `id`、`source_id` FK、`started_at`、`finished_at`、`status`（`running`、`succeeded`、`failed`、`dry_run`）、`params jsonb`、`source_snapshot_hash`、`stats jsonb`（新增／變更／未變／待審數）、`error text`、`triggered_by`。
@@ -753,3 +753,17 @@ WHERE v.workspace_id = $1 AND v.deleted_at IS NULL
 3. 每次 migration 前先在本機或預覽專案執行；正式套用前先手動備份（見 [SECURITY.md](./SECURITY.md#9-備份與還原)）。
 4. 每個 migration 附回滾說明（下行 SQL 或還原程序）。
 5. 種子資料分兩類：`seed/system`（分類、成就定義、資料來源；可進版控）與鐵道主資料（由匯入程序產生，不手寫）。示範資料（Demo）一律不進正式資料庫。
+
+### 10.1 Phase 2A 已建立的 Migration
+| 檔案 | 內容 |
+|---|---|
+| `20261214000100_rail_ops_foundation.sql` | postgis、pg_trgm（`extensions` schema）、`rail`／`ops` schema、`updated_at` trigger 函式 |
+| `20261214000200_ops_tables.sql` | §5 四張表 |
+| `20261214000300_rail_tables.sql` | §4 十二張表、站址與路段約束、`code` 不可變更 trigger |
+| `20261214000400_rail_ops_grants.sql` | 權限與 RLS（SECURITY §4） |
+
+- 本機：`npm run db:local -- start`（容器內拋棄式 PostgreSQL + PostGIS）→ `npm run db:reset`（移除 `rail`／`ops` 後依序套用全部 migration 與系統種子；只接受 localhost）→ `npm run test:db`。
+- 系統種子：`npm run db:seed`（`ops.data_sources`、`rail.operators`、`rail.systems`，以 `code` upsert，可重複執行）。
+- 套用到 Supabase（Phase 2B，使用者建立專案後）：`supabase db push` 或在 SQL Editor 依序執行；Supabase 已內建 API 角色與 `extensions` schema，**不要**執行 `scripts/db/bootstrap-local.sql`。另需在 API 設定的 Exposed schemas 加入 `rail`（不加 `ops`）。
+- PostGIS 必須安裝在 `extensions` schema，且安裝後無法搬移。套用前**不要**先在 Supabase 後台把 PostGIS 啟用到 `public`；若已啟用，第一個 migration 會以中文訊息停下，需先移除再套用。CI 使用的 `postgis/postgis` 映像檔預裝在 `public`，因此 CI 會先移除再套用。
+- 之後新增 `rail` 表時，須在 migration 內自行 `enable row level security` 並建立 SELECT policy（預設權限只處理 GRANT，不會自動啟用 RLS）。

@@ -38,6 +38,7 @@
 | `tourist-*` | 獨立觀光鐵道（逐一確認） | 各營運單位 | 人工考證 | — |
 | `historic-*` | 已全線廢止的歷史鐵道（例如林鐵舊線、糖鐵舊線） | — | 人工考證 | — |
 
+- **2026-12-14 使用者採用本劃分**（D-25 ✅）；`tourist-*` 觀光鐵道**先不收錄**（B-6），`historic-*` 待有考證資料再新增。前 12 列已寫入系統種子 `supabase/seed/system/railway-systems.json`（只有業者與系統設定，沒有車站）。
 - **不納入**：TDX 的 `TRTCMG`（貓空纜車，非鐵道，D-26）。
 - 新北捷運三鶯線：新北捷運官網車站資訊頁已列出「三鶯線」分類；其 TDX 代碼與營運狀態待 Phase 2 匯入時確認。
 - 業者全名以 Phase 2 匯入時官方資料為準。
@@ -118,6 +119,18 @@ flowchart TD
     H[人工考證 CSV／YAML<br/>糖鐵、歷史站、觀光鐵道] --> V
 ```
 
+**Phase 2A 實作對照（2026-12-14）**：
+| 流程步驟 | 實作 | 狀態 |
+|---|---|---|
+| 擷取 TDX | `scripts/import/tdx/client.mts`（金鑰只讀環境變數；原始回應存 `data/raw/`） | 已寫，**未對真實 API 執行**（無金鑰） |
+| Zod 驗證、正規化 | `tdx/schemas.mts`、`tdx/normalize.mts`（依 Swagger 規格；缺值不補、列入問題清單） | 以虛構回應測試 |
+| 合併規則 | `review.mts`：同系統同名列候選，依 `data/review/<system>.yaml` 審核結果合併（D-42） | 以虛構路網測試 |
+| 建立路段與里程 | `apply.mts`：相鄰站；S2SDistance 優先、其次累積里程差、都沒有為 `none` | 以虛構路網測試 |
+| 線型切分 | 未實作（Shape 匯入與切分列入 2B／Phase 3） | ⏳ |
+| dry-run 差異報告 | `report.mts`（Markdown，`data/reports/`） | 已實測 |
+| 人工審核 → 寫入 | `--apply`；有未審核合併候選時拒絕 | 已實測 |
+| 人工考證 | `manual.mts` + `data/manual/_template.yaml`（每筆需可信度 C／D 與來源說明） | 範本已建立，尚無資料 |
+
 ### 5.2 已知需特別處理的問題
 1. **捷運轉乘站站碼**：TDX Metro 的 StationID 規格只寫「車站代碼」，捷運轉乘站可能依路線給不同代碼。BR-22 要求同系統同一站只有一筆身分 → 以 StationTransfer（TRTC、NTMC、TYMC 有此端點）＋站名＋距離閾值合併，產生待審清單，**不自動合併**。
 2. **TRTC 與 NTMC 共用車站**：TDX ODDistance 將台北捷運合併為 `TRTC_NTMC`，顯示兩系統在距離計算上有交集；兩系統車站是否共用同一身分需依 BR-20（不同系統各自獨立）處理並建立群組。
@@ -147,7 +160,7 @@ flowchart TD
 | https://www.boch.gov.tw/home/zh-tw/opendata | HTTP 403（資安阻擋頁） | 改以 data.boch.gov.tw 規格中的授權說明為準 |
 | https://nchdb.boch.gov.tw/assets/advanceSearch | 結果由 JS 產生 | Playwright 或人工查詢 |
 | https://www.rb.gov.tw/（交通部鐵道局） | Incapsula JS 驗證頁 | 人工以瀏覽器查閱 |
-| 「觀光鐵道」專責官方資料來源 | 未找到 | Phase 2 前與使用者確認收錄範圍與清單來源 |
+| 「觀光鐵道」專責官方資料來源 | 未找到 | 2026-12-14 使用者決定先不收錄；日後確認清單再處理 |
 
 ---
 

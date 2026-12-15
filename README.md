@@ -46,6 +46,10 @@
 | `npm run check:tokens` | 檢查元件沒有寫死色碼 |
 | `npm test` | Vitest 單元測試 |
 | `npm run test:e2e` | 建置後執行 Playwright E2E 與 axe 無障礙測試 |
+| `npm run db:local -- start` | 啟動容器內拋棄式 PostgreSQL + PostGIS，印出 `DATABASE_URL` |
+| `npm run db:reset` | 重建本機資料庫：套用全部 migration 與系統種子（只接受 localhost） |
+| `npm run test:db` | 資料庫測試（權限、約束、冪等匯入；需 `DATABASE_URL`） |
+| `npm run import -- <tdx-fetch\|tdx\|manual\|quality> …` | 鐵道主資料匯入（預設 dry-run，`--apply` 才寫入；說明見 `scripts/import/cli.mts`） |
 
 ## 資料來源與授權
-鐵道資料來源及其授權顯名將列於 [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md)，並於網站「資料來源」頁顯示。本專案不使用任何參考產品的原始碼、品牌識別或受著作權保護的設計素材。
+鐵道資料來源及其授權顯名列於 [docs/DATA_SOURCES.md](docs/DATA_SOURCES.md)，並於網站「設定 → 鐵道資料來源與授權」（`/settings/data/sources`）顯示。本專案不使用任何參考產品的原始碼、品牌識別或受著作權保護的設計素材。

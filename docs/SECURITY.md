@@ -62,6 +62,8 @@ sequenceDiagram
 - `rail` 表啟用 RLS：`authenticated` 角色只有 `SELECT`；寫入只透過 service role（匯入程序）。
 - `ops` schema 不暴露給 PostgREST API；只有匯入程序可存取。
 - `anon` 角色對所有 schema **無任何權限**（網站沒有公開資料）。
+- Phase 2A 實作：`supabase/migrations/20261214000400_rail_ops_grants.sql`。`ops` 另外啟用 RLS 且不建立任何 policy（萬一誤加入 API 也讀不到）；`rail` 每張表有 `select to authenticated using (true)` policy。由 `tests/db/schema.test.ts` 以 `set role` 模擬各角色驗證（驗收 2-2）。
+- 資料來源頁不讀 `ops`，改讀版控種子檔（D-41）。
 
 ### 4.2 共用輔助函式
 ```sql
@@ -147,6 +149,7 @@ create policy visits_delete on journal.station_visits
 | Supabase URL、anon key | Vercel 環境變數（`NEXT_PUBLIC_`） | 瀏覽器（anon key 本身受 RLS 保護） |
 | Supabase service role key | Vercel 伺服器環境變數、GitHub Actions Secrets | 僅伺服器、匯入腳本 |
 | TDX client_id / client_secret | Claude Code 雲端環境秘密或 GitHub Actions Secrets | 僅匯入腳本 |
+| 資料庫連線字串 `DATABASE_URL`（Phase 2 匯入腳本） | 雲端環境秘密；本機與 CI 只用拋棄式資料庫（無密碼或測試密碼） | 僅匯入腳本與資料庫測試；網站程式不使用 |
 | R2 金鑰（若採用） | 伺服器環境變數 | 僅伺服器 |
 
 - Repo 只提交 `.env.example`（只有變數名稱，無值）。

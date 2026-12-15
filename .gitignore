@@ -47,9 +47,11 @@ backups/
 media-uploads/
 
 # ===== 鐵道原始匯入快取 =====
-# 官方 API 原始回應僅暫存，不進版控；經審核的種子資料另放 data/seed/（Phase 2 決定）
+# 官方 API 原始回應僅暫存，不進版控。人工考證資料（data/manual/）與合併審核檔（data/review/）進版控（D-42）
 data/raw/
 data/cache/
+# 匯入差異與品質報告（可由資料庫重新產生）
+data/reports/
 
 # ===== 日誌 =====
 npm-debug.log*

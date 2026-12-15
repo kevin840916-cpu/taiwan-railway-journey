@@ -38,7 +38,7 @@
 Next.js App Router + TypeScript strict｜Tailwind v4 + shadcn/ui + Lucide｜MapLibre GL JS｜Supabase（PostgreSQL + PostGIS + Auth + RLS + Storage）｜Zod｜Vitest｜Playwright（`--trace off`）｜Vercel。
 分層：`app/`（路由）→ `features/`（UI）→ `domain/`（純業務邏輯）→ `data/`（唯一可存取 Supabase）。
 Next.js 16 與舊版差異大，寫程式前先查 `node_modules/next/dist/docs/`（見 [AGENTS.md](AGENTS.md)）。TypeScript 鎖 6.0.x（D-16）。
-提交前執行：`npm run format:check && npm run lint && npm run typecheck && npm run check:tokens && npm test && npm run test:e2e`。
+提交前執行：`npm run format:check && npm run lint && npm run typecheck && npm run check:tokens && npm test && npm run test:e2e`；動到資料庫或匯入程式時另跑 `npm run db:local -- start` 後 `DATABASE_URL=… npm run test:db`（D-40）。
 
 ## 6. 設計概要（完整見 [docs/DESIGN_SYSTEM.md](docs/DESIGN_SYSTEM.md)）
 現代地圖（探索模式）× 日系旅行手帳（回憶模式）。Primary `#46624F`、Canvas `#F5F0E5`、Surface `#FFFCF6`、Accent `#B66C59`。狀態：未造訪 `#B9B9B9`、曾經過 `#D1AB59`、已解鎖 `#64876B`、深度探索 `#B66C59`，**一律搭配圖示與文字**。Mobile First，點擊區域 ≥ 44×44px。色碼只透過 Design Tokens 使用。

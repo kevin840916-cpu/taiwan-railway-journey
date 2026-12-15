@@ -57,6 +57,17 @@
 已驗證相容：Next 16.5 × TypeScript 6.0 × ESLint 10、Tailwind 4.3 × shadcn/ui 4.24、Vitest 5 × Node 22.23。
 已移除：`next-themes`（不做暗色模式，D-24）。
 
+**Phase 2A 新增（2026-12-14）**
+
+| 套件 | 版本 | 用途 |
+|---|---|---|
+| zod | 4.6.7 | 種子檔、正規化快照、TDX 回應、人工考證檔的驗證（網站與腳本共用） |
+| pg、@types/pg（dev） | 8.23.1 | 匯入腳本與資料庫測試連線（只在 `scripts/`、`tests/db/`，網站程式不使用） |
+| yaml（dev） | 2.9.1 | 人工考證檔與合併審核檔 |
+| PostgreSQL／PostGIS（容器內 apt，非 npm） | 16.16／3.4.2 | 拋棄式開發資料庫（D-40）；CI 用 `postgis/postgis:16-3.4` |
+
+`package.json` 加上 `"type": "module"`，腳本以 Node 原生 TypeScript 執行（D-43）。
+
 ---
 
 ## 3. 系統架構圖
@@ -137,14 +148,21 @@ taiwan-railway-journey/
 │  └─ lib/                    # 共用工具：utils.ts（cn）、navigation.ts（五大導覽設定）…
 │     （Design Tokens 與 Tailwind 入口在 src/app/globals.css）
 ├─ supabase/
-│  ├─ migrations/             # 版本化 SQL（Phase 2 起）
-│  ├─ seed/system/            # 分類、成就定義、資料來源（可進版控）
-│  └─ tests/                  # RLS 與 SQL 函式測試
+│  ├─ migrations/             # 版本化 SQL（Phase 2A 起：rail、ops）
+│  └─ seed/system/            # 資料來源、業者、系統（JSON，可進版控；npm run db:seed）
 ├─ scripts/
 │  ├─ check-tokens.mjs        # 禁止元件硬編碼色碼（驗收 1-2）
-│  └─ import/                 # 主資料匯入腳本（Phase 2）
+│  ├─ db/                     # 拋棄式本機資料庫、bootstrap 角色、reset、seed（D-40）
+│  └─ import/                 # 主資料匯入：model（正規化快照）、apply（冪等寫入）、review（轉乘合併）、
+│                             #   report（差異與品質報告）、tdx/（TDX 轉接器）、manual（人工考證）、cli
+├─ data/
+│  ├─ manual/                 # 人工考證 YAML（進版控）
+│  ├─ review/                 # 轉乘合併審核檔（進版控）
+│  └─ raw/、reports/          # API 原始回應、匯入報告（不進版控）
 ├─ tests/
-│  ├─ unit/                   # Vitest（Design Token 對比度、導覽設定、domain/）
+│  ├─ unit/                   # Vitest（Design Token、導覽設定、匯入純函式、domain/）
+│  ├─ db/                     # 資料庫測試（權限、約束、冪等匯入；npm run test:db）
+│  ├─ fixtures/               # 明確標示的虛構測試路網（只用於測試）
 │  └─ e2e/                    # Playwright + axe
 ├─ .github/workflows/ci.yml   # CI：格式、lint、型別、Token、單元、建置、E2E、gitleaks
 └─ docs/                      # 本規格文件
@@ -178,12 +196,12 @@ flowchart TD
 
 | 環境 | 用途 | 資料 |
 |---|---|---|
-| 本機（Claude Code 雲端容器） | 開發、單元測試、E2E | Supabase CLI 本機資料庫（Docker 可用時）或測試專案；僅虛構測試資料 |
+| 本機（Claude Code 雲端容器） | 開發、單元測試、資料庫測試、E2E | 容器內拋棄式 PostgreSQL 16 + PostGIS（D-40）；僅虛構測試資料 |
 | Preview | Vercel 預覽部署（PR） | 連接測試用 Supabase 專案，不接正式資料 |
 | Production | 正式使用 | 正式 Supabase 專案 |
 
 - 部署需使用者確認（Phase 7）；Phase 0–6 不進行公開部署。
-- 雲端容器的 Docker（Supabase CLI 本機堆疊需要）：Phase 1 檢查結果為 **Docker 用戶端 29.9.3 已安裝，但 daemon 未啟動**（找不到 `/var/run/docker.sock`）。Phase 2 開始時嘗試啟動 daemon；不能時改用免費測試專案（需使用者建立，D-18）。
+- 雲端容器的 Docker（Supabase CLI 本機堆疊需要）：Phase 1 檢查結果為 **Docker 用戶端 29.9.3 已安裝，但 daemon 未啟動**。Phase 2A 依使用者選擇改用容器內 PostgreSQL（D-40），未啟動 Docker；Supabase 測試專案於 2B 由使用者建立（D-18）。
 
 ---
 
@@ -234,12 +252,12 @@ flowchart TD
 | 層級 | 工具 | 範圍 |
 |---|---|---|
 | 單元 | Vitest | `domain/` 全部業務規則（以 BR 編號命名測試） |
-| 資料庫 | Vitest + 本機／測試 Supabase | RLS、SQL 統計函式、匯入冪等性 |
+| 資料庫 | Vitest + 拋棄式 PostgreSQL（`npm run test:db`） | 權限與 RLS、約束、匯入冪等性；Phase 4 起加 SQL 統計函式 |
 | 元件 | Vitest + Testing Library | 關鍵元件狀態 |
 | E2E | Playwright（`--trace off`） | 快速解鎖、乘車、旅行、權限阻擋 |
 | 無障礙 | @axe-core/playwright | 每個主要頁面 |
 
-CI：GitHub Actions（`.github/workflows/ci.yml`），Phase 1 起於每次推送與 PR 執行：Prettier 格式檢查 → ESLint → typecheck → 色碼 Token 檢查 → Vitest → `next build` → Playwright E2E 與 axe（`--trace off`），另以 gitleaks 掃描整個 Git 歷史是否含機密。E2E 提前於 Phase 1 加入（原訂 Phase 3），因為導覽與無障礙驗收需要真瀏覽器。
+CI：GitHub Actions（`.github/workflows/ci.yml`），Phase 1 起於每次推送與 PR 執行：Prettier 格式檢查 → ESLint → typecheck → 色碼 Token 檢查 → Vitest → `next build` → Playwright E2E 與 axe（`--trace off`），另以 gitleaks 掃描整個 Git 歷史是否含機密。Phase 2A 起另有「資料庫」工作：在 PostGIS service container 連續兩次 `db:reset` 後執行 `test:db`。E2E 提前於 Phase 1 加入（原訂 Phase 3），因為導覽與無障礙驗收需要真瀏覽器。
 - 執行額度：本 repo 目前為 **公開** repo，GitHub 對公開 repo 的標準 runner 不計費。若改為私人 repo，會改用帳號的每月免費分鐘數（以 GitHub 官方方案頁為準）。
 - 本機執行：`npm test`（單元）、`npm run test:e2e`（建置後跑 E2E）。
 

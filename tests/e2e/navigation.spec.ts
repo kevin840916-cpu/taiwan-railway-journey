@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { ALL_PAGES, DESKTOP, MAIN_PAGES, MOBILE, TABLET } from "./pages";
 
 const bottomNav = "nav[aria-label='主要導覽'].fixed";

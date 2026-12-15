@@ -136,7 +136,9 @@ export async function collectRailNetwork(client: pg.ClientBase) {
     const roleCount = new Map<string, number>();
     const sites = siteRows
       .filter((x) => x.stationId === id)
-      .map(({ stationId: _, lon, lat, ...site }) => {
+      .map(({ lon, lat, ...rest }) => {
+        const { stationId, ...site } = rest;
+        void stationId;
         // 站址沒有永久代碼：以角色＋序號作為網址用的 key（current、former-1…）
         const n = (roleCount.get(site.role) ?? 0) + 1;
         roleCount.set(site.role, n);

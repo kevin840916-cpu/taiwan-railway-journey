@@ -13,3 +13,4 @@ data/sources/
 
 # 鐵道主資料靜態匯出（npm run export:rail 產生，一筆一行，D-53）
 src/data/rail/generated/
+public/vendor/

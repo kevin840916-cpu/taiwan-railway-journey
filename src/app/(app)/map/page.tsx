@@ -1,20 +1,28 @@
 import type { Metadata } from "next";
-import { MapIcon } from "lucide-react";
-import { Page, PageHeader } from "@/components/layout/page";
-import { EmptyState } from "@/components/states/empty-state";
+import { Suspense } from "react";
+import { getRailNetwork } from "@/data/rail/network";
+import { buildMapData } from "@/features/map/map-data";
+import { MapExplorer } from "@/features/map/map-explorer";
+import { Page } from "@/components/layout/page";
 
 export const metadata: Metadata = { title: "探索地圖" };
 
-// Phase 1 頁面殼：只顯示如實的空白狀態，不放示範資料（CLAUDE.md §3）
+// 探索地圖（UI_SPEC §1，Phase 3A）：鐵道資料來自版控的靜態匯出（D-53）。
 export default function MapPage() {
+  const data = buildMapData(getRailNetwork());
   return (
-    <Page mode="explore">
-      <PageHeader title="探索地圖" description="在地圖上探索全台鐵道車站與路線。" />
-      <EmptyState
-        icon={MapIcon}
-        title="地圖將於 Phase 3 開放"
-        description="鐵道主資料要先在 Phase 2 匯入並審核，地圖才會顯示車站與路線。目前不放任何示範資料。"
-      />
+    <Page mode="explore" className="pt-0 pr-0">
+      {/* 讀取網址參數的部分在瀏覽器端呈現（useSearchParams 需要 Suspense） */}
+      <Suspense
+        fallback={
+          <div className="flex h-dvh items-center justify-center text-sm text-muted-foreground">
+            <h1 className="sr-only">探索地圖</h1>
+            地圖載入中…
+          </div>
+        }
+      >
+        <MapExplorer data={data} />
+      </Suspense>
     </Page>
   );
 }

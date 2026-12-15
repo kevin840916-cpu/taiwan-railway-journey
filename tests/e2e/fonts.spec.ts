@@ -1,4 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
+import { expect, test } from "./fixtures";
 import { DESKTOP, MOBILE } from "./pages";
 
 // D-34：介面中文使用裝置內建黑體，只下載 Inter 與回憶模式標題的 Noto Serif TC。

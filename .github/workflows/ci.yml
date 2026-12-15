@@ -82,6 +82,14 @@ jobs:
 
       - run: npm ci
 
+      # postgis/postgis 映像檔會把 PostGIS 預裝在 public schema；Supabase 新專案沒有預裝，
+      # 本專案的 migration 要求裝在 extensions schema（見 20261214000100）。先移除，模擬乾淨專案。
+      - name: 移除映像檔預裝的 PostGIS
+        run: >-
+          docker exec ${{ job.services.postgres.id }}
+          psql -U postgres -d postgres -v ON_ERROR_STOP=1 -c
+          "drop extension if exists postgis_tiger_geocoder, postgis_topology, postgis, fuzzystrmatch cascade;"
+
       - name: 從空資料庫套用 migration（連續兩次，驗收 2-1）
         run: |
           npm run db:reset

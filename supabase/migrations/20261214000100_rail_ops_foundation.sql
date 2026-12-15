@@ -2,6 +2,23 @@
 -- 規格：docs/DATABASE.md §1、§10；權限見 20261214000400_rail_ops_grants.sql
 -- 回滾：drop schema rail cascade; drop schema ops cascade;（此時尚無私人資料引用主資料）
 
+-- PostGIS 安裝後無法搬移 schema；若已裝在 extensions 以外（例如 Supabase 後台啟用到 public，
+-- 或 postgis/postgis 映像檔預裝），後續的 extensions.geography 會找不到。在此先明確停下。
+do $$
+declare
+  current_schema_name text;
+begin
+  select n.nspname into current_schema_name
+  from pg_extension e
+  join pg_namespace n on n.oid = e.extnamespace
+  where e.extname = 'postgis';
+
+  if current_schema_name is not null and current_schema_name <> 'extensions' then
+    raise exception 'PostGIS 已安裝在 schema "%"，本專案要求安裝在 "extensions"。請先移除該資料庫中的 PostGIS（確認沒有其他資料依賴它）後再套用 migration。', current_schema_name;
+  end if;
+end;
+$$;
+
 create extension if not exists postgis with schema extensions;
 create extension if not exists pg_trgm with schema extensions;
 

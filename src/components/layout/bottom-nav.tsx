@@ -9,9 +9,12 @@ import { PRIMARY_NAV, isNavActive } from "@/lib/navigation";
  * 手機底部五格導覽（< 768px）。每格 ≥ 44×44px，圖示＋文字，
  * 底部加上安全區域內距（DESIGN_SYSTEM §5）。
  */
-export function BottomNav() {
-  const pathname = usePathname();
+// 讀取目前網址的版本；Suspense 替代畫面用 pathname = ""（見 AppShell deferNav）。
+export function BottomNavLive() {
+  return <BottomNav pathname={usePathname()} />;
+}
 
+export function BottomNav({ pathname }: { pathname: string }) {
   return (
     <nav
       aria-label="主要導覽"

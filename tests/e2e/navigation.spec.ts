@@ -159,6 +159,8 @@ test.describe("鍵盤操作（驗收 1-6）", () => {
   test("導覽連結取得焦點時有可見的焦點環", async ({ page }) => {
     await page.goto("/lines");
     await page.keyboard.press("Tab"); // 跳至主要內容
+    await page.keyboard.press("Tab"); // 「＋ 紀錄」（D-37）
+    await expect(page.getByRole("button", { name: "新增紀錄" })).toBeFocused();
     await page.keyboard.press("Tab"); // 第一個導覽連結
     const focused = page.locator(":focus");
     await expect(focused).toHaveAttribute("href", "/map");

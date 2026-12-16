@@ -1,0 +1,41 @@
+# 建立第一位使用者與共享空間（D-20、D-61）：只能由使用者在 GitHub「Actions」頁手動執行，可重複執行。
+# 所有資料都從 GitHub Secrets 讀取，不使用輸入參數：本 repo 是公開的，輸入參數與紀錄所有人都看得到。
+# 需要的 Secrets：SUPABASE_URL、SUPABASE_SECRET_KEY、OWNER_EMAIL、OWNER_NAME，選填 WORKSPACE_NAME。
+name: 建立第一位使用者（Supabase）
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bootstrap-owner
+  cancel-in-progress: false
+
+jobs:
+  bootstrap:
+    name: 建立 owner 帳號與共享空間
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      OWNER_EMAIL: ${{ secrets.OWNER_EMAIL }}
+      OWNER_NAME: ${{ secrets.OWNER_NAME }}
+      WORKSPACE_NAME: ${{ secrets.WORKSPACE_NAME }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: 建立 owner
+        run: |
+          # 未設定 WORKSPACE_NAME 時使用程式預設名稱
+          if [ -z "$WORKSPACE_NAME" ]; then unset WORKSPACE_NAME; fi
+          npm run -s bootstrap:owner

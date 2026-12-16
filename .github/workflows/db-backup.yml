@@ -1,0 +1,84 @@
+# 每週備份私人資料（D-17）：匯出 auth.users、auth.identities 與 journal 全部資料，加密後存成工作流程附件。
+# - 本 repo 是公開的，附件任何 GitHub 使用者都能下載：一律先以 Secret BACKUP_PASSPHRASE 加密（gpg AES-256），
+#   沒有密碼就失敗，絕不上傳未加密檔。密碼遺失就無法解密，請使用者自己另存一份。
+# - 附件保留 90 天（公開 repo 的上限）；請使用者每月下載一份存到自己的雲端硬碟。
+# - 紀錄只印各表筆數，不印任何內容。還原見 db-restore.yml 與 docs/DEPLOYMENT.md §6。
+name: 備份私人資料（Supabase）
+
+on:
+  schedule:
+    # 每週一 02:37（台北時間）= 週日 18:37 UTC
+    - cron: "37 18 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: 匯出、加密、上傳
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+    steps:
+      - name: 檢查 Secrets
+        id: guard
+        run: |
+          if [ -z "$SUPABASE_DB_URL" ]; then
+            echo "::notice::尚未設定 SUPABASE_DB_URL（正式專案尚未建立），本次略過備份。"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [ ${#BACKUP_PASSPHRASE} -lt 16 ]; then
+            echo "::error::尚未設定 BACKUP_PASSPHRASE 或長度不足 16 字元（見 docs/DEPLOYMENT.md §6）；未加密的備份不會上傳。"
+            exit 1
+          fi
+          echo "skip=false" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/checkout@v4
+        if: steps.guard.outputs.skip == 'false'
+
+      # Supabase 是 PostgreSQL 17，runner 內建的 pg_dump 16 無法匯出，改裝 PostgreSQL 官方套件庫的 17 版
+      - name: 安裝 PostgreSQL 17 用戶端
+        if: steps.guard.outputs.skip == 'false'
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSL -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc \
+            https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" \
+            | sudo tee /etc/apt/sources.list.d/pgdg.list > /dev/null
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-client-17
+          /usr/lib/postgresql/17/bin/pg_dump --version
+
+      - name: 匯出並加密
+        if: steps.guard.outputs.skip == 'false'
+        run: |
+          umask 077
+          mkdir -p backup
+          name="journal-backup-$(TZ=Asia/Taipei date +%Y%m%d-%H%M)"
+          PG_DUMP=/usr/lib/postgresql/17/bin/pg_dump \
+            bash scripts/db/backup-journal.sh "$SUPABASE_DB_URL" "$RUNNER_TEMP/$name.sql.gz"
+          printf '%s' "$BACKUP_PASSPHRASE" | gpg --batch --yes --quiet --pinentry-mode loopback \
+            --passphrase-fd 0 --symmetric --cipher-algo AES256 \
+            --output "backup/$name.sql.gz.gpg" "$RUNNER_TEMP/$name.sql.gz"
+          rm -f "$RUNNER_TEMP/$name.sql.gz"
+          echo "BACKUP_NAME=$name" >> "$GITHUB_ENV"
+          echo "已產生加密備份 $name.sql.gz.gpg（$(stat -c %s "backup/$name.sql.gz.gpg") bytes）"
+          echo "各表筆數："
+          psql "$SUPABASE_DB_URL" -v ON_ERROR_STOP=1 -At -f scripts/db/backup-counts.sql
+
+      - name: 上傳加密備份
+        if: steps.guard.outputs.skip == 'false'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.BACKUP_NAME }}
+          path: backup/*.sql.gz.gpg
+          if-no-files-found: error
+          retention-days: 90

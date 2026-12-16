@@ -34,7 +34,8 @@
 | 單元測試 | Vitest | 5.1.2 | MIT | 要求 Node ^22.12 |
 | E2E 測試 | Playwright | 1.66.0 | Apache-2.0 | 雲端環境已預裝 Chromium |
 | PWA | Serwist（@serwist/next） | 9.6.0 | MIT | Phase 7 評估；需確認與 Next.js 16 相容 |
-| 部署 | Vercel（Hobby） | — | — | Next.js 原生；Hobby 限個人非商業用途 |
+| 部署 | Vercel（Hobby） | — | — | Next.js 原生；Hobby 限個人非商業用途。上線步驟見 [DEPLOYMENT.md](./DEPLOYMENT.md) |
+| 本機 Supabase（開發與 E2E） | Supabase CLI（devDependency `supabase`） | 3.6.0 | MIT | 容器與 CI 以 Docker 啟動完整 Supabase（含 Auth、Mailpit），E2E 以真實驗證碼登入（D-61） |
 | 照片 | Supabase Storage（私有 bucket） | — | — | 與 RLS 同一套權限；R2 為容量成長時的替代（D-07） |
 
 ### 2.1 Phase 1 實際安裝版本（2026-12-14，`npm ci` 驗證）

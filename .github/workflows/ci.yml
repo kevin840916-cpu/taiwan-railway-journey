@@ -37,6 +37,42 @@ jobs:
       - run: npm test
       - run: npm run build
 
+  # Phase 4：E2E 需要登入，在 runner 上啟動本機 Supabase（Docker，含收信測試服務 Mailpit），
+  # 載入鐵道主資料、建立測試帳號後，以 Email 驗證碼真實登入（不使用示範登入）。
+  # 只連線到本 job 的本機服務，不是任何雲端專案；金鑰是 Supabase CLI 的本機預設值。
+  e2e:
+    name: E2E 與無障礙測試（本機 Supabase）
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: 啟動本機 Supabase
+        run: npx supabase start
+
+      - name: 載入鐵道主資料並建立測試帳號
+        run: |
+          eval "$(npx supabase status -o env)"
+          gunzip -c supabase/data/rail-ops-data.sql.gz | psql -v ON_ERROR_STOP=1 -q "$DB_URL"
+          {
+            echo "SUPABASE_URL=$API_URL"
+            echo "SUPABASE_PUBLISHABLE_KEY=$PUBLISHABLE_KEY"
+            echo "SUPABASE_SECRET_KEY=$SECRET_KEY"
+            echo "MAILPIT_URL=$MAILPIT_URL"
+          } >> "$GITHUB_ENV"
+          SUPABASE_URL="$API_URL" SUPABASE_SECRET_KEY="$SECRET_KEY" \
+            OWNER_EMAIL=owner@example.test OWNER_NAME=測試甲 WORKSPACE_NAME=測試空間 \
+            npm run bootstrap:owner
+
+      - run: npm run build
+
       - name: 安裝 Playwright Chromium
         run: npx playwright install --with-deps chromium
 

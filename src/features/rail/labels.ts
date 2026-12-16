@@ -42,3 +42,15 @@ export function formatKm(
   if (estimated) return `約 ${km.toLocaleString("zh-TW", { maximumFractionDigits: 1 })} km`;
   return `${km.toLocaleString("zh-TW", { maximumFractionDigits: 2 })} km`;
 }
+
+/** 登記造訪時的站址選項文字：有名稱用名稱，否則用角色；同角色多個時加上序號。 */
+export function siteChoices(
+  sites: readonly { key: string; role: string; label: string | null }[],
+): { key: string; label: string }[] {
+  return sites.map((s) => ({
+    key: s.key,
+    label:
+      s.label ??
+      `${labelOf(SITE_ROLE_LABELS, s.role)}${sites.filter((x) => x.role === s.role).length > 1 ? `（${s.key}）` : ""}`,
+  }));
+}

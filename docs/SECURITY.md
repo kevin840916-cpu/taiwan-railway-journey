@@ -153,6 +153,8 @@ create policy visits_delete on journal.station_visits
 | 資料庫連線字串 `DATABASE_URL`（Phase 2 匯入腳本） | 雲端環境秘密；本機與 CI 只用拋棄式資料庫（無密碼或測試密碼） | 僅匯入腳本與資料庫測試；網站程式不使用 |
 | 正式資料庫 Session pooler 連線字串 `SUPABASE_DB_URL`（Phase 4） | GitHub Actions Secrets（使用者本人設定） | 僅手動執行的「套用資料庫」工作流程 |
 | `OWNER_EMAIL`、`OWNER_NAME`、`WORKSPACE_NAME`（Phase 4） | GitHub Actions Secrets | 僅手動執行的「建立第一位使用者」工作流程 |
+| `BACKUP_PASSPHRASE`（Phase 4） | GitHub Actions Secrets；使用者另存於自己的密碼管理工具 | 僅「備份私人資料」「還原私人資料」工作流程 |
+| Gmail 應用程式密碼（寄驗證碼，D-62） | **只在 Supabase 後台 SMTP 設定** | Supabase Auth 寄信；不進 GitHub、Vercel 或任何檔案 |
 | R2 金鑰（若採用） | 伺服器環境變數 | 僅伺服器 |
 
 - Repo 只提交 `.env.example`（只有變數名稱，無值）。
@@ -182,11 +184,11 @@ create policy visits_delete on journal.station_visits
 
 | 項目 | 方式 | 頻率 | 備註 |
 |---|---|---|---|
-| 資料庫 | `pg_dump`（排程作業，使用 service role 連線字串） | 每週，重要匯入前加做 | Supabase Free 方案**沒有自動備份**（官方文件建議自行定期匯出）；Pro 方案每日備份保留 7 天 |
+| 資料庫 | `pg_dump`（GitHub Actions 排程，Session pooler 連線字串存於 Secret），AES-256 加密附件 | 每週一，重要匯入前手動加做 | Supabase Free 方案**沒有自動備份**（官方文件建議自行定期匯出）；Pro 方案每日備份保留 7 天 |
 | 照片 | 物件同步至第二個私有儲存位置 | 每月 | 以 sha256 校驗 |
 | 應用匯出 | §8.1 匯出 | 使用者自行，建議每季 | 存於使用者自己的雲端硬碟 |
 
-- 備份檔**不得**存放在 Git repo 或公開位置；備份目標與排程方式待使用者決定（D-17 已提出具體方案：每週 GitHub Actions `pg_dump`＋加密附件）。
+- 備份檔**不得**存放在 Git repo 或未加密存放在公開位置。D-17 定案：每週 GitHub Actions 匯出 `auth.users`、`auth.identities`、`journal`，以 AES-256（gpg）加密後存成工作流程附件（90 天），使用者每月下載存到自己的雲端硬碟；還原以手動工作流程進行，只能還原到空的資料庫。步驟見 [DEPLOYMENT.md §6](./DEPLOYMENT.md)。
 - 還原演練：Phase 7 必須實際從備份還原到一個空的測試專案並比對筆數（[ACCEPTANCE_TESTS.md](./ACCEPTANCE_TESTS.md#phase-7統計pwa備份安全部署)）。
 
 ---

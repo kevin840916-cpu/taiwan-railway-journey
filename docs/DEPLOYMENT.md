@@ -47,14 +47,34 @@ flowchart LR
 - 主旨：`我們的鐵道日記：登入驗證碼`
 - 內容：直接複製 [`supabase/templates/otp.html`](../supabase/templates/otp.html) 全文。
 
-### 2.1 寄信限制（重要，需要你決定）
+### 2.1 用 Gmail 寄驗證碼（D-62）
 
-Supabase 內建寄信服務（官方文件，2026-12-15 查證）：
+Supabase 內建寄信服務只寄給專案團隊成員、每小時 2 封，另一半會收不到驗證碼。使用者 2026-12-16 決定改用自己的 Gmail 寄信（官方文件查證見 D-62）。
 
-- **只會寄給專案團隊成員的 Email**，其他地址會被拒絕（`Email address not authorized`）。
-- 每小時最多 **2 封**，所有方案都一樣。
+**A. 在 Google 帳號產生應用程式密碼**
 
-所以另一半若不是 Supabase 團隊成員，**收不到驗證碼，無法登入**。三種免費做法見 [DECISIONS.md](./DECISIONS.md) 的 D-62，決定後再照對應步驟設定。
+1. 到 <https://myaccount.google.com/security> 確認「兩步驟驗證」已開啟（應用程式密碼只有開啟兩步驟驗證的帳號能用）。
+2. 到 <https://myaccount.google.com/apppasswords> 建立應用程式密碼，名稱填「鐵道日記 Supabase」。
+3. Google 會顯示一組 16 個字元的密碼：**只複製到下一步的 Supabase 欄位**，不要存進 GitHub、不要貼到任何對話或檔案。
+   - 看不到這個選項時：帳號可能只用安全金鑰做兩步驟驗證、開啟了進階保護，或是公司學校帳號。請告訴 Claude，改用 D-62 的其他做法。
+   - **之後改 Google 密碼，這組應用程式密碼會自動失效**，驗證碼信會寄不出去；屆時重做本步驟並更新 Supabase 設定。
+
+**B. 在 Supabase 設定 SMTP**
+
+Authentication → Emails → **SMTP Settings**（網址 `…/project/<ref>/auth/smtp`），開啟 Enable custom SMTP：
+
+| 欄位 | 填入 |
+|---|---|
+| Sender email | 你的 Gmail 地址（必須與下方 Username 相同） |
+| Sender name | `我們的鐵道日記` |
+| Host | `smtp.gmail.com` |
+| Port | `465` |
+| Username | 你的 Gmail 地址 |
+| Password | 步驟 A 的應用程式密碼 |
+
+儲存後，Supabase 的寄信上限變成每小時 30 封（Authentication → Rate Limits 可看到）。Gmail 本身一天約可寄 500 封，兩人使用遠低於上限。
+
+> 驗證碼信由你的 Gmail 寄出，另一半第一次收信可能被分到垃圾信匣或「促銷內容」，請另一半找一下並標記為「非垃圾郵件」。實際寄信要到第二個停止點部署後才能測。
 
 ## 3. 資料公開設定（Data API）
 
@@ -88,6 +108,7 @@ GitHub repo → Settings → Secrets and variables → **Actions** → New repos
 | `OWNER_EMAIL` | 你自己登入用的 Email |
 | `OWNER_NAME` | 你在網站上顯示的名字 |
 | `WORKSPACE_NAME`（選填） | 共享空間名稱；不設定則為「我們的鐵道日記」 |
+| `BACKUP_PASSPHRASE` | 備份加密密碼（至少 16 字元，建議用密碼管理工具產生）。**另存一份在你自己的密碼管理工具**：GitHub 存進去後就看不到，遺失就無法解開任何備份（§6） |
 
 > 本 repo 是**公開的**：工作流程執行紀錄所有人都看得到。所以 Email、名字都放在 Secret（GitHub 會自動遮蔽），工作流程不接受任何輸入欄位，也不印出私人資料。
 
@@ -100,6 +121,7 @@ GitHub repo → **Actions**：
    - 確認無誤後**勾選**「實際套用」再執行：套用 migration，並在資料庫沒有車站時載入鐵道主資料。結尾印出車站、路線、路段數量（應為 548 站、33 條路線、549 段）。
    - 可重複執行：已套用的 migration 不會重跑；已有車站時不會覆蓋。
 2. **建立第一位使用者（Supabase）** → Run workflow：建立你的帳號與共享空間；可重複執行。
+3. **備份私人資料（Supabase）** → Run workflow：手動跑一次，確認備份可以產生（之後每週自動執行）。
 
 完成後告訴 Claude，進入第二個停止點。
 
@@ -127,3 +149,26 @@ Migration 有錯時整支 migration 回復；鐵道主資料在單一交易內�
 6. 兩人各在手機上實測快速解鎖 3 次並記錄秒數（驗收 4-7）。
 
 > 正式環境只放真實資料，不放任何測試資料（A-13）。之後每次合併到 `main`，Vercel 會自動重新部署；資料庫有新 migration 時，再手動執行一次 §4.3 的「套用資料庫」。
+
+---
+
+## 6. 備份與還原（D-17）
+
+**備份**（`.github/workflows/db-backup.yml`）：
+
+- 每週一 02:37（台北時間）自動執行，也可在 Actions 頁手動執行。
+- 匯出 `auth.users`、`auth.identities` 與 `journal` 全部資料（資料表結構由 migration 重建），用 `BACKUP_PASSPHRASE` 以 AES-256 加密後存成工作流程附件，**保留 90 天**（公開 repo 的上限）。
+- 本 repo 是公開的，附件其他 GitHub 使用者也能下載，所以一定加密；沒有設定密碼時工作流程會失敗，不會上傳未加密檔。紀錄只印各表筆數，不印內容。
+- 正式專案還沒建立（沒有 `SUPABASE_DB_URL`）時，排程會自動略過。
+- **建議每月一次**：打開最近一次「備份私人資料」的執行頁 → Artifacts → 下載 → 存到你自己的雲端硬碟（下載的是 zip，裡面是加密檔）。超過 90 天的備份只剩你雲端硬碟的那份。
+
+**還原**（`.github/workflows/db-restore.yml`，例如專案被刪除或資料毀損，需要重建時）：
+
+1. 依 §1～§4.2 建立新的 Supabase 專案並更新 Secrets（`BACKUP_PASSPHRASE` 用原本那組）。
+2. 執行「套用資料庫」（勾選實際套用）。**不要**執行「建立第一位使用者」。
+3. 到要還原的那次「備份私人資料」執行頁，複製網址 `/actions/runs/` 後面的數字。
+4. 執行「還原私人資料」，貼上那串數字。資料庫已有任何使用者或私人資料時會直接停止，不會覆蓋。
+5. 比對還原紀錄最後的各表筆數與備份紀錄相同。兩人用原本的 Email 驗證碼登入即可。
+
+> 90 天內的備份可直接用上面的步驟還原；只存在你雲端硬碟的較舊備份，請告訴 Claude 協助。
+> 2026-12-16 已在容器內本機 Supabase 做過一次完整演練（匯出 → 加密 → 清空 → 還原 → 比對筆數與車站狀態 → 以驗證碼登入），見 ACCEPTANCE_TESTS Phase 4 驗收結果。Phase 7 仍要對正式專案做一次還原演練。

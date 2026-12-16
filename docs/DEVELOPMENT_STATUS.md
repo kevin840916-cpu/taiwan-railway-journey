@@ -1,7 +1,7 @@
 # 開發狀態（DEVELOPMENT_STATUS）
 
 > **每次新工作階段必讀。** 每次工作結束前更新本檔。
-> 最後更新：2026-12-15（Phase 4 程式完成，停在第一個停止點：等待使用者建立 Supabase 並決定 D-17、D-62；PR #8 草稿）｜工作分支：`claude/zen-mccarthy-x06r8j`
+> 最後更新：2026-12-16（Phase 4 程式完成；D-17 備份、D-62 寄信已決定並完成備份工作流程；正在帶使用者建立 Supabase；PR #8 草稿）｜工作分支：`claude/zen-mccarthy-x06r8j`
 
 ---
 
@@ -14,7 +14,9 @@
 - [x] 快速解鎖 `/record/visit`、乘車登記 `/record/ride`（多條路徑必須選擇、D-14）、造訪／乘車詳情與編輯、刪除與復原；地圖車站狀態與視角切換；車站頁紀錄；路線頁完成率、里程、只看未造訪；全域「＋紀錄」選單；路線總覽「最近的乘車」。
 - [x] 真實登入的 E2E（本機 Supabase＋Mailpit 收驗證碼），GitHub Actions 新增 E2E 工作並通過。
 - [x] 上線準備：鐵道主資料檔 `supabase/data/rail-ops-data.sql.gz`、手動工作流程「套用資料庫」「建立第一位使用者」、上線步驟 [DEPLOYMENT.md](./DEPLOYMENT.md)、文件同步、驗收結果（[ACCEPTANCE_TESTS.md](./ACCEPTANCE_TESTS.md#phase-4-驗收結果2026-12-15雲端容器與-github-actions-實測上線前)）。
-- [ ] **第一個停止點（等待使用者）**：決定備份 D-17、寄信方式 D-62；照 DEPLOYMENT.md §1～§4 建立 Supabase Free 專案、設定 Secrets、執行兩個工作流程。
+- [x] 第一個停止點的決定（2026-12-16）：D-17 每週自動備份＋加密；D-62 用 Gmail 應用程式密碼寄驗證碼。
+- [x] 備份與還原工作流程 `db-backup.yml`、`db-restore.yml`、`scripts/db/backup-journal.sh`；容器內本機 Supabase 還原演練通過（筆數、車站狀態一致，可登入）。
+- [ ] **使用者操作中**：照 DEPLOYMENT.md §1～§4 建立 Supabase Free 專案、Gmail SMTP、設定 Secrets（含 `BACKUP_PASSPHRASE`）、執行「套用資料庫」「建立第一位使用者」「備份私人資料」。
 - [ ] 第二個停止點：確認後部署 Vercel Hobby、邀請另一半、兩人實測 4-7。
 - 已知限制：地圖尚未把已搭乘路段上色、轉乘群組膠囊未分別顯示各站狀態（Phase 5 一併處理）；送出後提示訊息會短暫蓋住地圖工具列。
 

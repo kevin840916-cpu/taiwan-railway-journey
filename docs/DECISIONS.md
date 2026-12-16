@@ -26,7 +26,7 @@
 | D-14 | 環狀線起訖同站的乘車：允許，但必須選路徑（至少一個經由站） | ✅ | — |
 | D-15 | 套件管理工具：npm | 🟢 | Phase 1 |
 | D-16 | TypeScript 鎖定 6.0.x（7.x 與 ESLint 工具鏈不相容） | 🟢 | Phase 1（已實測） |
-| D-17 | 資料庫備份方式與存放位置（依 D-46 存放處須免費） | 🟡（使用者決定延後） | Phase 4 前（私人資料產生前） |
+| D-17 | 資料庫備份：每週 GitHub Actions 匯出、AES-256 加密附件（90 天），使用者每月下載存到自己的雲端硬碟 | ✅ | — |
 | D-18 | Supabase 採 Free；專案延到 Phase 3 才建立 | ✅ | — |
 | D-19 | 照片 EXIF GPS 預設移除 | 🟢 | Phase 5 |
 | D-20 | 登入方式：Email 6 位數驗證碼；關閉公開註冊、只能邀請加入 | ✅ | — |
@@ -71,7 +71,7 @@
 | D-59 | NFR-01 修正：Fast 4G 地圖 ≤ 4 秒；Slow 4G 搜尋與列表 ≤ 4 秒、地圖 ≤ 10 秒 | ✅ | — |
 | D-60 | Phase 3B：OSM 路網最短路徑求路段線型；臺鐵先試做比對官方里程；只把精簡線型存進版控 | ✅ | — |
 | D-61 | Phase 4 執行方式：一個 PR；容器與 CI 以本機 Supabase 測試；GitHub Actions 手動送進 Supabase；部署 Vercel Hobby | ✅ | — |
-| D-62 | 正式環境寄信方式：Supabase 內建寄信只寄給團隊成員、每小時 2 封 | 🟡 | 部署前（第一個停止點） |
+| D-62 | 正式環境寄信：用使用者的 Gmail 應用程式密碼當 Supabase 自訂 SMTP | ✅ | — |
 
 ---
 
@@ -160,13 +160,19 @@
 - **決定**：`package.json` 鎖定 `typescript ~6.0.0`（安裝 6.0.3）。lint、typecheck、build 均通過。
 - **何時重新評估**：typescript-eslint 正式支援 7.x 後，再升級並重跑 Phase 1 驗收。
 
-### D-17 備份 🟡（2026-12-14 使用者決定延到 Phase 4）
+### D-17 備份 ✅（2026-12-16 使用者決定「每週自動備份＋加密」）
 - **2026-12-14 使用者決定**：Phase 2 先不處理備份。理由：Phase 2 只有鐵道主資料，可由來源與版控的審核檔重新匯入；私人資料從 Phase 4 才開始產生，備份方式需在 Phase 4 前決定。
 - **背景**：Supabase Free 無自動備份；Pro 有每日備份（保留 7 天），PITR 為額外付費。
 - **推薦**：無論方案，皆每週以排程作業執行 `pg_dump`，加密後存到使用者自己的私人雲端儲存（例如 R2 私有 bucket 或使用者 Google Drive），**不得存在 Git repo**。
 - **需使用者決定**：備份存放位置、是否接受 GitHub Actions 存放資料庫連線字串作為 Secret。
 - **2026-12-15 依 D-46**：存放處限免費方案（例如使用者自己的 Google 雲端硬碟），不使用付費備份服務或 Supabase PITR。
-- **2026-12-15 Phase 4 具體方案（等待使用者決定）**：每週以 GitHub Actions 排程執行 `pg_dump`（只匯出 `journal` 與 `auth.users`），用使用者設定的密碼（GitHub Secret）以 AES-256 加密後，存成保留 90 天的工作流程附件；使用者每月下載一次存到自己的雲端硬碟。repo 公開，附件所有人都能下載，所以**一定要先加密**；沒有密碼無法解開。完全免費，不需要新服務。替代：不做自動備份，改由使用者定期在 Supabase 後台手動下載（Free 方案後台不提供備份下載，需自己用 `pg_dump`，對使用者負擔較大）。
+- **2026-12-15 Phase 4 具體方案（等待使用者決定）**：每週以 GitHub Actions 排程執行 `pg_dump`（只匯出 `journal` 與 `auth.users`），用使用者設定的密碼（GitHub Secret）以 AES-256 加密後，存成保留 90 天的工作流程附件；使用者每月下載一次存到自己的雲端硬碟。repo 公開，附件所有人都能下載，所以**一定要先加密**；沒有密碼無法解開。完全免費，不需要新服務。
+- **2026-12-16 使用者決定採用**。實作：
+  1. `scripts/db/backup-journal.sh` 匯出 `auth.users`、`auth.identities` 與 `journal` 全部資料（只有資料，結構由 migration 重建），包成單一交易。pg_dump 同時有 `--table` 與 `--schema` 時會忽略 `--schema`，所以 journal 以 `--table='journal.*'` 指定（演練時發現）。
+  2. `db-backup.yml`：每週一 02:37（台北）＋手動；Supabase 是 PostgreSQL 17，安裝 PostgreSQL 官方套件庫的 `postgresql-client-17`；`gpg --symmetric --cipher-algo AES256`，密碼來自 Secret `BACKUP_PASSPHRASE`（至少 16 字元，未設定就失敗）；附件保留 90 天（GitHub 文件：公開 repo 最多 90 天）；紀錄只印各表筆數。未設定 `SUPABASE_DB_URL` 時略過。
+  3. `db-restore.yml`：輸入備份執行編號，下載、解密、在單一交易內載入；資料庫已有使用者或 `journal.workspaces` 時停止，不覆蓋。使用者全程在 GitHub 網頁操作，不需本機工具。
+  4. 容器內本機 Supabase 演練通過（見 ACCEPTANCE Phase 4）。Phase 7 仍需對正式專案做還原演練。
+- **限制**：90 天以上的備份只在使用者雲端硬碟；Supabase Free 閒置 7 天暫停時，排程備份會連線失敗（GitHub 會寄失敗通知），需到後台恢復專案。
 
 ### D-18 Supabase 方案與開發專案 🟡
 - **問題**：Free 方案閒置 1 週會暫停、最多 2 個 active 專案、無備份。
@@ -549,14 +555,18 @@
   5. **伺服器端 Supabase 連線**：建立連線前先 `await io()`（`next/cache`），避免 supabase-js 背景呼叫 `Date.now()` 被視為預先渲染中的不確定值。
   6. **全域「＋紀錄」**（D-37）：手機在底部導覽列上方右側；桌面放在側邊導覽列最上方（UI_SPEC 原寫在頁首右側，改放側欄讓所有頁面位置一致）。
 
-### D-62 正式環境寄信方式 🟡（等待使用者決定）
+### D-62 正式環境寄信方式 ✅（2026-12-16 使用者決定「用 Gmail 應用程式密碼寄信」）
 - **查證（2026-12-15，Supabase 官方文件 auth-smtp）**：沒有設定自訂 SMTP 時，Supabase 內建寄信服務**只寄給專案團隊成員**，其他地址回 `Email address not authorized`；每小時 **2 封**，所有方案相同。設定自訂 SMTP 後上限提高為每小時 30 封。官方另提供「Send Email Auth Hook」替代，並說明兩者都能在 Free 方案使用。官方文件未提到 Gmail。
 - **影響**：另一半若不是團隊成員，收不到驗證碼，無法登入。
 - **選項（都免費）**：
   1. **把另一半加入 Supabase 團隊**（Organization → Team → Invite）。不需要其他服務，設定最少；兩人每小時合計 2 封，日常使用足夠（登入狀態可維持很久）。**限制（官方 access-control 與 pricing 頁查證）**：Free 方案只有 Owner、Administrator、Developer 三種角色，Read-only 只在 Team 以上付費方案；最低的 Developer 可以在後台**直接檢視與修改資料庫內容**（含 SQL Editor），但不能改專案設定、不能管理成員或帳單。團隊人數 Free 不限。
   2. **免費 SMTP 服務**（例如 Brevo、Resend 的免費方案）：每小時 30 封，與 Supabase 帳號權限分開；但要多註冊一個服務、驗證寄件網域或地址，且需先確認免費方案不綁卡。
   3. **Gmail 應用程式密碼當 SMTP**：不需新服務；需要開啟 Google 兩步驟驗證並產生應用程式密碼，以你的 Gmail 寄出；Google 對 SMTP 有每日寄送上限，官方 Supabase 文件未列為建議選項。
-- **推薦**：選項 1。只有兩位使用者、兩人本來就共用全部紀錄，不需要再註冊任何服務，維護成本最低；代價是另一半可從後台直接改資料（誤刪風險，需靠 D-17 備份補救）。若不希望另一半有後台權限，改選項 2。
+- **推薦（當時）**：選項 1。
+- **2026-12-16 使用者決定：選項 3（Gmail 應用程式密碼）**。另一半不加入 Supabase 團隊，沒有後台權限。
+- **查證（Google 官方說明）**：應用程式密碼只能用於已開啟兩步驟驗證的帳號；只用安全金鑰做兩步驟驗證、開啟進階保護、公司或學校帳號可能沒有這個選項；**變更 Google 帳號密碼時會撤銷所有應用程式密碼**；建立位置 `myaccount.google.com/apppasswords`。Gmail SMTP 主機 `smtp.gmail.com`，SSL 埠 465、TLS 埠 587。一般 Gmail 一天超過約 500 封會暫時無法寄信。Supabase 設定自訂 SMTP 後寄信上限為每小時 30 封。
+- **風險**：信件可能被分到垃圾信匣；使用者改 Google 密碼後驗證碼信寄不出去（兩人都無法重新登入，已登入者不受影響），需重新產生應用程式密碼並更新 Supabase 設定；應用程式密碼只存在 Supabase 後台，不進 GitHub。
+- **步驟**：[DEPLOYMENT.md §2.1](./DEPLOYMENT.md)。若無法建立應用程式密碼，改回選項 1 或 2。
 
 ---
 

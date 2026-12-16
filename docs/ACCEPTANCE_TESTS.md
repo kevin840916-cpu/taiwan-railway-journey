@@ -224,6 +224,8 @@
 
 自動測試：Vitest 249 項、資料庫測試 86 項、Playwright 89 項（含登入設定 1 項）全部通過；GitHub Actions 的 E2E 工作通過。
 
+**備份還原演練（2026-12-16，容器內本機 Supabase，虛構資料，D-17）**：以 PostgreSQL 17 的 pg_dump 執行 `scripts/db/backup-journal.sh`（13 張表：`auth.users`、`auth.identities` 與 `journal` 11 張）→ gpg AES-256 加密 → `supabase db reset` 並載入鐵道主資料 → 依 `db-restore.yml` 的步驟檢查空資料庫、解密、載入。結果：13 張表筆數與備份前完全相同；`journal.station_status` 結果相同；還原後的帳號可用 Email 驗證碼登入；錯誤密碼無法解密；資料庫已有資料時防呆會停止還原。演練中發現 pg_dump 同時給 `--table` 與 `--schema` 會漏掉 journal，已修正。正式專案的還原演練仍在 Phase 7。
+
 已知限制（不影響本階段驗收，記錄供後續處理）：地圖上尚未把已搭乘路段上色、轉乘群組膠囊未分別顯示各站狀態（Phase 5 一併處理）；送出後的提示訊息會短暫蓋住地圖工具列。
 
 ---

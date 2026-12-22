@@ -87,6 +87,8 @@ Authentication → Emails → **SMTP Settings**（網址 `…/project/<ref>/auth
 
 ## 3. 資料公開設定（Data API）
 
+> **時機：§4.3 的「套用資料庫」實際套用之後、「建立第一位使用者」之前。** `journal` 是由 migration 建立的，套用前清單裡只有 `public`、`graphql_public`（2026-12-22 實際畫面）。「建立第一位使用者」與網站都經由 Data API 存取 `journal`，沒公開會失敗。
+
 1. Project Settings → **Data API** → Exposed schemas：加入 **`journal`**（保留預設的 `public`、`graphql_public`）。
    - 網站只從伺服器端讀寫 `journal`，每張表都有 RLS；`rail`、`ops` 不需要公開。
 2. 不要開啟 Data API 的其他額外設定。
@@ -129,8 +131,9 @@ GitHub repo → **Actions**：
    - 先**不勾選**「實際套用」執行一次：只預覽，紀錄中列出將套用的 migration。
    - 確認無誤後**勾選**「實際套用」再執行：套用 migration，並在資料庫沒有車站時載入鐵道主資料。結尾印出車站、路線、路段數量（應為 548 站、33 條路線、549 段）。
    - 可重複執行：已套用的 migration 不會重跑；已有車站時不會覆蓋。
-2. **建立第一位使用者（Supabase）** → Run workflow：建立你的帳號與共享空間；可重複執行。
-3. **備份私人資料（Supabase）** → Run workflow：手動跑一次，確認備份可以產生（之後每週自動執行）。
+2. 回到 Supabase 做 **§3**：Exposed schemas 加入 `journal`。同頁「Automatically expose new tables」保持**關閉**：migration 已逐表設定權限，不需要自動開放。
+3. **建立第一位使用者（Supabase）** → Run workflow：建立你的帳號與共享空間；可重複執行。
+4. **備份私人資料（Supabase）** → Run workflow：手動跑一次，確認備份可以產生（之後每週自動執行）。
 
 完成後告訴 Claude，進入第二個停止點。
 

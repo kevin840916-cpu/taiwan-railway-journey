@@ -17,7 +17,7 @@
 - [x] 第一個停止點的決定（2026-12-16）：D-17 每週自動備份＋加密；D-62 用 Gmail 應用程式密碼寄驗證碼。
 - [x] 備份與還原工作流程 `db-backup.yml`、`db-restore.yml`、`scripts/db/backup-journal.sh`；容器內本機 Supabase 還原演練通過（筆數、車站狀態一致，可登入）。
 - [x] 使用者完成 DEPLOYMENT §1～§2（2026-12-22）：Supabase Free 專案（Singapore `ap-southeast-1`、未付費）；Gmail SMTP；兩個驗證碼範本；關閉公開註冊；OTP 6 位數。查證發現新 Free 專案須先設 SMTP 才能改範本，DEPLOYMENT §2 順序已修正。
-- [ ] **使用者操作中**：DEPLOYMENT §3 Data API 加入 `journal`；§4 設定 Secrets（含 `BACKUP_PASSPHRASE`）、執行「套用資料庫」「建立第一位使用者」「備份私人資料」。
+- [ ] **使用者操作中**：§4 設定 Secrets（含 `BACKUP_PASSPHRASE`）→「套用資料庫」→ §3 Data API 加入 `journal`（`journal` 要套用 migration 後才會出現，文件順序已修正）→「建立第一位使用者」→「備份私人資料」。
 - [ ] 第二個停止點：確認後部署 Vercel Hobby、邀請另一半、兩人實測 4-7。
 - 已知限制：地圖尚未把已搭乘路段上色、轉乘群組膠囊未分別顯示各站狀態（Phase 5 一併處理）；送出後提示訊息會短暫蓋住地圖工具列。
 

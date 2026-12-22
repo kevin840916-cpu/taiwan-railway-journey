@@ -567,6 +567,8 @@
 - **查證（Google 官方說明）**：應用程式密碼只能用於已開啟兩步驟驗證的帳號；只用安全金鑰做兩步驟驗證、開啟進階保護、公司或學校帳號可能沒有這個選項；**變更 Google 帳號密碼時會撤銷所有應用程式密碼**；建立位置 `myaccount.google.com/apppasswords`。Gmail SMTP 主機 `smtp.gmail.com`，SSL 埠 465、TLS 埠 587。一般 Gmail 一天超過約 500 封會暫時無法寄信。Supabase 設定自訂 SMTP 後寄信上限為每小時 30 封。
 - **風險**：信件可能被分到垃圾信匣；使用者改 Google 密碼後驗證碼信寄不出去（兩人都無法重新登入，已登入者不受影響），需重新產生應用程式密碼並更新 Supabase 設定；應用程式密碼只存在 Supabase 後台，不進 GitHub。
 - **步驟**：[DEPLOYMENT.md §2.1](./DEPLOYMENT.md)。若無法建立應用程式密碼，改回選項 1 或 2。
+- **補充查證（2026-12-22，Supabase 官方 auth-email-templates）**：2026-06-03 以後建立的 Free 專案，用內建寄信時不能修改信件範本，必須先設定自訂 SMTP（或 Send Email Hook、付費方案）。因此 DEPLOYMENT §2 順序改為先設 Gmail SMTP、再改範本。後台在 Host 填 Gmail 時會提示「個人信箱、投遞率可能受影響」，與上列風險一致。
+- **實際設定（2026-12-22）**：使用者已完成 Gmail SMTP、兩個驗證碼範本、關閉公開註冊、OTP 6 位數。專案區域為 Singapore（`ap-southeast-1`），Vercel 函式區域對應 `sin1`（§5）。寄信實測要等第二個停止點部署後。
 
 ---
 

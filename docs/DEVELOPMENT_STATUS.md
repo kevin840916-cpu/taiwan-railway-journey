@@ -1,7 +1,7 @@
 # 開發狀態（DEVELOPMENT_STATUS）
 
 > **每次新工作階段必讀。** 每次工作結束前更新本檔。
-> 最後更新：2026-12-16（Phase 4 程式完成；D-17 備份、D-62 寄信已決定並完成備份工作流程；正在帶使用者建立 Supabase；PR #8 草稿）｜工作分支：`claude/zen-mccarthy-x06r8j`
+> 最後更新：2026-12-22（Phase 4 程式完成；Supabase Free 專案已建立（Singapore），登入與 Gmail 寄信設定完成；下一步 Data API 與 GitHub Secrets；PR #8 草稿）｜工作分支：`claude/zen-mccarthy-x06r8j`
 
 ---
 
@@ -16,7 +16,8 @@
 - [x] 上線準備：鐵道主資料檔 `supabase/data/rail-ops-data.sql.gz`、手動工作流程「套用資料庫」「建立第一位使用者」、上線步驟 [DEPLOYMENT.md](./DEPLOYMENT.md)、文件同步、驗收結果（[ACCEPTANCE_TESTS.md](./ACCEPTANCE_TESTS.md#phase-4-驗收結果2026-12-15雲端容器與-github-actions-實測上線前)）。
 - [x] 第一個停止點的決定（2026-12-16）：D-17 每週自動備份＋加密；D-62 用 Gmail 應用程式密碼寄驗證碼。
 - [x] 備份與還原工作流程 `db-backup.yml`、`db-restore.yml`、`scripts/db/backup-journal.sh`；容器內本機 Supabase 還原演練通過（筆數、車站狀態一致，可登入）。
-- [ ] **使用者操作中**：照 DEPLOYMENT.md §1～§4 建立 Supabase Free 專案、Gmail SMTP、設定 Secrets（含 `BACKUP_PASSPHRASE`）、執行「套用資料庫」「建立第一位使用者」「備份私人資料」。
+- [x] 使用者完成 DEPLOYMENT §1～§2（2026-12-22）：Supabase Free 專案（Singapore `ap-southeast-1`、未付費）；Gmail SMTP；兩個驗證碼範本；關閉公開註冊；OTP 6 位數。查證發現新 Free 專案須先設 SMTP 才能改範本，DEPLOYMENT §2 順序已修正。
+- [ ] **使用者操作中**：DEPLOYMENT §3 Data API 加入 `journal`；§4 設定 Secrets（含 `BACKUP_PASSPHRASE`）、執行「套用資料庫」「建立第一位使用者」「備份私人資料」。
 - [ ] 第二個停止點：確認後部署 Vercel Hobby、邀請另一半、兩人實測 4-7。
 - 已知限制：地圖尚未把已搭乘路段上色、轉乘群組膠囊未分別顯示各站狀態（Phase 5 一併處理）；送出後提示訊息會短暫蓋住地圖工具列。
 

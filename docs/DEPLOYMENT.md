@@ -26,13 +26,20 @@ flowchart LR
 
 1. 到 <https://supabase.com/dashboard> 登入（可用 GitHub 帳號），建立 Organization 時選 **Free** 方案。
 2. 建立專案：
-   - **Region**：建議 `Northeast Asia (Tokyo)`（離台灣最近）。
+   - **Region**：亞洲區域即可，`Northeast Asia (Tokyo)` 或 `Southeast Asia (Singapore)` 都可以。本專案實際建立在 **Singapore（`ap-southeast-1`）**（2026-12-22）；兩人使用感受不到差異，不需重建。§5 的 Vercel 函式區域要設在同一地（`sin1`）。
    - **Database Password**：產生一組強密碼，**存在你自己的密碼管理工具**，不要貼到任何對話或檔案。
 3. 建好後確認帳單頁（Organization → Billing）顯示 Free、沒有綁卡。
 
 > Free 方案注意：連續 7 天沒有任何請求會**暫停專案**（不收費，資料保留，到後台按 Restore 恢復）；**沒有自動備份**（見 D-17）。
 
 ## 2. 登入與信件設定（Authentication）
+
+> **先做 §2.1（Gmail 寄信），再改信件範本。** Supabase 官方文件（auth-email-templates，2026-12-22 查證）：2026 年 6 月 3 日以後建立的 Free 專案，在使用內建寄信服務時**不能修改信件範本**，要先設定自訂 SMTP。
+>
+> 後台選單名稱常改版，找不到時直接開網址（`<ref>` 是瀏覽器網址列 `/project/` 後面那串專案代碼；要先點進專案，停在組織首頁時網址不會有效）：
+> - 寄信設定：`https://supabase.com/dashboard/project/<ref>/auth/smtp`
+> - 信件範本：`https://supabase.com/dashboard/project/<ref>/auth/templates`
+> - 登入方式：`https://supabase.com/dashboard/project/<ref>/auth/providers`
 
 | 位置 | 設定 | 原因 |
 |---|---|---|
@@ -47,7 +54,7 @@ flowchart LR
 - 主旨：`我們的鐵道日記：登入驗證碼`
 - 內容：直接複製 [`supabase/templates/otp.html`](../supabase/templates/otp.html) 全文。
 
-### 2.1 用 Gmail 寄驗證碼（D-62）
+### 2.1 用 Gmail 寄驗證碼（D-62，最先做）
 
 Supabase 內建寄信服務只寄給專案團隊成員、每小時 2 封，另一半會收不到驗證碼。使用者 2026-12-16 決定改用自己的 Gmail 寄信（官方文件查證見 D-62）。
 
@@ -71,6 +78,8 @@ Authentication → Emails → **SMTP Settings**（網址 `…/project/<ref>/auth
 | Port | `465` |
 | Username | 你的 Gmail 地址 |
 | Password | 步驟 A 的應用程式密碼 |
+
+填入 Host 後頁面會出現黃色提示「Check your SMTP provider」（Gmail 是個人信箱，不是交易型寄信服務，信可能進垃圾信匣），這是已知風險（D-62），照常儲存即可。
 
 儲存後，Supabase 的寄信上限變成每小時 30 封（Authentication → Rate Limits 可看到）。Gmail 本身一天約可寄 500 封，兩人使用遠低於上限。
 
@@ -143,6 +152,7 @@ Migration 有錯時整支 migration 回復；鐵道主資料在單一交易內�
 
 1. 到 <https://vercel.com/signup> 以 GitHub 帳號建立 **Hobby**（免費、非商業用途）帳號，不綁卡。
 2. Add New → Project → 匯入 `taiwan-railway-journey`。Framework 自動偵測為 Next.js，其他設定不改。
+   - 建好後到專案 Settings → Functions → **Function Regions**，改成 **Singapore（`sin1`）**，與 Supabase 同區（Vercel 官方文件：新專案預設在美國 `iad1`；Hobby 只能用一個區域）。
 3. Environment Variables（三個都**不要**加 `NEXT_PUBLIC_` 前綴）：`SUPABASE_URL`、`SUPABASE_PUBLISHABLE_KEY`、`SUPABASE_SECRET_KEY`。
 4. Deploy。完成後把 Supabase 的 Site URL（§2）改成 Vercel 網址。
 5. 以 Email 驗證碼登入 → 設定 → 邀請成員 → 把邀請連結私下傳給另一半。

@@ -2,7 +2,7 @@
 
 // MapLibre 地圖畫布（只在瀏覽器載入，next/dynamic ssr: false）。
 // 路線先以站與站之間的直線顯示，路段線型檔（D-60）在地圖載入後取得並替換為實際走向；
-// 沒有線型的路段以虛線示意。不顯示造訪狀態（Phase 4）。
+// 沒有線型的路段以虛線示意。車站依目前視角的狀態上色（Phase 4），未登入時一律為未造訪。
 import { useEffect, useLayoutEffect, useRef } from "react";
 import {
   getVersion,
@@ -33,8 +33,14 @@ export type GeometryStatus = { state: "loaded"; approximate: number } | { state:
 
 export type FocusTarget = { lon: number; lat: number; zoom: number; key: number };
 
+/** 車站代碼 → 狀態（unvisited／passed／unlocked）；null 表示尚未載入 */
+export type StatusMap = ReadonlyMap<string, string>;
+
+type RailMap = MlMap & { __railData?: MapData; __railStatuses?: StatusMap | null };
+
 type Props = {
   data: MapData;
+  statuses: StatusMap | null;
   hiddenSystems: ReadonlySet<string>;
   selected: { kind: "station" | "group"; code: string } | null;
   focus: FocusTarget | null;
@@ -135,7 +141,7 @@ function tracedLines(data: MapData, segments: Parameters<typeof indexSegmentShap
   };
 }
 
-function geojson(data: MapData) {
+function geojson(data: MapData, statuses: StatusMap | null = null) {
   const systemOf = new Map(data.stations.map((s) => [s.code, s.system]));
   return {
     lines: {
@@ -149,7 +155,12 @@ function geojson(data: MapData) {
         .filter((s) => !s.group)
         .map((s) => ({
           type: "Feature" as const,
-          properties: { code: s.code, system: s.system, name: s.nameZh },
+          properties: {
+            code: s.code,
+            system: s.system,
+            name: s.nameZh,
+            status: statuses?.get(s.code) ?? "unvisited",
+          },
           geometry: { type: "Point" as const, coordinates: [s.lon, s.lat] },
         })),
     },
@@ -177,7 +188,9 @@ function addRailLayers(map: MlMap, data: MapData, hasGlyphs: boolean) {
   const surface = cssVar("--brand-surface");
   const ring = cssVar("--brand-rail");
   const unvisited = cssVar("--status-unvisited");
-  const gj = geojson(data);
+  const passed = cssVar("--status-passed");
+  const unlocked = cssVar("--status-unlocked-strong");
+  const gj = geojson(data, (map as RailMap).__railStatuses ?? null);
 
   for (let n = 2; n <= 5; n++) {
     if (!map.hasImage(`capsule-${n}`))
@@ -234,17 +247,36 @@ function addRailLayers(map: MlMap, data: MapData, hasGlyphs: boolean) {
       "circle-radius": ["step", ["get", "point_count"], 12, 20, 16, 60, 20],
     },
   });
-  // 未造訪的形狀：空心圓（§2.2）；3A 不顯示造訪狀態
+  // 狀態形狀（DESIGN_SYSTEM §2.2）：未造訪＝空心圓、曾經過＝實心古金、已解鎖＝實心森林綠加白色中心點。
+  // 已解鎖與曾經過除了顏色還以中心點區分，不只靠顏色（CLAUDE.md §6）。
   map.addLayer({
     id: "rail-stations",
     type: "circle",
     source: "rail-stations",
     filter: ["!", ["has", "point_count"]],
     paint: {
-      "circle-color": surface,
+      "circle-color": ["match", ["get", "status"], "unlocked", unlocked, "passed", passed, surface],
       "circle-stroke-color": ink,
       "circle-stroke-width": 1.5,
-      "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 3, 13, 6],
+      "circle-radius": [
+        "interpolate",
+        ["linear"],
+        ["zoom"],
+        8,
+        ["match", ["get", "status"], "unvisited", 3, 4],
+        13,
+        ["match", ["get", "status"], "unvisited", 6, 7.5],
+      ],
+    },
+  });
+  map.addLayer({
+    id: "rail-stations-core",
+    type: "circle",
+    source: "rail-stations",
+    filter: ["all", ["!", ["has", "point_count"]], ["==", ["get", "status"], "unlocked"]],
+    paint: {
+      "circle-color": surface,
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 1.2, 13, 2.5],
     },
   });
   map.addLayer({
@@ -334,9 +366,12 @@ function applySystemFilter(map: MlMap, hidden: ReadonlySet<string>) {
   map.setFilter("rail-lines-approx", notHidden("system") as never);
   // 群聚無法依屬性過濾，改為重新設定資料來源
   const src = map.getSource("rail-stations") as GeoJSONSource | undefined;
-  const data = (map as MlMap & { __railData?: MapData }).__railData;
+  const data = (map as RailMap).__railData;
   if (src && data) {
-    const gj = geojson({ ...data, stations: data.stations.filter((s) => !hidden.has(s.system)) });
+    const gj = geojson(
+      { ...data, stations: data.stations.filter((s) => !hidden.has(s.system)) },
+      (map as RailMap).__railStatuses ?? null,
+    );
     src.setData(gj.stations);
   }
   // 群組：所有成員系統都被隱藏時才隱藏
@@ -364,6 +399,7 @@ function applySelection(map: MlMap, selected: Props["selected"]) {
 
 export default function MapCanvas({
   data,
+  statuses,
   hiddenSystems,
   selected,
   focus,
@@ -376,11 +412,11 @@ export default function MapCanvas({
   const mapRef = useRef<MlMap | null>(null);
   const readyRef = useRef(false);
   const cb = useRef({ onSelect, onBasemapError, onReady, onGeometry });
-  const stateRef = useRef({ hiddenSystems, selected, focus });
+  const stateRef = useRef({ hiddenSystems, selected, focus, statuses });
   // 最新的 callback 與狀態放進 ref，地圖事件處理器（只建立一次）透過 ref 讀取
   useLayoutEffect(() => {
     cb.current = { onSelect, onBasemapError, onReady, onGeometry };
-    stateRef.current = { hiddenSystems, selected, focus };
+    stateRef.current = { hiddenSystems, selected, focus, statuses };
   });
 
   useEffect(() => {
@@ -411,7 +447,8 @@ export default function MapCanvas({
       m.addControl(new NavigationControl({ showCompass: false }), "bottom-right");
       map = m;
       mapRef.current = m;
-      (m as MlMap & { __railData?: MapData }).__railData = data;
+      (m as RailMap).__railData = data;
+      (m as RailMap).__railStatuses = stateRef.current.statuses;
 
       m.on("error", (e) => {
         const sourceId = (e as { sourceId?: string }).sourceId;
@@ -478,6 +515,14 @@ export default function MapCanvas({
     const map = mapRef.current;
     if (map && readyRef.current) applySelection(map, selected);
   }, [selected]);
+
+  // 狀態變更（登記、復原、切換視角）時重新設定車站資料
+  useEffect(() => {
+    const map = mapRef.current as RailMap | null;
+    if (!map) return;
+    map.__railStatuses = statuses;
+    if (readyRef.current) applySystemFilter(map, stateRef.current.hiddenSystems);
+  }, [statuses]);
 
   useEffect(() => {
     const map = mapRef.current;

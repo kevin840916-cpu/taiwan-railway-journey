@@ -64,7 +64,7 @@ export default async function SitePage({ params }: PageProps<"/stations/[code]/s
           )}
         </StationSection>
         <StationSection id="site-records" title="在此站址的紀錄">
-          <LockedRecords />
+          <LockedRecords stationCode={code} />
         </StationSection>
       </div>
     </Page>

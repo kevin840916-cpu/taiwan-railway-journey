@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 import { PRIMARY_NAV, isNavActive } from "@/lib/navigation";
+import { RecordSidebarButton } from "./record-menu";
 import { UserMenu } from "./user-menu";
 
 const STORAGE_KEY = "nav:side-collapsed";
@@ -46,8 +47,12 @@ function writeCollapsed(value: boolean) {
  * - md（平板）：固定收合為 72px 圖示列。
  * - lg（桌面）：預設展開 240px，可收合為 72px。
  */
-export function SideNav() {
-  const pathname = usePathname();
+// 讀取目前網址的版本；Suspense 替代畫面用 pathname = ""（見 AppShell deferNav）。
+export function SideNavLive() {
+  return <SideNav pathname={usePathname()} />;
+}
+
+export function SideNav({ pathname }: { pathname: string }) {
   const collapsed = useSyncExternalStore(subscribe, readCollapsed, () => false);
 
   function toggle() {
@@ -82,6 +87,10 @@ export function SideNav() {
         >
           我們的鐵道日記
         </span>
+      </div>
+
+      <div className="flex flex-col px-3.5 pt-2">
+        <RecordSidebarButton expanded={expanded} />
       </div>
 
       <ul className="flex flex-1 flex-col gap-1 px-3.5 py-2">

@@ -13,7 +13,8 @@ for (const [label, viewport] of [
     for (const p of ALL_PAGES) {
       test(p.path, async ({ page }) => {
         await page.goto(p.path);
-        await page.locator("h1").waitFor();
+        // 串流中載入畫面與頁面會短暫並存；等到只剩一個 h1 再檢查
+        await expect(page.locator("h1")).toHaveCount(1);
         const results = await new AxeBuilder({ page })
           .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
           .analyze();

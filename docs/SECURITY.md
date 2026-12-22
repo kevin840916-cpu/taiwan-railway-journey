@@ -14,7 +14,7 @@
 | 照片網址外流 | 照片外洩 | 私有 bucket + 短效簽名網址，不使用公開網址 |
 | 照片 EXIF 洩漏住家位置 | 位置外洩 | 上傳時預設移除 EXIF GPS |
 | API 金鑰提交至 Git | 金鑰濫用、費用 | `.gitignore`、環境變數、提交前檢查 |
-| service role key 外洩到瀏覽器 | 全資料庫失守 | service role 只在伺服器端與匯入腳本使用，不加 `NEXT_PUBLIC_` 前綴 |
+| 秘密金鑰（secret key，舊稱 service role key）外洩到瀏覽器 | 全資料庫失守 | 只在伺服器端與部署腳本使用，不加 `NEXT_PUBLIC_` 前綴 |
 | 邀請連結被轉傳 | 陌生人加入 | 單次使用、7 天到期、可撤銷、只存雜湊 |
 | 雲端免費方案無備份 | 資料遺失 | 自行排程匯出（§9） |
 | 帳號被盜 | 資料被刪 | 軟刪除 30 天、定期備份、重要操作二次確認 |
@@ -25,7 +25,7 @@
 
 1. 使用 **Supabase Auth**，兩人各自獨立帳號。
 2. **關閉公開註冊**（Supabase 專案設定 `Disable signups`），新帳號只能透過邀請流程建立。（D-20）
-3. 登入方式建議：Email 一次性登入連結／驗證碼（Magic Link／OTP）；是否加入 Google 登入待確認（D-20）。
+3. 登入方式：**Email 6 位數驗證碼**（Supabase Auth OTP，`shouldCreateUser: false`），信件範本只含驗證碼、不含登入連結（`supabase/templates/otp.html`）；不加 Google 登入（D-20）。正式環境寄信方式見 D-62：Supabase 內建寄信只寄給專案團隊成員、每小時 2 封。
 4. Session 以 `@supabase/ssr` 的 HTTP-only cookie 管理；伺服器端每次請求以 `supabase.auth.getUser()` 驗證，不信任僅由客戶端傳來的使用者資訊。
 5. 不使用示範登入、共用帳號或硬編碼帳號代替正式權限機制。
 
@@ -50,7 +50,8 @@ sequenceDiagram
     S->>DB: 交易：加入 workspace_members、標記邀請已使用
 ```
 
-- 第一位使用者（owner）的帳號與共享空間由一次性初始化指令建立（Phase 4，以 service role 在伺服器端執行），不提供公開註冊頁。
+- 第一位使用者（owner）的帳號與共享空間由初始化指令 `npm run bootstrap:owner` 建立（正式環境以手動執行的 GitHub Actions「建立第一位使用者」執行，資料全部來自 Secrets，見 [DEPLOYMENT.md](./DEPLOYMENT.md)），不提供公開註冊頁。
+- 實作（Phase 4）：受邀者在 `/invite/[token]` 輸入名稱與 Email → 伺服器以 service role 建立帳號並寄出驗證碼 → 輸入驗證碼後，在同一交易內加入空間並標記邀請已使用。邀請連結只在建立時顯示一次，預設 7 天到期。
 - 邀請只能由 `owner` 建立與撤銷。
 
 ---
@@ -146,13 +147,19 @@ create policy visits_delete on journal.station_visits
 
 | 機密 | 存放位置 | 可見範圍 |
 |---|---|---|
-| Supabase URL、anon key | Vercel 環境變數（`NEXT_PUBLIC_`） | 瀏覽器（anon key 本身受 RLS 保護） |
-| Supabase service role key | Vercel 伺服器環境變數、GitHub Actions Secrets | 僅伺服器、匯入腳本 |
+| `SUPABASE_URL`、`SUPABASE_PUBLISHABLE_KEY`（舊稱 anon key） | Vercel 伺服器環境變數（不加 `NEXT_PUBLIC_`，D-61） | 僅伺服器；私人資料一律由伺服器讀寫，瀏覽器不直接連 Supabase |
+| `SUPABASE_SECRET_KEY`（舊稱 service role key） | Vercel 伺服器環境變數、GitHub Actions Secrets | 僅伺服器（邀請接受）、`bootstrap:owner` |
 | TDX client_id / client_secret | Claude Code 雲端環境秘密或 GitHub Actions Secrets | 僅匯入腳本 |
 | 資料庫連線字串 `DATABASE_URL`（Phase 2 匯入腳本） | 雲端環境秘密；本機與 CI 只用拋棄式資料庫（無密碼或測試密碼） | 僅匯入腳本與資料庫測試；網站程式不使用 |
+| 正式資料庫 Session pooler 連線字串 `SUPABASE_DB_URL`（Phase 4） | GitHub Actions Secrets（使用者本人設定） | 僅手動執行的「套用資料庫」工作流程 |
+| `OWNER_EMAIL`、`OWNER_NAME`、`WORKSPACE_NAME`（Phase 4） | GitHub Actions Secrets | 僅手動執行的「建立第一位使用者」工作流程 |
+| `BACKUP_PASSPHRASE`（Phase 4） | GitHub Actions Secrets；使用者另存於自己的密碼管理工具 | 僅「備份私人資料」「還原私人資料」工作流程 |
+| Gmail 應用程式密碼（寄驗證碼，D-62） | **只在 Supabase 後台 SMTP 設定** | Supabase Auth 寄信；不進 GitHub、Vercel 或任何檔案 |
 | R2 金鑰（若採用） | 伺服器環境變數 | 僅伺服器 |
 
 - Repo 只提交 `.env.example`（只有變數名稱，無值）。
+- **本 repo 是公開的**：GitHub Actions 的執行紀錄與附件所有人都看得到。工作流程不接受 Email、名字等輸入欄位（輸入值會出現在紀錄），一律使用 Secrets（GitHub 會自動遮蔽）；程式不得在紀錄中印出私人資料或識別碼；任何資料庫備份附件都必須先加密（D-17）。
+- CI 與容器內的 E2E 只連本機 Supabase（`npx supabase start`），使用 Supabase CLI 的本機預設金鑰與虛構帳號 `owner@example.test`，不接觸正式專案。
 - Phase 1 起加入提交前機密掃描（例如 gitleaks 於 CI），Phase 7 驗收。
 - 金鑰外洩處理：立即在供應商後台撤銷並重新產生，檢查 Git 歷史，必要時改寫歷史並通知使用者。
 
@@ -177,11 +184,11 @@ create policy visits_delete on journal.station_visits
 
 | 項目 | 方式 | 頻率 | 備註 |
 |---|---|---|---|
-| 資料庫 | `pg_dump`（排程作業，使用 service role 連線字串） | 每週，重要匯入前加做 | Supabase Free 方案**沒有自動備份**（官方文件建議自行定期匯出）；Pro 方案每日備份保留 7 天 |
+| 資料庫 | `pg_dump`（GitHub Actions 排程，Session pooler 連線字串存於 Secret），AES-256 加密附件 | 每週一，重要匯入前手動加做 | Supabase Free 方案**沒有自動備份**（官方文件建議自行定期匯出）；Pro 方案每日備份保留 7 天 |
 | 照片 | 物件同步至第二個私有儲存位置 | 每月 | 以 sha256 校驗 |
 | 應用匯出 | §8.1 匯出 | 使用者自行，建議每季 | 存於使用者自己的雲端硬碟 |
 
-- 備份檔**不得**存放在 Git repo 或公開位置；備份目標與排程方式待確認（D-17）。
+- 備份檔**不得**存放在 Git repo 或未加密存放在公開位置。D-17 定案：每週 GitHub Actions 匯出 `auth.users`、`auth.identities`、`journal`，以 AES-256（gpg）加密後存成工作流程附件（90 天），使用者每月下載存到自己的雲端硬碟；還原以手動工作流程進行，只能還原到空的資料庫。步驟見 [DEPLOYMENT.md §6](./DEPLOYMENT.md)。
 - 還原演練：Phase 7 必須實際從備份還原到一個空的測試專案並比對筆數（[ACCEPTANCE_TESTS.md](./ACCEPTANCE_TESTS.md#phase-7統計pwa備份安全部署)）。
 
 ---

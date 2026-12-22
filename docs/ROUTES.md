@@ -17,9 +17,10 @@
 ## 1. 公開路由 `(public)`
 | 路徑 | 權限 | 說明 | Phase |
 |---|---|---|---|
-| `/login` | public | Email 登入（Magic Link／OTP） | 4 |
-| `/auth/callback` | public | Supabase Auth 回呼 | 4 |
+| `/login` | public | Email 6 位數驗證碼登入（D-20；`?next=` 登入後返回） | 4 |
+| ~~`/auth/callback`~~ | — | **不建立**：只用驗證碼、不用登入連結，不需要回呼（D-20） | — |
 | `/invite/[token]` | public | 驗證邀請並引導登入、加入空間 | 4 |
+| `/waiting` | auth | 已登入但尚未加入空間（實際放在 `(public)` 群組） | 4 |
 | `/offline` | public | PWA 離線提示頁 | 7 |
 
 ## 2. 應用路由 `(app)`（主要導覽五大入口）
@@ -71,12 +72,12 @@
 | `/settings/privacy` | member | 照片位置預設、定位說明 | 5 |
 | `/settings/data` | member | 匯出、最近刪除、備份狀態 | 7 |
 | `/settings/data/sources` | member | 鐵道資料來源與授權顯名 | 2 |
-| `/waiting` | auth | 已登入但尚未加入空間 | 4 |
 
 ## 5. Route Handlers（API）
 | 路徑 | 方法 | 權限 | 說明 | Phase |
 |---|---|---|---|---|
 | `/api/health` | GET | public | 健康檢查，不回傳任何資料 | 1 |
+| `/api/me/station-status` | GET | member | 目前視角（`?view=`）的車站狀態，地圖畫好後才取得；`Cache-Control: private, no-store`；未登入 401、非成員 403 | 4 |
 | ~~`/api/stations/nearby`~~ | — | — | **不建立**：改在瀏覽器以靜態資料計算，使用者座標不送出（D-56） | — |
 | ~~`/api/stations/search`~~ | — | — | **不建立**：改在瀏覽器搜尋（D-56） | — |
 | ~~`/api/geo/lines/[system]`~~ | — | — | **3A 不建立**：路線與車站隨頁面以靜態資料提供（D-53）；Phase 4 改讀 Supabase 時再評估 | — |
@@ -93,4 +94,5 @@
 - 車站網址使用永久 `code`（[DATABASE.md §4.4](./DATABASE.md#44-railstations-車站身分)），不使用名稱，改名不影響網址。
 - 私人資料網址使用 uuid；即使外流，非成員也會被 RLS 拒絕並顯示 404（不洩漏資源是否存在）。
 - 全站 `noindex`，`robots.txt` 全面 `Disallow`。
-- 不存在的路由顯示自訂 404；權限不足統一顯示 404，未登入導向 `/login?next=`。
+- 不存在的路由顯示自訂 404；權限不足統一顯示 404，未登入導向 `/login?next=`（`src/proxy.ts`；頁面與 Server Action 內再以 `getUser()` 檢查成員身分）。
+- `/visits/[visitId]`、`/rides/[rideId]` 放在路由群組 `(app-deferred)`（網址不變）：這兩頁的參數無法在建置時產生，導覽列需包在 Suspense 才能讀取目前路徑（D-61 實作結果 4）。

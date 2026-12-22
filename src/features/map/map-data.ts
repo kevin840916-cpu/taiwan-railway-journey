@@ -1,6 +1,7 @@
 // 地圖頁傳給瀏覽器的精簡資料（伺服器端由 getRailNetwork 產生）。只含公開鐵道主資料。
 import { RAIL_GEOMETRY_URL } from "@/data/rail/geometry";
 import { currentSite, type RailNetwork } from "@/data/rail/network";
+import { siteChoices } from "@/features/rail/labels";
 
 export type MapStation = {
   code: string;
@@ -13,6 +14,8 @@ export type MapStation = {
   group: string | null;
   aliases: { name: string; type: string }[];
   lines: string[];
+  /** 多站址車站的站址選項（登記造訪時選擇）；只有一個站址時為空陣列 */
+  sites: { key: string; label: string }[];
 };
 
 export type MapGroup = {
@@ -59,6 +62,7 @@ export function buildMapData(net: RailNetwork): MapData {
       group: s.group,
       aliases: s.aliases ?? [],
       lines: (net.linesByStation.get(s.code) ?? []).map((r) => r.line.nameZh),
+      sites: s.sites.length > 1 ? siteChoices(s.sites) : [],
     });
   }
   const byCode = new Map(stations.map((s) => [s.code, s]));

@@ -225,7 +225,8 @@
   }
 }
 
-/* 地圖出處說明的連結：不能只靠顏色與內文區分（WCAG 1.4.1，axe link-in-text-block） */
-.maplibregl-ctrl-attrib a {
+/* 地圖出處說明的連結：不能只靠顏色與內文區分（WCAG 1.4.1，axe link-in-text-block）。
+   MapLibre 的樣式表較晚載入且同樣權重會蓋掉底線，所以加上 .maplibregl-map 提高權重。 */
+.maplibregl-map .maplibregl-ctrl-attrib a {
   text-decoration: underline;
 }

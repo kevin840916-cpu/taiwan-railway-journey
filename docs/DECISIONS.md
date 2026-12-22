@@ -23,13 +23,13 @@
 | D-11 | 主資料來源：~~TDX 為主~~ → 改為不需金鑰的開放資料為主（D-48） | ✅ | — |
 | D-12 | 列舉值實作：`text + CHECK` | 🟢 | Phase 2 |
 | D-13 | 底圖圖磚：OpenFreeMap（正式上線前再評估自託管） | ✅ | — |
-| D-14 | 環狀線起訖同站的乘車 | 🟡 | Phase 4 |
+| D-14 | 環狀線起訖同站的乘車：允許，但必須選路徑（至少一個經由站） | ✅ | — |
 | D-15 | 套件管理工具：npm | 🟢 | Phase 1 |
 | D-16 | TypeScript 鎖定 6.0.x（7.x 與 ESLint 工具鏈不相容） | 🟢 | Phase 1（已實測） |
-| D-17 | 資料庫備份方式與存放位置（依 D-46 存放處須免費） | 🟡（使用者決定延後） | Phase 4 前（私人資料產生前） |
+| D-17 | 資料庫備份：每週 GitHub Actions 匯出、AES-256 加密附件（90 天），使用者每月下載存到自己的雲端硬碟 | ✅ | — |
 | D-18 | Supabase 採 Free；專案延到 Phase 3 才建立 | ✅ | — |
 | D-19 | 照片 EXIF GPS 預設移除 | 🟢 | Phase 5 |
-| D-20 | 登入方式與關閉公開註冊 | 🟡（方式）／🟢（關閉註冊） | Phase 4 |
+| D-20 | 登入方式：Email 6 位數驗證碼；關閉公開註冊、只能邀請加入 | ✅ | — |
 | D-21 | PWA 工具（Serwist） | 🟢 | Phase 7 |
 | D-22 | 主資料審核以腳本與報告進行，不做管理 UI | 🟢 | Phase 2 |
 | D-23 | 新增文字專用深色衍生色 | ✅ | — |
@@ -70,6 +70,8 @@
 | D-58 | 地圖實作：MapLibre worker 自行提供、OpenFreeMap positron 樣式改顯示中文、3A 路線不透明 | 🟢 | Phase 3B |
 | D-59 | NFR-01 修正：Fast 4G 地圖 ≤ 4 秒；Slow 4G 搜尋與列表 ≤ 4 秒、地圖 ≤ 10 秒 | ✅ | — |
 | D-60 | Phase 3B：OSM 路網最短路徑求路段線型；臺鐵先試做比對官方里程；只把精簡線型存進版控 | ✅ | — |
+| D-61 | Phase 4 執行方式：一個 PR；容器與 CI 以本機 Supabase 測試；GitHub Actions 手動送進 Supabase；部署 Vercel Hobby | ✅ | — |
+| D-62 | 正式環境寄信：用使用者的 Gmail 應用程式密碼當 Supabase 自訂 SMTP | ✅ | — |
 
 ---
 
@@ -145,9 +147,9 @@
 - **推薦**：開發期用 OpenFreeMap，正式期評估自託管 PMTiles。需實測繁體中文字型（glyphs）顯示。
 - **3A 實測（2026-12-15）**：採用 positron 樣式（淺色、低飽和，鐵道圖層比較清楚）；地名改用 `name:zh-Hant`，沒有時退回 `name`；中文字形由瀏覽器字型繪製（`localIdeographFontFamily`），截圖確認繁體中文正常。見 D-58。
 
-### D-14 環狀線起訖同站 🟡
+### D-14 環狀線起訖同站 ✅（2026-12-15 使用者決定「允許，必須選路徑」）
 - **問題**：例如沿環狀線繞一圈回到原站，或臺鐵環島。
-- **暫定**：Phase 4 前不允許上下車站相同（CHECK）；若需要，改為「路徑由使用者選定的路段序列」，移除 CHECK。
+- **決定**：允許上下車站相同；移除 `train_rides` 的「上下車站不同」CHECK。乘車一律存使用者選定的路段序列（`ride_segments`）；上下車同站時**至少要有一個經由站**（應用層與資料庫 trigger 都檢查），完乘與里程依路段序列計算。
 
 ### D-15 npm 🟢
 - **理由**：雲端環境已內建 npm，無需額外安裝。
@@ -158,12 +160,19 @@
 - **決定**：`package.json` 鎖定 `typescript ~6.0.0`（安裝 6.0.3）。lint、typecheck、build 均通過。
 - **何時重新評估**：typescript-eslint 正式支援 7.x 後，再升級並重跑 Phase 1 驗收。
 
-### D-17 備份 🟡（2026-12-14 使用者決定延到 Phase 4）
+### D-17 備份 ✅（2026-12-16 使用者決定「每週自動備份＋加密」）
 - **2026-12-14 使用者決定**：Phase 2 先不處理備份。理由：Phase 2 只有鐵道主資料，可由來源與版控的審核檔重新匯入；私人資料從 Phase 4 才開始產生，備份方式需在 Phase 4 前決定。
 - **背景**：Supabase Free 無自動備份；Pro 有每日備份（保留 7 天），PITR 為額外付費。
 - **推薦**：無論方案，皆每週以排程作業執行 `pg_dump`，加密後存到使用者自己的私人雲端儲存（例如 R2 私有 bucket 或使用者 Google Drive），**不得存在 Git repo**。
 - **需使用者決定**：備份存放位置、是否接受 GitHub Actions 存放資料庫連線字串作為 Secret。
 - **2026-12-15 依 D-46**：存放處限免費方案（例如使用者自己的 Google 雲端硬碟），不使用付費備份服務或 Supabase PITR。
+- **2026-12-15 Phase 4 具體方案（等待使用者決定）**：每週以 GitHub Actions 排程執行 `pg_dump`（只匯出 `journal` 與 `auth.users`），用使用者設定的密碼（GitHub Secret）以 AES-256 加密後，存成保留 90 天的工作流程附件；使用者每月下載一次存到自己的雲端硬碟。repo 公開，附件所有人都能下載，所以**一定要先加密**；沒有密碼無法解開。完全免費，不需要新服務。
+- **2026-12-16 使用者決定採用**。實作：
+  1. `scripts/db/backup-journal.sh` 匯出 `auth.users`、`auth.identities` 與 `journal` 全部資料（只有資料，結構由 migration 重建），包成單一交易。pg_dump 同時有 `--table` 與 `--schema` 時會忽略 `--schema`，所以 journal 以 `--table='journal.*'` 指定（演練時發現）。
+  2. `db-backup.yml`：每週一 02:37（台北）＋手動；Supabase 是 PostgreSQL 17，安裝 PostgreSQL 官方套件庫的 `postgresql-client-17`；`gpg --symmetric --cipher-algo AES256`，密碼來自 Secret `BACKUP_PASSPHRASE`（至少 16 字元，未設定就失敗）；附件保留 90 天（GitHub 文件：公開 repo 最多 90 天）；紀錄只印各表筆數。未設定 `SUPABASE_DB_URL` 時略過。
+  3. `db-restore.yml`：輸入備份執行編號，下載、解密、在單一交易內載入；資料庫已有使用者或 `journal.workspaces` 時停止，不覆蓋。使用者全程在 GitHub 網頁操作，不需本機工具。
+  4. 容器內本機 Supabase 演練通過（見 ACCEPTANCE Phase 4）。Phase 7 仍需對正式專案做還原演練。
+- **限制**：90 天以上的備份只在使用者雲端硬碟；Supabase Free 閒置 7 天暫停時，排程備份會連線失敗（GitHub 會寄失敗通知），需到後台恢復專案。
 
 ### D-18 Supabase 方案與開發專案 🟡
 - **問題**：Free 方案閒置 1 週會暫停、最多 2 個 active 專案、無備份。
@@ -175,9 +184,10 @@
 ### D-19 EXIF 🟢
 - **決定**：上傳時預設移除 EXIF 位置與裝置資訊，保留拍攝時間於資料庫欄位；使用者可逐張選擇保留位置（存於受 RLS 保護的欄位）。
 
-### D-20 登入方式 🟡／關閉註冊 🟢
+### D-20 登入方式 ✅（2026-12-15 使用者決定「Email 驗證碼」）
 - **關閉公開註冊**：已決定（私人網站必要）。
-- **登入方式待確認**：推薦 Email Magic Link／OTP（無密碼、無須第三方帳號）；可選加 Google 登入。
+- **登入方式**：Email 6 位數驗證碼（Supabase Auth OTP，`shouldCreateUser: false`）。不用登入連結：iPhone 加到主畫面的 App 中，連結常開在 Safari 而非 App。不加 Google 登入。
+- **新帳號**：只能經由邀請連結（伺服器端以 service role 建立帳號）或第一位使用者的初始化指令建立。
 
 ### D-21 PWA 🟢
 - **暫定**：Serwist（@serwist/next 9.6.0）。Phase 7 前確認與 Next.js 16 相容，若不相容改用 Next.js 內建 manifest + 手寫 Service Worker。
@@ -529,6 +539,37 @@
   4. 路線頁：有官方累計里程就顯示官方；否則累加路段長度，任一段不是官方里程即顯示「約 X km」並註明「依 OpenStreetMap 軌道線型估算」。BR-12 同步釐清：線型長度可作為可用長度但須標示，仍不得用直線距離猜測。
   5. 效能：與 3A 版交錯量測無差異；今日量測兩版的 Fast 4G 地圖繪製都有超過 4 秒的情形（見 ACCEPTANCE 3-8）。**使用者 2026-12-15 決定照現況接受**，這次不改底圖；正式上線前（Phase 7）以實機重新量測再評估。NFR-01 目標（D-59）不變。
 
+
+### D-61 Phase 4 執行方式 ✅（2026-12-15 使用者決定）
+- **範圍**：Phase 4 以一個 PR 完成（使用者選「一次做完」）；以 commit 分段，每段跑完整檢查。需要使用者動手或同意的步驟（建立 Supabase、設定 Secrets、部署）仍先停下。
+- **測試環境**：雲端容器可啟動 `dockerd`，並以 Supabase CLI（devDependency `supabase` 3.6.0，設定檔 `supabase/config.jsonc`）執行本機 Supabase（PostgreSQL 17、PostgREST、Auth、收信測試服務 Mailpit）。2026-12-15 實測：映像檔可下載、既有 5 支 migration 套用無誤。完整登入的 E2E 在容器與 GitHub Actions 都用本機 Supabase；資料庫單元測試仍用拋棄式 PostgreSQL＋`auth` 替身（只在 `scripts/db/bootstrap-local.sql`，不是 migration）。
+- **送進 Supabase**：雲端環境無法直連資料庫（D-47），改用只能手動觸發的 GitHub Actions 工作流程套用 migration 與匯入鐵道主資料；連線字串由使用者存成 GitHub Secret（Claude 看不到內容）。
+- **部署**：Phase 4 結尾部署到 Vercel Hobby（免費、不綁卡，D-46）；所有頁面都要登入。部署前再停一次讓使用者確認。
+- **鐵道主資料**：網站仍讀靜態檔（D-53）；Supabase 中的 `rail` 資料只供私人紀錄的外鍵與統計函式使用。
+- **假設 A-07～A-10**：使用者 2026-12-15 全部照案採用。
+- **實作結果（2026-12-15）**：
+  1. **鐵道主資料檔**：`npm run db:dump-rail` 從容器資料庫匯出 `rail`、`ops` 資料成 `supabase/data/rail-ops-data.sql.gz`（約 594 KB，只含公開資料，不含任何 `journal` 或 `auth`）。`.gitignore` 的 `*.sql.gz` 規則只對這一個檔案開例外；其他 SQL 備份檔仍一律不得進版控。CI 的 E2E 與正式專案都載入同一份檔案。
+  2. **工作流程**：`.github/workflows/db-deploy.yml`（預覽／套用 migration；`rail.stations` 為空時才載入鐵道主資料）、`bootstrap-owner.yml`（建立第一位使用者）。都只能手動執行；所有私人值都放 Secrets，不用輸入欄位，因為 repo 公開、紀錄所有人可見。連線字串必須是 Session pooler（IPv4），步驟見 [DEPLOYMENT.md](./DEPLOYMENT.md)。
+  3. **路線完成率的鍵**：路線代碼只在系統內唯一（例如 `r`、`g`、`main`、`o` 各出現在兩個系統），`journal.line_completion` 回傳 `system_code`，網站以「系統／路線」為鍵。
+  4. **導覽列的 Suspense**：Cache Components 下，網址含建置時未產生參數的頁面（`/visits/[id]`、`/rides/[id]`）讀取目前路徑會等待；這些頁面放在路由群組 `(app-deferred)`，只有這裡的導覽列包在 Suspense。其他頁面直接輸出導覽列，避免載入時導覽列重複或閃動。
+  5. **伺服器端 Supabase 連線**：建立連線前先 `await io()`（`next/cache`），避免 supabase-js 背景呼叫 `Date.now()` 被視為預先渲染中的不確定值。
+  6. **全域「＋紀錄」**（D-37）：手機在底部導覽列上方右側；桌面放在側邊導覽列最上方（UI_SPEC 原寫在頁首右側，改放側欄讓所有頁面位置一致）。
+
+### D-62 正式環境寄信方式 ✅（2026-12-16 使用者決定「用 Gmail 應用程式密碼寄信」）
+- **查證（2026-12-15，Supabase 官方文件 auth-smtp）**：沒有設定自訂 SMTP 時，Supabase 內建寄信服務**只寄給專案團隊成員**，其他地址回 `Email address not authorized`；每小時 **2 封**，所有方案相同。設定自訂 SMTP 後上限提高為每小時 30 封。官方另提供「Send Email Auth Hook」替代，並說明兩者都能在 Free 方案使用。官方文件未提到 Gmail。
+- **影響**：另一半若不是團隊成員，收不到驗證碼，無法登入。
+- **選項（都免費）**：
+  1. **把另一半加入 Supabase 團隊**（Organization → Team → Invite）。不需要其他服務，設定最少；兩人每小時合計 2 封，日常使用足夠（登入狀態可維持很久）。**限制（官方 access-control 與 pricing 頁查證）**：Free 方案只有 Owner、Administrator、Developer 三種角色，Read-only 只在 Team 以上付費方案；最低的 Developer 可以在後台**直接檢視與修改資料庫內容**（含 SQL Editor），但不能改專案設定、不能管理成員或帳單。團隊人數 Free 不限。
+  2. **免費 SMTP 服務**（例如 Brevo、Resend 的免費方案）：每小時 30 封，與 Supabase 帳號權限分開；但要多註冊一個服務、驗證寄件網域或地址，且需先確認免費方案不綁卡。
+  3. **Gmail 應用程式密碼當 SMTP**：不需新服務；需要開啟 Google 兩步驟驗證並產生應用程式密碼，以你的 Gmail 寄出；Google 對 SMTP 有每日寄送上限，官方 Supabase 文件未列為建議選項。
+- **推薦（當時）**：選項 1。
+- **2026-12-16 使用者決定：選項 3（Gmail 應用程式密碼）**。另一半不加入 Supabase 團隊，沒有後台權限。
+- **查證（Google 官方說明）**：應用程式密碼只能用於已開啟兩步驟驗證的帳號；只用安全金鑰做兩步驟驗證、開啟進階保護、公司或學校帳號可能沒有這個選項；**變更 Google 帳號密碼時會撤銷所有應用程式密碼**；建立位置 `myaccount.google.com/apppasswords`。Gmail SMTP 主機 `smtp.gmail.com`，SSL 埠 465、TLS 埠 587。一般 Gmail 一天超過約 500 封會暫時無法寄信。Supabase 設定自訂 SMTP 後寄信上限為每小時 30 封。
+- **風險**：信件可能被分到垃圾信匣；使用者改 Google 密碼後驗證碼信寄不出去（兩人都無法重新登入，已登入者不受影響），需重新產生應用程式密碼並更新 Supabase 設定；應用程式密碼只存在 Supabase 後台，不進 GitHub。
+- **步驟**：[DEPLOYMENT.md §2.1](./DEPLOYMENT.md)。若無法建立應用程式密碼，改回選項 1 或 2。
+- **補充查證（2026-12-22，Supabase 官方 auth-email-templates）**：2026-06-03 以後建立的 Free 專案，用內建寄信時不能修改信件範本，必須先設定自訂 SMTP（或 Send Email Hook、付費方案）。因此 DEPLOYMENT §2 順序改為先設 Gmail SMTP、再改範本。後台在 Host 填 Gmail 時會提示「個人信箱、投遞率可能受影響」，與上列風險一致。
+- **實際設定（2026-12-22）**：使用者已完成 Gmail SMTP、兩個驗證碼範本、關閉公開註冊、OTP 6 位數。專案區域為 Singapore（`ap-southeast-1`），Vercel 函式區域對應 `sin1`（§5）。寄信實測要等第二個停止點部署後。
+
 ---
 
 ## Phase 0 假設
@@ -541,10 +582,10 @@
 | A-04 | 歷史車站與糖鐵資料由使用者與 Claude 協作人工考證，可信度多為 C | 需更多來源或外部協助 |
 | A-05 | 使用者不能在網站 UI 直接修改鐵道主資料；只能透過匯入與審核流程 | 需增加回報修正功能 |
 | A-06 | 每年約 2,000 張照片、壓縮後平均 1.5 MB（約 3 GB／年） | 影響 D-07 成本估算 |
-| A-07 | 乘車時「同時登記上下車站造訪」預設勾選（BR-08） | 使用者若認為轉乘不算造訪，改為預設不勾 |
-| A-08 | 遷移車站造訪日期無法判斷時，預設歸入歷史站址探索（BR-33） | 統計歸屬 |
-| A-09 | 暫停營運車站預設不列入分母（BR-34） | 完成率數字 |
-| A-10 | 深度探索只要求造訪符合視角，不要求生活紀錄參與者也符合（BR-54） | 共同視角深度探索率 |
+| A-07 | ✅ 2026-12-15 使用者採用：乘車時「同時登記上下車站造訪」預設勾選（BR-08） | 使用者若認為轉乘不算造訪，改為預設不勾 |
+| A-08 | ✅ 2026-12-15 使用者採用：遷移車站造訪日期無法判斷時，預設歸入歷史站址探索（BR-33） | 統計歸屬 |
+| A-09 | ✅ 2026-12-15 使用者採用：暫停營運車站預設不列入分母（BR-34） | 完成率數字 |
+| A-10 | ✅ 2026-12-15 使用者採用：深度探索只要求造訪符合視角，不要求生活紀錄參與者也符合（BR-54） | 共同視角深度探索率 |
 | A-11 | 外幣花費由使用者手動填入換算金額，不接匯率 API | 統計需手動維護 |
 | A-12 | Phase 1–7 不提供 Demo Mode；若需要，使用獨立資料庫專案並常駐標示 | — |
 | A-13 | 開發與測試期間所有資料皆為虛構測試資料；正式私人資料只在正式專案 | — |

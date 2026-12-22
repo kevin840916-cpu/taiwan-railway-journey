@@ -514,10 +514,12 @@ CHECK：`end_on IS NULL OR start_on IS NULL OR end_on >= start_on`。
 
 **`journal.train_rides`**
 `id`、`workspace_id`、`trip_id` FK SET NULL、`system_id` FK rail RESTRICT、`line_id` FK rail NULL（使用者選的路線提示）、`board_station_id`、`alight_station_id`（FK rail.stations RESTRICT）、`ride_on date`、`date_precision`、`depart_at`／`arrive_at timestamptz`、`train_no`、`train_type`、`seat_note`、`note`、稽核欄位、`deleted_at`。
-CHECK：`board_station_id <> alight_station_id`（環狀線繞一圈另議，見 D-14）。
+**D-14（2026-12-15 定案）**：不限制上下車站不同；上下車同站時必須有經過其他車站的路徑。路徑連續性（從上車站接到下車站、不跳段）由 `journal.check_ride_path()` 在交易結束時（延遲 trigger）檢查。
 
 **`journal.ride_segments`**
-`ride_id` FK train_rides CASCADE、`seq int`、`segment_id` FK rail.segments RESTRICT、`direction`（`a_to_b`／`b_to_a`）。PK `(ride_id, seq)`。
+`ride_id`＋`workspace_id` 複合 FK → train_rides CASCADE、`seq int ≥ 1`、`segment_id` FK rail.segments RESTRICT、`direction`（`a_to_b`／`b_to_a`）。PK `(ride_id, seq)`。乘車一律存使用者選定的完整路段序列（BR-11）。
+
+> **Phase 4 實際建立的 journal 表**（migration `20261216000100`～`0500`）：profiles、workspaces、workspace_members、workspace_invitations、trips（基礎）、trip_participants、station_visits、visit_participants、train_rides、ride_segments、ride_participants。生活紀錄、照片、貓咪、願望清單、成就等表在 Phase 5、6 建立。寫入一律透過 `journal.record_visit`、`update_visit`、`record_ride`、`update_ride`、`set_ride_deleted` 等 `security invoker` 函式，RLS 照常生效。
 
 ### 6.3 參與者表（共用模式）
 `trip_participants`、`visit_participants`、`ride_participants`、`experience_participants`、`cat_encounter_participants` 結構相同：
@@ -716,7 +718,7 @@ CHECK：`kind = 'station'` 時 `station_id` 必填；`kind = 'line'` 時 `line_i
 | `station_status(ws, users, mode)` | station_id、status、first_on、last_on、visit_count | BR-04、BR-06 |
 | `ridden_segments(ws, users, mode)` | segment_id、ride_count、展開 supersession | BR-12、BR-40 |
 | `system_completion(ws, users, mode, include_all)` | 系統、分子、分母、比例 | BR-34、BR-35 |
-| `line_completion(...)` | 路線車站造訪率、路段完乘率 | BR-12 |
+| `line_completion(...)` | 系統代碼、路線代碼、路線車站造訪率、路段完乘率（路線代碼只在系統內唯一，須以「系統／路線」為鍵，D-61） | BR-12 |
 | `mileage(...)` | cumulative_m、unique_m、missing_length_count | BR-13 |
 | `historical_exploration(...)` | 合格歷史站址分子／分母 | BR-35 |
 | `county_exploration(...)` | 縣市數 | 依現行站址 county_code |

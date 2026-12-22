@@ -1,6 +1,6 @@
-import { AppShell } from "@/components/layout/app-shell";
+import { AppFrame } from "./app-frame";
 
-// 登入後的主要區域。Phase 4 起在此加上登入與共享空間成員檢查（ROUTES.md）。
+// 登入後的主要區域（ROUTES §2）。網址參數都能在建置時列出（generateStaticParams），導覽列直接繪製。
 export default function AppLayout({ children }: LayoutProps<"/">) {
-  return <AppShell>{children}</AppShell>;
+  return <AppFrame>{children}</AppFrame>;
 }

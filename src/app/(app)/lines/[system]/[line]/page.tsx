@@ -1,13 +1,24 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, Info, MapIcon } from "lucide-react";
+import { Suspense } from "react";
+import { ChevronLeft, MapIcon, Plus } from "lucide-react";
 import { Page, PageHeader } from "@/components/layout/page";
 import { Button } from "@/components/ui/button";
-import { findLine, getRailNetwork, LINE_KIND_LABELS } from "@/data/rail/network";
+import { loadLineProgress, loadStatusMap } from "@/data/journal/progress";
+import { lineKey } from "@/data/journal/records";
+import {
+  findLine,
+  getRailNetwork,
+  LINE_KIND_LABELS,
+  type RailLine,
+  type RailNetwork,
+} from "@/data/rail/network";
 import { lineLengthKm, segmentLengthLookup, variantKm } from "@/domain/rail/line-km";
 import { formatKm } from "@/features/rail/labels";
 import { LineDiagramView } from "@/features/rail/line-diagram-view";
+import { CompletionSummary, ViewNote } from "@/features/records/completion";
+import { UnvisitedFilter } from "@/features/records/unvisited-filter";
 
 export function generateStaticParams() {
   return getRailNetwork().lines.map((l) => ({ system: l.system, line: l.code }));
@@ -23,6 +34,7 @@ export async function generateMetadata({
 }
 
 // 驗收 3-5：垂直站序圖，分岔分欄、環狀線標示回到起點。
+// 私人部分（狀態圖示、完成率、只看未造訪）放在 Suspense 內；讀取期間先顯示只有主資料的站序圖。
 export default async function LinePage({ params }: PageProps<"/lines/[system]/[line]">) {
   const { system: systemCode, line: lineCode } = await params;
   const net = getRailNetwork();
@@ -61,15 +73,19 @@ export default async function LinePage({ params }: PageProps<"/lines/[system]/[l
         }
       />
       <div className="grid gap-6 px-4 pb-8 md:px-8 lg:grid-cols-[minmax(0,1fr)_20rem]">
-        <LineDiagramView line={line} net={net} />
+        <Suspense fallback={<LineDiagramView line={line} net={net} />}>
+          <PrivateDiagram line={line} net={net} />
+        </Suspense>
         <aside className="flex flex-col gap-3 text-sm lg:order-last">
-          <p className="flex gap-2 rounded-md bg-card p-3 ring-1 ring-foreground/10">
-            <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-            <span>
-              車站造訪率、路段完乘率、搭乘里程與「只看未造訪車站」會在登入與紀錄功能上線後（Phase
-              4）提供。
-            </span>
-          </p>
+          <Suspense fallback={null}>
+            <LineProgress system={system.code} line={line.code} />
+          </Suspense>
+          <Button asChild variant="outline" className="h-11">
+            <Link href={`/record/ride?system=${system.code}`}>
+              <Plus aria-hidden="true" />
+              新增區間乘車
+            </Link>
+          </Button>
           <div
             className="flex flex-col gap-1 rounded-md bg-card p-3 text-muted-foreground ring-1 ring-foreground/10"
             data-testid="line-km-note"
@@ -98,5 +114,30 @@ export default async function LinePage({ params }: PageProps<"/lines/[system]/[l
         </aside>
       </div>
     </Page>
+  );
+}
+
+async function PrivateDiagram({ line, net }: { line: RailLine; net: RailNetwork }) {
+  const statuses = await loadStatusMap();
+  if (!statuses) return <LineDiagramView line={line} net={net} />;
+  const codes = new Set(line.variants.flatMap((v) => v.stations));
+  const remaining = [...codes].filter((c) => statuses.byCode.get(c) !== "unlocked").length;
+  return (
+    <UnvisitedFilter remaining={remaining}>
+      <LineDiagramView line={line} net={net} statuses={statuses.byCode} />
+    </UnvisitedFilter>
+  );
+}
+
+async function LineProgress({ system, line }: { system: string; line: string }) {
+  const p = await loadLineProgress();
+  const c = p?.byLine.get(lineKey(system, line));
+  if (!p || !c) return null;
+  return (
+    <div className="flex flex-col gap-3 rounded-md bg-card p-3 ring-1 ring-foreground/10">
+      <h2 className="font-semibold">我們的進度</h2>
+      <CompletionSummary c={c} />
+      <ViewNote label={p.view.label} fallback={p.view.query.fallback} />
+    </div>
   );
 }

@@ -1,5 +1,5 @@
 // 從空白狀態重建本機／CI 拋棄式資料庫（驗收 2-1）：
-//   1. 移除 rail、ops schema
+//   1. 移除 journal、rail、ops schema（auth 替身保留，由 bootstrap 冪等建立）
 //   2. 套用 scripts/db/bootstrap-local.sql（模擬 Supabase 內建角色；Supabase 專案不需要）
 //   3. 依檔名順序套用 supabase/migrations/*.sql
 //   4. 套用系統種子（資料來源、業者、系統）
@@ -19,6 +19,7 @@ export async function listMigrations(): Promise<string[]> {
 }
 
 export async function resetDatabase(client: pg.ClientBase): Promise<string[]> {
+  await client.query("drop schema if exists journal cascade");
   await client.query("drop schema if exists rail cascade");
   await client.query("drop schema if exists ops cascade");
 

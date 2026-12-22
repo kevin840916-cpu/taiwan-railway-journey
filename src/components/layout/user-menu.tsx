@@ -1,7 +1,8 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
-import { SettingsIcon, UserRoundIcon } from "lucide-react";
+import { LogOutIcon, SettingsIcon, UserRoundIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -11,6 +12,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { signOut } from "@/data/auth/actions";
+import { useViewer } from "@/features/auth/viewer-context";
 import { cn } from "@/lib/utils";
 
 interface UserMenuProps {
@@ -20,9 +23,7 @@ interface UserMenuProps {
 }
 
 /**
- * 使用者選單（UI_SPEC §0.1）。
- * Phase 1 尚未有登入（Phase 4），因此不顯示任何帳號名稱或頭像，
- * 也不提供假的登出按鈕，只提供「設定」入口並如實說明。
+ * 使用者選單（UI_SPEC §0.1）：顯示目前成員名稱、設定與登出。
  */
 export function UserMenu({ variant, expanded = false }: UserMenuProps) {
   const isSidebar = variant === "sidebar";
@@ -49,7 +50,9 @@ export function UserMenu({ variant, expanded = false }: UserMenuProps) {
         className="w-60"
       >
         <DropdownMenuLabel className="font-normal text-muted-foreground">
-          尚未登入（帳號功能於 Phase 4 提供）
+          <Suspense fallback="載入中…">
+            <ViewerName />
+          </Suspense>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild className="min-h-11">
@@ -58,7 +61,26 @@ export function UserMenu({ variant, expanded = false }: UserMenuProps) {
             設定
           </Link>
         </DropdownMenuItem>
+        <DropdownMenuItem asChild className="min-h-11">
+          <form action={signOut} className="w-full">
+            <button type="submit" className="flex w-full items-center gap-2">
+              <LogOutIcon aria-hidden="true" />
+              登出
+            </button>
+          </form>
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
+  );
+}
+
+function ViewerName() {
+  const viewer = useViewer();
+  if (!viewer) return <>未登入</>;
+  return (
+    <>
+      <span className="block font-medium text-foreground">{viewer.displayName}</span>
+      <span className="block text-xs">{viewer.workspaceName}</span>
+    </>
   );
 }

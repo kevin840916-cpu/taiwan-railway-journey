@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { ChevronRight, MapIcon } from "lucide-react";
 import { Page, PageHeader } from "@/components/layout/page";
@@ -8,14 +9,9 @@ import { Button } from "@/components/ui/button";
 import { CONFIDENCE_LABELS } from "@/data/rail/data-sources";
 import { getRailNetwork, STATION_STATUS_LABELS } from "@/data/rail/network";
 import { ALIAS_TYPE_LABELS } from "@/domain/rail/search";
-import { labelOf, SITE_ROLE_LABELS } from "@/features/rail/labels";
-import {
-  CatsEmpty,
-  LockedRecords,
-  SiteFacts,
-  SourceList,
-  StationSection,
-} from "@/features/rail/station-sections";
+import { labelOf, siteChoices, SITE_ROLE_LABELS } from "@/features/rail/labels";
+import { CatsEmpty, SiteFacts, SourceList, StationSection } from "@/features/rail/station-sections";
+import { StationRecords } from "./station-records";
 
 export function generateStaticParams() {
   return getRailNetwork().stations.map((s) => ({ code: s.code }));
@@ -31,7 +27,7 @@ export async function generateMetadata({
   return { title: `${s.nameZh}（${net.systemByCode.get(s.system)?.nameZh ?? s.system}）` };
 }
 
-// UI_SPEC §5：Phase 3A 只顯示主資料；私人紀錄區塊說明開放時程，不放假狀態。
+// UI_SPEC §5：主資料為靜態頁面；「我們的紀錄」是私人資料，請求時才在 Suspense 內讀取（Phase 4）。
 export default async function StationPage({ params }: PageProps<"/stations/[code]">) {
   const { code } = await params;
   const net = getRailNetwork();
@@ -151,7 +147,12 @@ export default async function StationPage({ params }: PageProps<"/stations/[code
         )}
 
         <StationSection id="records" title="我們的紀錄">
-          <LockedRecords />
+          <Suspense fallback={<p className="text-sm text-muted-foreground">載入紀錄中…</p>}>
+            <StationRecords
+              code={code}
+              siteLabels={new Map(siteChoices(station.sites).map((s) => [s.key, s.label]))}
+            />
+          </Suspense>
         </StationSection>
 
         <StationSection id="cats" title="貓咪">
